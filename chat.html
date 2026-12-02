@@ -59,9 +59,11 @@ h1{font:700 clamp(22px,5.4vw,28px)/1.05 Fraunces;letter-spacing:-.01em;margin:0;
 .day small{font-size:12px;color:var(--mut)}
 .day b{font:700 24px/1 Fraunces}
 .day:disabled{opacity:.28;cursor:not-allowed}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
+.time{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 6px;font:700 20px/1 Fraunces;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
 
-@media (hover:hover){.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
-.barber:active,.svc:active,.day:active{transform:scale(.97)}
+@media (hover:hover){.time:hover,.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
+.time:active,.barber:active,.svc:active,.day:active{transform:scale(.97)}
 .picked{pointer-events:none}
 .picked > :not(.chosen){opacity:.25;filter:grayscale(1)}
 .chosen{border-color:var(--acc)!important;background:var(--card2)!important}
@@ -80,12 +82,12 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 @media (prefers-reduced-motion:no-preference){
   .in{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-  .team > *,.svcs > *,.days > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
-  .team > :nth-child(2),.svcs > :nth-child(2),.days > :nth-child(2){animation-delay:.07s}
-  .team > :nth-child(3),.svcs > :nth-child(3),.days > :nth-child(3){animation-delay:.14s}
-  .team > :nth-child(4),.svcs > :nth-child(4),.days > :nth-child(4){animation-delay:.21s}
-  .team > :nth-child(5),.svcs > :nth-child(5),.days > :nth-child(5){animation-delay:.28s}
-  .team > :nth-child(n+6),.svcs > :nth-child(n+6),.days > :nth-child(n+6){animation-delay:.35s}
+  .times > *,.team > *,.svcs > *,.days > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+  .times > :nth-child(2),.team > :nth-child(2),.svcs > :nth-child(2),.days > :nth-child(2){animation-delay:.07s}
+  .times > :nth-child(3),.team > :nth-child(3),.svcs > :nth-child(3),.days > :nth-child(3){animation-delay:.14s}
+  .times > :nth-child(4),.team > :nth-child(4),.svcs > :nth-child(4),.days > :nth-child(4){animation-delay:.21s}
+  .times > :nth-child(5),.team > :nth-child(5),.svcs > :nth-child(5),.days > :nth-child(5){animation-delay:.28s}
+  .times > :nth-child(n+6),.team > :nth-child(n+6),.svcs > :nth-child(n+6),.days > :nth-child(n+6){animation-delay:.35s}
   .typing i{animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
   @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
 }
@@ -156,10 +158,10 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   async function stepBarber() {
     await wait(250);
     bubble('q', 'Ku komu chceš ísť?', false);
-    const list = [...info.staff, { id: 0, name: 'Hocikto', bio: 'prvý voľný termín' }];
+    const list = [...info.staff, { id: 0, name: 'Hocikto' }];
     const el = block(list.map(s => `<button class="barber ${s.id ? '' : 'any'}" data-id="${s.id}">
         <span class="av" style="${s.id ? `background:${esc(s.color || '#555')}` : ''}">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : (s.id ? esc(initials(s.name)) : '✦')}</span>
-        <b>${esc(s.name)}</b><small>${esc(s.bio || '')}</small></button>`).join(''), 'team');
+        <b>${esc(s.name)}</b></button>`).join(''), 'team');
     el.addEventListener('click', async e => {
       const b = e.target.closest('.barber'); if (!b || el.classList.contains('picked')) return;
       const s = list.find(x => String(x.id) === b.dataset.id);
@@ -214,6 +216,21 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     });
   }
 
+
+  // časy z odpovede AI → okienka na ťuknutie
+  function offerTimes(reply) {
+    if (/hotovo|rezervoval|zrušil|presunul/i.test(reply)) return;
+    const clean = reply.replace(/\b\d{1,2}[:.]\d{2}\s*[–-]\s*\d{1,2}[:.]\d{2}\b/g, ' ');
+    const found = [...clean.matchAll(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/g)].map(m => m[1].padStart(2, '0') + ':' + m[2]);
+    const uniq = [...new Set(found)];
+    if (uniq.length < 2) return;
+    const el = block(uniq.map(t => `<button class="time" data-t="${t}">${t}</button>`).join(''), 'times');
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.time'); if (!b || el.classList.contains('picked') || busy) return;
+      lock(el, b); ask(`O ${b.dataset.t}`);
+    });
+  }
+
   // ---------- AI (n8n) ----------
   async function ask(text, show = true) {
     text = String(text || '').trim();
@@ -226,7 +243,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       const r = await fetch(WEBHOOK, { method: 'POST', body });
       const reply = (await r.text()).trim();
       if (!r.ok || !reply) throw new Error('bad');
-      t.remove(); bubble('ai', reply);
+      t.remove(); bubble('ai', reply); offerTimes(reply);
     } catch (e) {
       t.remove(); bubble('err', 'Prepáč, správa sa nepodarila odoslať. Skús to prosím znova o chvíľu.', false);
     } finally { busy = false; $('#send').disabled = false; $('#text').focus({ preventScroll: true }); }
