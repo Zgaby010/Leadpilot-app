@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Rezervácia</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#121212">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* Zákaznícky chat firmy: najprv ľudia (barberi), potom služby, potom rozhovor. Farba = farba firmy. */
+:root{--bg:#121212;--panel:#1b1b1b;--panel2:#262626;--ink:#f3f1ec;--mut:#9b978f;--line:#2e2e2e;--acc:#c8a24a;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+header{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;border-bottom:1px solid var(--line)}
+.top{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--acc);color:#141414;display:grid;place-items:center;font:800 18px/1 Archivo;font-stretch:115%;flex:none;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{font:800 20px/1.1 Archivo;font-stretch:112%;margin:0}
+.sub{color:var(--mut);font-size:13px}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.inner{max-width:720px;margin:0 auto;padding:14px 16px 18px}
+.label{font-size:13px;color:var(--mut);margin:6px 0 8px}
+.team{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.barber{flex:none;width:112px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 8px;display:grid;justify-items:center;gap:6px;text-align:center}
+.barber[aria-pressed=true]{border-color:var(--acc);background:var(--panel2)}
+.av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 22px/1 Archivo;color:#fff;overflow:hidden;border:2px solid transparent}
+.barber[aria-pressed=true] .av{border-color:var(--acc)}
+.av img{width:100%;height:100%;object-fit:cover}
+.barber b{font-size:15px}
+.barber small{font-size:11.5px;color:var(--mut);line-height:1.25}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip span{color:var(--mut)}
+.chip:active,.barber:active{transform:scale(.97)}
+.msgs{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.msg{max-width:84%;padding:10px 13px;border-radius:18px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.msg.me{align-self:flex-end;background:var(--acc);color:#141414;border-bottom-right-radius:6px}
+.msg.ai{border-bottom-left-radius:6px}
+.msg.err{background:transparent;border:1px solid #ff5a5f;color:#ff8a8d}
+.typing{display:inline-flex;gap:4px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);display:block}
+@media(prefers-reduced-motion:no-preference){.typing i{animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}.msg{animation:in .18s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--bg)}
+.bar{max-width:720px;margin:0 auto;display:flex;gap:8px}
+input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:12px 16px;font-size:16px;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#141414;font-size:20px;flex:none}
+.send:disabled{opacity:.4}
+.reset{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;padding:4px 0;margin-left:auto}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo" id="logo">✂</div>
+    <div style="flex:1">
+      <h1 id="bizName">Načítavam…</h1>
+      <div class="sub" id="bizSub">AI recepcia · odpovedá hneď, aj v noci</div>
+    </div>
+  </div>
+</header>
+
+<div class="scroll" id="scroll">
+  <div class="inner">
+    <div id="teamBox" class="hidden">
+      <div class="label">Vyber si, ku komu chceš ísť</div>
+      <div class="team" id="team"></div>
+    </div>
+    <div id="svcBox" class="hidden">
+      <div class="label">Služby</div>
+      <div class="chips" id="services"></div>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div style="display:flex"><button class="reset hidden" id="reset" type="button">Začať nový rozhovor</button></div>
+  </div>
+</div>
+
+<form id="form" autocomplete="off">
+  <div class="bar">
+    <input id="text" placeholder="Napíš správu…" aria-label="Správa" enterkeyhint="send">
+    <button class="send" id="send" aria-label="Odoslať">➤</button>
+  </div>
+</form>
+
+<script>
+(() => {
+  const SUPABASE_URL = 'https://cxgjwxajmnbvmojefxqz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
+  const WEBHOOK = 'https://azgabur.app.n8n.cloud/webhook/message-v6';
+  const params = new URLSearchParams(location.search);
+  const BIZ = parseInt(params.get('b') || '3', 10);
+  const KEY = 'lp-chat-' + BIZ;
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eur = n => new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
+  const initials = n => String(n || '?').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+
+  // relácia: rovnaké ID ako „telefón“ zákazníka, kým nenapíše svoje číslo
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { store = {}; }
+  if (!store.session) store.session = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  if (!Array.isArray(store.msgs)) store.msgs = [];
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+  let info = null, busy = false, chosen = null;
+
+  function addMsg(role, text, keep = true) {
+    const el = document.createElement('div');
+    el.className = 'msg ' + role; el.textContent = text;
+    $('#msgs').append(el);
+    if (keep && role !== 'err') { store.msgs.push({ role, text }); store.msgs = store.msgs.slice(-60); save(); }
+    $('#reset').classList.toggle('hidden', store.msgs.length === 0);
+    requestAnimationFrame(() => { $('#scroll').scrollTop = $('#scroll').scrollHeight; });
+    return el;
+  }
+
+  async function loadInfo() {
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_info', {
+        method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ })
+      });
+      info = await r.json();
+    } catch (e) { info = null; }
+    if (!info || !info.name) { $('#bizName').textContent = 'Rezervácia'; return; }
+    document.title = info.name + ' – rezervácia';
+    $('#bizName').textContent = info.name;
+    if (info.address) $('#bizSub').textContent = info.address + ' · AI recepcia 24/7';
+    if (info.brand_color) document.documentElement.style.setProperty('--acc', info.brand_color);
+    $('#logo').innerHTML = info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(initials(info.name).slice(0, 1));
+
+    if (info.staff && info.staff.length) {
+      $('#teamBox').classList.remove('hidden');
+      $('#team').innerHTML = [{ id: 0, name: 'Hocikto', bio: 'je mi to jedno, prvý voľný', color: '#555' }, ...info.staff].map(s => `
+        <button class="barber" data-staff="${s.id}" aria-pressed="false">
+          <span class="av" style="background:${esc(s.color || '#555')}">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : (s.id ? esc(initials(s.name)) : '✦')}</span>
+          <b>${esc(s.name)}</b><small>${esc(s.bio || '')}</small>
+        </button>`).join('');
+    }
+    if (info.services && info.services.length) {
+      $('#svcBox').classList.remove('hidden');
+      $('#services').innerHTML = info.services.map(s => `<button class="chip" data-svc="${esc(s.name)}">${esc(s.name)} <span>· ${esc(eur(s.price_from))}</span></button>`).join('');
+    }
+    if (!store.msgs.length) {
+      const hello = info.staff && info.staff.length
+        ? `Čau! 💈 Som virtuálna recepcia ${info.name}. Ťukni na barbera alebo službu, alebo mi rovno napíš, kedy by ti to vyhovovalo.`
+        : `Dobrý deň! Som virtuálna recepcia ${info.name}. Poradím s cenami a rovno vám rezervujem termín.`;
+      addMsg('ai', hello);
+    }
+  }
+
+  async function send(text) {
+    text = String(text || '').trim();
+    if (!text || busy) return;
+    busy = true; $('#send').disabled = true;
+    addMsg('me', text);
+    const typing = document.createElement('div');
+    typing.className = 'msg ai typing'; typing.innerHTML = '<i></i><i></i><i></i>';
+    $('#msgs').append(typing); $('#scroll').scrollTop = $('#scroll').scrollHeight;
+    try {
+      const body = new URLSearchParams({ business_id: String(BIZ), phone: 'chat-' + store.session, message: text });
+      const r = await fetch(WEBHOOK, { method: 'POST', body });
+      const reply = (await r.text()).trim();
+      typing.remove();
+      if (!r.ok || !reply) throw new Error('bad');
+      addMsg('ai', reply);
+    } catch (e) {
+      typing.remove();
+      addMsg('err', 'Prepáč, správa sa nepodarila odoslať. Skús to prosím znova o chvíľu.', false);
+    } finally { busy = false; $('#send').disabled = false; }
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-staff]');
+    if (b) {
+      const s = Number(b.dataset.staff);
+      chosen = s;
+      document.querySelectorAll('[data-staff]').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.staff) === s)));
+      const name = (info.staff.find(x => x.id === s) || {}).name;
+      send(s ? `Chcem ísť k barberovi: ${name}.` : 'Je mi to jedno, ku komukoľvek, kto bude mať voľno.');
+      return;
+    }
+    const c = e.target.closest('[data-svc]');
+    if (c) { send(`Mám záujem o: ${c.dataset.svc}`); return; }
+  });
+  $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#text').value; $('#text').value = ''; send(v); });
+  $('#reset').addEventListener('click', () => {
+    store = { session: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), msgs: [] }; save();
+    $('#msgs').innerHTML = ''; document.querySelectorAll('[data-staff]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    loadInfo();
+  });
+
+  store.msgs.forEach(m => addMsg(m.role, m.text, false));
+  loadInfo();
+})();
+</script>
+</body>
+</html>

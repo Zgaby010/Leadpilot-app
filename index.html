@@ -202,7 +202,7 @@ async function loadAll() {
   const from = new Date(Date.now() - 40 * 864e5).toISOString();
   const to = new Date(Date.now() + 60 * 864e5).toISOString();
   const [staff, services, bookings] = await Promise.all([
-    sb.from('staff').select('id,name,role,color,active').order('id'),
+    sb.from('staff').select('id,name,role,color,active,photo_url,bio').order('id'),
     sb.from('services').select('id,name,price_from,duration_minutes').order('id'),
     sb.from('bookings').select('id,start_at,end_at,status,note,service_id,staff_id,customer_id,customers(id,name,contact_phone,phone)').gte('start_at', from).lte('start_at', to).order('start_at'),
   ]);
@@ -360,8 +360,11 @@ function viewTim() {
   return `<h2>Tím</h2>` + st.staff.map(s => {
     const wk = st.bookings.filter(b => b.staff_id === s.id && counts(b) && dayKey(b.start_at) >= a && dayKey(b.start_at) <= z);
     const me = s.id === st.me.id;
-    return `<div class="row"><div><span class="dot" style="width:28px;height:28px;background:${esc(s.color || 'var(--acc)')}"></span></div>
+    return `<div class="row"><div>${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;display:block">` : `<span class="dot" style="width:48px;height:48px;background:${esc(s.color || 'var(--acc)')};display:grid;place-items:center;font-weight:800;color:#fff">${esc(String(s.name || '?')[0])}</span>`}</div>
       <div class="what"><b>${esc(s.name)}</b><div class="note">${s.role === 'owner' ? 'šéf' : 'barber'} · tento týždeň ${wk.length} zákazníkov · ${esc(eur(wk.reduce((x, b) => x + price(b), 0)))}</div>
+        <div class="note">${s.bio ? esc(s.bio) : '<i>bez popisu</i>'}</div>
+        <div class="bar2" style="margin-top:6px"><label class="btn sm" style="display:inline-flex;align-items:center">📷 Fotka<input type="file" accept="image/*" data-photo="${s.id}" hidden></label><button class="btn sm" data-act="bio" data-id="${s.id}">✏️ Popis</button></div>
+        ${st.bioFor === s.id ? `<form class="inline" data-form="bio" data-id="${s.id}"><input name="bio" value="${esc(s.bio || '')}" maxlength="60" placeholder="napr. Fade a moderné strihy" aria-label="Popis"><button class="btn sm acc">Uložiť</button></form>` : ''}
         ${st.pwFor === s.id ? `<form class="inline" data-form="password" data-id="${s.id}"><input name="password" value="${esc(genPass())}" minlength="8" required aria-label="Nové heslo"><button class="btn sm acc">Uložiť heslo</button><button type="button" class="btn sm" data-act="pwcancel">Zrušiť</button></form>` : ''}</div>
       <div class="acts">${me ? '<span class="pill ok">ty</span>' : `<button class="btn sm" data-act="toggle-staff" data-id="${s.id}">${s.active ? 'Vypnúť' : 'Zapnúť'}</button><button class="btn sm" data-act="pw" data-id="${s.id}">Heslo</button>`}</div></div>`;
   }).join('') + `
@@ -378,7 +381,9 @@ function viewTim() {
 
 function viewFirma() {
   const b = st.bizFull || {};
-  return `<h2>Firma</h2>
+  const chatUrl = location.href.replace(/[^/]*$/, '') + 'chat.html?b=' + st.biz.id;
+  return `<h2>Váš chat pre zákazníkov</h2><div class="card"><div class="note">Tento odkaz daj na Instagram, Google a web. Zákazník si v ňom vyberie barbera a zarezervuje termín.</div><a href="${esc(chatUrl)}" target="_blank" style="color:var(--acc);overflow-wrap:anywhere">${esc(chatUrl)}</a></div>
+  <h2>Firma</h2>
   <form class="card" data-form="biz">
     <label>Názov<input name="name" value="${esc(b.name)}" required></label>
     <label>Adresa<input name="address" value="${esc(b.address)}"></label>
@@ -474,6 +479,9 @@ document.addEventListener('submit', async e => {
     } else if (kind === 'password') {
       const { error } = await sb.rpc('lp_set_staff_password', { p_staff_id: id, p_password: v.password });
       ok = await rpcErr(error, 'Heslo zmenené ✓'); if (ok) { st.pwFor = null; alertCopy(`Nové heslo: ${v.password}`); }
+    } else if (kind === 'bio') {
+      const { error } = await sb.from('staff').update({ bio: v.bio || null }).eq('id', id);
+      ok = await rpcErr(error, 'Popis uložený ✓'); if (ok) st.bioFor = null;
     } else if (kind === 'biz') {
       const { error } = await sb.from('businesses').update({ ...v, telegram_chat_id: v.telegram_chat_id || null }).eq('id', st.biz.id);
       ok = await rpcErr(error, 'Uložené ✓');
@@ -499,6 +507,7 @@ function alertCopy(text) {
 }
 async function extraAction(act, id) {
   if (act === 'pw') { st.pwFor = id; render(); return true; }
+  if (act === 'bio') { st.bioFor = st.bioFor === id ? null : id; render(); return true; }
   if (act === 'pwcancel') { st.pwFor = null; render(); return true; }
   if (act === 'toggle-staff') {
     const s = st.staff.find(x => x.id === id);
@@ -519,6 +528,28 @@ async function extraAction(act, id) {
   }
   return false;
 }
+
+// fotka barbera: zmenšiť na 400 px a nahrať do úložiska
+document.addEventListener('change', async e => {
+  const inp = e.target.closest('input[data-photo]'); if (!inp || !inp.files[0]) return;
+  const id = Number(inp.dataset.photo);
+  toast('Nahrávam fotku…');
+  try {
+    const img = await createImageBitmap(inp.files[0]);
+    const size = 400, c = document.createElement('canvas'); c.width = c.height = size;
+    const k = Math.max(size / img.width, size / img.height), w = img.width * k, h = img.height * k;
+    c.getContext('2d').drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+    const path = `${st.biz.id}/${id}-${Date.now()}.jpg`;
+    const up = await sb.storage.from('staff-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (up.error) throw up.error;
+    const url = sb.storage.from('staff-photos').getPublicUrl(path).data.publicUrl;
+    const { error } = await sb.from('staff').update({ photo_url: url }).eq('id', id);
+    if (error) throw error;
+    toast('Fotka uložená ✓'); await refresh(true);
+  } catch (err) { toast('Fotku sa nepodarilo nahrať: ' + (err.message || err)); }
+  inp.value = '';
+});
 
 document.addEventListener('keydown', e => { const t = e.target.closest('[data-cust]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCustomer(Number(t.dataset.cust)); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.me && !st.busy) refresh(true); });
