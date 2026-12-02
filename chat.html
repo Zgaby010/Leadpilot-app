@@ -59,13 +59,14 @@ h1{font:700 clamp(22px,5.4vw,28px)/1.05 Fraunces;letter-spacing:-.01em;margin:0;
 .day small{font-size:12px;color:var(--mut)}
 .day b{font:700 24px/1 Fraunces}
 .day:disabled{opacity:.28;cursor:not-allowed}
+.tlabel{grid-column:1/-1;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
 .time{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 6px;font:700 20px/1 Fraunces;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
 
 @media (hover:hover){.time:hover,.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
 .time:active,.barber:active,.svc:active,.day:active{transform:scale(.97)}
 .picked{pointer-events:none}
-.picked > :not(.chosen){opacity:.25;filter:grayscale(1)}
+.picked > :not(.chosen):not(.tlabel){opacity:.25;filter:grayscale(1)}
 .chosen{border-color:var(--acc)!important;background:var(--card2)!important}
 
 form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
@@ -165,7 +166,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     el.addEventListener('click', async e => {
       const b = e.target.closest('.barber'); if (!b || el.classList.contains('picked')) return;
       const s = list.find(x => String(x.id) === b.dataset.id);
-      lock(el, b); store.pick.staff = s.id ? s.name : ''; save();
+      lock(el, b); store.pick.staff = s.id ? s.name : ''; store.pick.staffId = s.id || null; save();
       bubble('me', s.id ? s.name : 'Je mi to jedno');
       await aiSay(s.id ? `Výborne, ${s.name} sa o teba postará ✂️` : 'Jasné, nájdem ti prvý voľný termín.');
       stepService();
@@ -188,13 +189,28 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   }
 
   // ---------- krok 3: deň ----------
-  function closedDays() {
-    const h = (info.opening_hours || '').toLowerCase(), c = [];
-    const everyDay = /po\s*[–-]\s*ne/.test(h);
-    if (/\bne\b[^,]*zatvor/.test(h) || (!everyDay && !/\bne\b/.test(h))) c.push(0);
-    if (/\bso\b[^,]*zatvor/.test(h) || (!everyDay && !/po\s*[–-]\s*so/.test(h) && !/\bso\b/.test(h))) c.push(6);
-    return c;
+  // otváracie hodiny z textu („Po–Pi 09:00–19:00, So 09:00–14:00“) → {deň: [od, do] v minútach}
+  function parseHours() {
+    const ORDER = [1, 2, 3, 4, 5, 6, 0], K = { po: 1, ut: 2, st: 3, 'št': 4, pi: 5, so: 6, ne: 0 };
+    const h = (info.opening_hours || '').toLowerCase(), out = {};
+    const re = /(po|ut|št|st|pi|so|ne)[a-zá-ž]*\.?(?:\s*[–-]\s*(po|ut|št|st|pi|so|ne)[a-zá-ž]*\.?)?\s*:?\s*(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/g;
+    let m;
+    while ((m = re.exec(h))) {
+      const a = ORDER.indexOf(K[m[1]]), b = m[2] ? ORDER.indexOf(K[m[2]]) : a;
+      for (let i = a; i <= b; i++) out[ORDER[i]] = [Number(m[3]) * 60 + Number(m[4]), Number(m[5]) * 60 + Number(m[6])];
+    }
+    if (!Object.keys(out).length) [1, 2, 3, 4, 5].forEach(d => out[d] = [9 * 60, 18 * 60]);
+    return out;
   }
+  function closedDays() { const o = parseHours(); return [0, 1, 2, 3, 4, 5, 6].filter(d => !o[d]); }
+  function pragueDate(dayKey, minutes) {
+    const [y, mo, d] = dayKey.split('-').map(Number);
+    const utc = Date.UTC(y, mo - 1, d, Math.floor(minutes / 60), minutes % 60);
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(utc)).map(x => [x.type, x.value]));
+    const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+    return new Date(utc - (asUtc - utc));
+  }
+
   async function stepDay() {
     await wait(200);
     bubble('q', 'Na kedy?', false);
@@ -208,14 +224,54 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     el.addEventListener('click', async e => {
       const b = e.target.closest('.day'); if (!b || b.disabled || el.classList.contains('picked')) return;
       lock(el, b);
-      const dayText = fmt(days[Number(b.dataset.i)], { weekday: 'long', day: 'numeric', month: 'numeric' });
+      const d = days[Number(b.dataset.i)];
+      const dayText = fmt(d, { weekday: 'long', day: 'numeric', month: 'numeric' });
       store.pick.day = dayText; save();
       bubble('me', dayText.charAt(0).toUpperCase() + dayText.slice(1));
-      const who = store.pick.staff ? ` k barberovi ${store.pick.staff}` : (info.staff.length ? ' ku komukoľvek, kto má voľno' : '');
-      await ask(`Chcem ${store.pick.service}${who} na ${dayText}. Aké časy sú voľné?`, false);
+      stepTime(d, dayText);
     });
   }
 
+  // ---------- krok 4: čas (voľné okná počíta chat sám) ----------
+  async function stepTime(d, dayText) {
+    const t = typing();
+    const dayKey = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(d);
+    const hours = parseHours()[weekday(d)];
+    let busyList = [];
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_busy', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_day: dayKey }) });
+      busyList = await r.json();
+      if (!Array.isArray(busyList)) busyList = [];
+    } catch (e) { busyList = []; }
+    await wait(350); t.remove();
+    const svc = info.services.find(x => x.name === store.pick.service) || { duration_minutes: 30 };
+    const dur = Number(svc.duration_minutes) || 30;
+    const staffIds = store.pick.staffId ? [store.pick.staffId] : (info.staff.length ? info.staff.map(x => x.id) : [null]);
+    const slots = [];
+    if (hours) {
+      for (let m = Math.ceil(hours[0] / 30) * 30; m + dur <= hours[1]; m += 30) {
+        const st0 = pragueDate(dayKey, m), en0 = new Date(+st0 + dur * 60000);
+        if (+st0 < Date.now() + 30 * 60000) continue;
+        const free = staffIds.some(sid => !busyList.some(b => (sid === null || b.staff_id === sid) && new Date(b.start) < en0 && new Date(b.end) > st0));
+        if (free) slots.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+      }
+    }
+    if (!slots.length) {
+      await aiSay(`${dayText.charAt(0).toUpperCase() + dayText.slice(1)} je už ${store.pick.staff ? store.pick.staff + ' ' : ''}plne obsadený 😕 Skús iný deň.`);
+      stepDay(); return;
+    }
+    bubble('q', 'O koľkej?', false);
+    const am = slots.filter(x => x < '12:00'), pm = slots.filter(x => x >= '12:00');
+    const grp = (lbl, l) => l.length ? `<div class="tlabel">${lbl}</div>${l.map(x => `<button class="time" data-t="${x}">${x}</button>`).join('')}` : '';
+    const el = block(grp('Doobeda', am) + grp('Poobede', pm), 'times');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.time'); if (!b || el.classList.contains('picked') || busy) return;
+      lock(el, b);
+      bubble('me', 'O ' + b.dataset.t);
+      const who = store.pick.staff ? ` k barberovi ${store.pick.staff}` : (info.staff.length ? ' (barber je mi jedno, hocikto voľný)' : '');
+      await ask(`Chcem ${store.pick.service}${who} na ${dayText} o ${b.dataset.t}.`, false);
+    });
+  }
 
   // časy z odpovede AI → okienka na ťuknutie
   function offerTimes(reply) {
