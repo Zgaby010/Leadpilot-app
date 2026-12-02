@@ -104,6 +104,13 @@ h2{font:800 20px/1.1 Archivo;font-stretch:112%;margin:26px 0 10px}
 .msg{max-width:85%;padding:10px 12px;border-radius:14px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.user{align-self:flex-end;background:var(--acc);color:#141414}
 .msg small{display:block;opacity:.6;font-size:12px;margin-top:4px}
+.card{display:grid;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;color:var(--ink);resize:vertical}
+.card input{background:var(--panel2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar2{display:flex;gap:8px;flex-wrap:wrap}
+form.inline{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+form.inline input{padding:8px 10px;font-size:15px;min-width:0;flex:1}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#141414;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
 @media(prefers-reduced-motion:no-preference){.fade{animation:f .22s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
 </style>
@@ -201,6 +208,14 @@ async function loadAll() {
   ]);
   for (const r of [staff, services, bookings]) if (r.error) throw r.error;
   st.staff = staff.data; st.services = services.data; st.bookings = bookings.data;
+  if (isOwner()) {
+    const [biz, faq] = await Promise.all([
+      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color').eq('id', st.biz.id).single(),
+      sb.from('knowledge_base').select('id,question,answer').order('id'),
+    ]);
+    if (!biz.error) st.bizFull = biz.data;
+    if (!faq.error) st.faq = faq.data;
+  }
 }
 
 async function start() {
@@ -335,24 +350,80 @@ function viewZakaznici() {
     <div><b>${esc(e.c.name || 'Zákazník')}</b><div class="note">${e.n}× · ${esc(eur(e.sum))} · ${new Date(e.last) > Date.now() ? 'príde ' : 'naposledy '}${esc(fmtD(e.last))}</div></div><span class="note">›</span></div>`).join('') : '<div class="empty">Zatiaľ žiadni zákazníci.</div>');
 }
 
+const COLORS = ['#3b82f6', '#10b981', '#e4002b', '#a855f7', '#f97316', '#06b6d4', '#eab308', '#ec4899'];
+const genPass = () => 'Strih-' + Math.random().toString(36).slice(2, 6) + Math.floor(10 + Math.random() * 89);
+
 function viewTim() {
   const [a, z] = (() => { const s = st.period; st.period = 'week'; const r = periodRange(); st.period = s; return r; })();
+  const used = st.staff.map(s => s.color);
+  const nextColor = COLORS.find(c => !used.includes(c)) || COLORS[0];
   return `<h2>Tím</h2>` + st.staff.map(s => {
     const wk = st.bookings.filter(b => b.staff_id === s.id && counts(b) && dayKey(b.start_at) >= a && dayKey(b.start_at) <= z);
+    const me = s.id === st.me.id;
     return `<div class="row"><div><span class="dot" style="width:28px;height:28px;background:${esc(s.color || 'var(--acc)')}"></span></div>
-      <div class="what"><b>${esc(s.name)}</b><div class="note">${s.role === 'owner' ? 'šéf' : 'barber'} · tento týždeň ${wk.length} zákazníkov · ${esc(eur(wk.reduce((x, b) => x + price(b), 0)))}</div></div>
-      <div class="acts"><span class="pill ${s.active ? 'ok' : ''}">${s.active ? 'aktívny' : 'neaktívny'}</span></div></div>`;
-  }).join('') + `<p class="note">Pridávanie zamestnancov a nastavenia pribudnú v ďalšej verzii.</p>`;
+      <div class="what"><b>${esc(s.name)}</b><div class="note">${s.role === 'owner' ? 'šéf' : 'barber'} · tento týždeň ${wk.length} zákazníkov · ${esc(eur(wk.reduce((x, b) => x + price(b), 0)))}</div>
+        ${st.pwFor === s.id ? `<form class="inline" data-form="password" data-id="${s.id}"><input name="password" value="${esc(genPass())}" minlength="8" required aria-label="Nové heslo"><button class="btn sm acc">Uložiť heslo</button><button type="button" class="btn sm" data-act="pwcancel">Zrušiť</button></form>` : ''}</div>
+      <div class="acts">${me ? '<span class="pill ok">ty</span>' : `<button class="btn sm" data-act="toggle-staff" data-id="${s.id}">${s.active ? 'Vypnúť' : 'Zapnúť'}</button><button class="btn sm" data-act="pw" data-id="${s.id}">Heslo</button>`}</div></div>`;
+  }).join('') + `
+  <h2>Pridať barbera</h2>
+  <form class="card" data-form="staff">
+    <label>Meno<input name="name" required placeholder="napr. Patrik"></label>
+    <label>E-mail (bude sa ním prihlasovať)<input name="email" type="email" required placeholder="patrik@email.sk"></label>
+    <label>Heslo (pošli mu ho)<input name="password" value="${esc(genPass())}" minlength="8" required></label>
+    <label>Farba v kalendári<input name="color" type="color" value="${nextColor}" style="height:48px;padding:4px"></label>
+    <button class="btn acc">Pridať do tímu</button>
+    <p class="note">Barber sa prihlási na tejto istej adrese svojím e-mailom a heslom. Vidí len svoje termíny a svoju tržbu. Vypnutý barber sa nedá vybrať v chate.</p>
+  </form>`;
 }
 
-const TABS_OWNER = [['dnes', '☀️', 'Dnes'], ['kalendar', '📅', 'Kalendár'], ['trzba', '💶', 'Tržba'], ['zakaznici', '👥', 'Zákazníci'], ['tim', '✂️', 'Tím']];
+function viewFirma() {
+  const b = st.bizFull || {};
+  return `<h2>Firma</h2>
+  <form class="card" data-form="biz">
+    <label>Názov<input name="name" value="${esc(b.name)}" required></label>
+    <label>Adresa<input name="address" value="${esc(b.address)}"></label>
+    <label>Telefón<input name="phone" value="${esc(b.phone)}"></label>
+    <label>Otváracie hodiny (AI podľa nich rezervuje)<textarea name="opening_hours" rows="2">${esc(b.opening_hours)}</textarea></label>
+    <label>Popis firmy pre AI<textarea name="description" rows="3">${esc(b.description)}</textarea></label>
+    <label>Pravidlá pre AI (čo má a nemá robiť)<textarea name="ai_rules" rows="3">${esc(b.ai_rules)}</textarea></label>
+    <label>Tón komunikácie<input name="communication_tone" value="${esc(b.communication_tone)}" placeholder="napr. priateľský, tykanie"></label>
+    <label>Telegram ID na upozornenia<input name="telegram_chat_id" value="${esc(b.telegram_chat_id)}" inputmode="numeric"></label>
+    <label>Farba firmy<input name="brand_color" type="color" value="${esc(b.brand_color || '#c8a24a')}" style="height:48px;padding:4px"></label>
+    <button class="btn acc">Uložiť</button>
+  </form>
+
+  <h2>Služby a cenník</h2>
+  ${st.services.map(s => `<form class="card svc" data-form="svc" data-id="${s.id}">
+    <label>Názov<input name="name" value="${esc(s.name)}" required></label>
+    <div class="two"><label>Cena od (€)<input name="price_from" type="number" min="0" step="1" value="${esc(s.price_from)}" required></label>
+    <label>Trvanie (min)<input name="duration_minutes" type="number" min="5" step="5" value="${esc(s.duration_minutes)}" required></label></div>
+    <div class="bar2"><button class="btn sm acc">Uložiť</button><button type="button" class="btn sm red" data-act="del-svc" data-id="${s.id}">Zmazať</button></div>
+  </form>`).join('')}
+  <form class="card" data-form="svc-new">
+    <label>Nová služba<input name="name" required placeholder="napr. Farbenie brady"></label>
+    <div class="two"><label>Cena od (€)<input name="price_from" type="number" min="0" step="1" required></label>
+    <label>Trvanie (min)<input name="duration_minutes" type="number" min="5" step="5" value="30" required></label></div>
+    <button class="btn">+ Pridať službu</button>
+  </form>
+
+  <h2>Časté otázky pre AI</h2>
+  <p class="note">AI na ne odpovie presne podľa tvojho textu (parkovanie, platba kartou, storno…).</p>
+  ${(st.faq || []).map(f => `<div class="card"><b>${esc(f.question)}</b><div class="note" style="margin-top:4px">${esc(f.answer)}</div><div class="bar2"><button class="btn sm red" data-act="del-faq" data-id="${f.id}">Zmazať</button></div></div>`).join('')}
+  <form class="card" data-form="faq">
+    <label>Otázka<input name="question" required placeholder="napr. Dá sa platiť kartou?"></label>
+    <label>Odpoveď<textarea name="answer" rows="2" required placeholder="Áno, kartou aj hotovosťou."></textarea></label>
+    <button class="btn">+ Pridať otázku</button>
+  </form>`;
+}
+
+const TABS_OWNER = [['dnes', '☀️', 'Dnes'], ['kalendar', '📅', 'Kalendár'], ['trzba', '💶', 'Tržba'], ['zakaznici', '👥', 'Zákazníci'], ['tim', '✂️', 'Tím'], ['firma', '⚙️', 'Firma']];
 const TABS_STAFF = [['dnes', '☀️', 'Dnes'], ['kalendar', '📅', 'Kalendár'], ['trzba', '💶', 'Moja tržba']];
 function renderTabs() {
   $('#tabs').innerHTML = (isOwner() ? TABS_OWNER : TABS_STAFF).map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${st.tab === k}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
 }
 function render() {
   renderTabs();
-  const v = { dnes: viewDnes, kalendar: viewKalendar, trzba: viewTrzba, zakaznici: viewZakaznici, tim: viewTim }[st.tab] || viewDnes;
+  const v = { dnes: viewDnes, kalendar: viewKalendar, trzba: viewTrzba, zakaznici: viewZakaznici, tim: viewTim, firma: viewFirma }[st.tab] || viewDnes;
   $('#view').innerHTML = v();
 }
 
@@ -383,8 +454,72 @@ document.addEventListener('click', e => {
   if (act === 'back') { st.cust = null; render(); return; }
   if (act === 'ask') { st.confirm = Number(t.dataset.id); render(); return; }
   if (act === 'noconfirm') { st.confirm = null; render(); return; }
-  if (act === 'completed' || act === 'no_show' || act === 'cancelled') setBookingStatus(Number(t.dataset.id), act);
+  if (act === 'completed' || act === 'no_show' || act === 'cancelled') { setBookingStatus(Number(t.dataset.id), act); return; }
+  if (act) extraAction(act, Number(t.dataset.id));
 });
+
+async function rpcErr(error, ok) { if (error) { toast(error.message || 'Nepodarilo sa uložiť'); return false; } toast(ok); return true; }
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form[data-form]'); if (!f) return;
+  e.preventDefault();
+  const v = Object.fromEntries(new FormData(f).entries());
+  const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
+  const kind = f.dataset.form, id = Number(f.dataset.id);
+  let ok = false;
+  try {
+    if (kind === 'staff') {
+      const { error } = await sb.rpc('lp_create_staff', { p_name: v.name, p_email: v.email, p_password: v.password, p_color: v.color });
+      ok = await rpcErr(error, `${v.name} pridaný ✓ – pošli mu e-mail a heslo`);
+      if (ok) alertCopy(`Prihlásenie do appky ${st.biz.name}:\n${location.href}\nE-mail: ${v.email}\nHeslo: ${v.password}`);
+    } else if (kind === 'password') {
+      const { error } = await sb.rpc('lp_set_staff_password', { p_staff_id: id, p_password: v.password });
+      ok = await rpcErr(error, 'Heslo zmenené ✓'); if (ok) { st.pwFor = null; alertCopy(`Nové heslo: ${v.password}`); }
+    } else if (kind === 'biz') {
+      const { error } = await sb.from('businesses').update({ ...v, telegram_chat_id: v.telegram_chat_id || null }).eq('id', st.biz.id);
+      ok = await rpcErr(error, 'Uložené ✓');
+      if (ok) { st.biz.name = v.name; $('#bizName').textContent = v.name; document.documentElement.style.setProperty('--acc', v.brand_color); }
+    } else if (kind === 'svc') {
+      const { error } = await sb.from('services').update({ name: v.name, price_from: Number(v.price_from), duration_minutes: Number(v.duration_minutes) }).eq('id', id);
+      ok = await rpcErr(error, 'Služba uložená ✓');
+    } else if (kind === 'svc-new') {
+      const { error } = await sb.from('services').insert({ business_id: st.biz.id, name: v.name, price_from: Number(v.price_from), duration_minutes: Number(v.duration_minutes) });
+      ok = await rpcErr(error, 'Služba pridaná ✓');
+    } else if (kind === 'faq') {
+      const { error } = await sb.from('knowledge_base').insert({ business_id: st.biz.id, category: 'faq', question: v.question, answer: v.answer });
+      ok = await rpcErr(error, 'Otázka pridaná ✓');
+    }
+  } finally { if (btn) btn.disabled = false; }
+  if (ok) await refresh(true);
+});
+function alertCopy(text) {
+  const box = document.createElement('div'); box.className = 'card fade'; box.style.marginTop = '14px';
+  box.innerHTML = `<b>Pošli mu toto:</b><textarea rows="4" readonly>${esc(text)}</textarea><div class="bar2"><button type="button" class="btn sm acc">Kopírovať</button></div>`;
+  box.querySelector('button').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Skopírované ✓'); } catch (e) { box.querySelector('textarea').select(); } };
+  $('#view').prepend(box); window.scrollTo(0, 0);
+}
+async function extraAction(act, id) {
+  if (act === 'pw') { st.pwFor = id; render(); return true; }
+  if (act === 'pwcancel') { st.pwFor = null; render(); return true; }
+  if (act === 'toggle-staff') {
+    const s = st.staff.find(x => x.id === id);
+    const { error } = await sb.from('staff').update({ active: !s.active }).eq('id', id);
+    if (await rpcErr(error, s.active ? `${s.name} vypnutý` : `${s.name} zapnutý`)) await refresh(true);
+    return true;
+  }
+  if (act === 'del-svc') {
+    if (!confirm('Naozaj zmazať túto službu?')) return true;
+    const { error } = await sb.from('services').delete().eq('id', id);
+    if (error) toast('Službu nejde zmazať – už má rezervácie. Premenuj ju alebo zmeň cenu.'); else { toast('Služba zmazaná'); await refresh(true); }
+    return true;
+  }
+  if (act === 'del-faq') {
+    const { error } = await sb.from('knowledge_base').delete().eq('id', id);
+    if (await rpcErr(error, 'Otázka zmazaná')) await refresh(true);
+    return true;
+  }
+  return false;
+}
+
 document.addEventListener('keydown', e => { const t = e.target.closest('[data-cust]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCustomer(Number(t.dataset.cust)); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.me && !st.busy) refresh(true); });
 
