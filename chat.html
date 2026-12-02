@@ -6,54 +6,89 @@
 <title>Rezervácia</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#0f0e0c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
 <style>
-/* Zákaznícky chat firmy: najprv ľudia (barberi), potom služby, potom rozhovor. Farba = farba firmy. */
-:root{--bg:#121212;--panel:#1b1b1b;--panel2:#262626;--ink:#f3f1ec;--mut:#9b978f;--line:#2e2e2e;--acc:#c8a24a;--safe-b:env(safe-area-inset-bottom,0px)}
+/* VOICE: pokojný salón večer – teplé, sebavedomé, žiadny „softvér“.
+   IDEA: rozhovor s recepčnou, ktorá ti ukáže ľudí, potom služby, potom deň – vždy len jednu vec.
+   TYPE: Fraunces (názov, otázky) + Archivo (text). Farba = farba firmy na tmavom papieri. */
+:root{--bg:#0f0e0c;--paper:#171512;--card:#1f1c18;--card2:#29251f;--ink:#f4efe6;--mut:#a39b8d;--line:#332e27;--acc:#c8a24a;--accInk:#16130e;--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;height:100%}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-header{padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px;border-bottom:1px solid var(--line)}
-.top{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;border-radius:12px;background:var(--acc);color:#141414;display:grid;place-items:center;font:800 18px/1 Archivo;font-stretch:115%;flex:none;overflow:hidden}
-.logo img{width:100%;height:100%;object-fit:cover}
-h1{font:800 20px/1.1 Archivo;font-stretch:112%;margin:0}
-.sub{color:var(--mut);font-size:13px}
-.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.inner{max-width:720px;margin:0 auto;padding:14px 16px 18px}
-.label{font-size:13px;color:var(--mut);margin:6px 0 8px}
-.team{display:flex;gap:10px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.barber{flex:none;width:112px;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 8px;display:grid;justify-items:center;gap:6px;text-align:center}
-.barber[aria-pressed=true]{border-color:var(--acc);background:var(--panel2)}
-.av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 22px/1 Archivo;color:#fff;overflow:hidden;border:2px solid transparent}
-.barber[aria-pressed=true] .av{border-color:var(--acc)}
-.av img{width:100%;height:100%;object-fit:cover}
-.barber b{font-size:15px}
-.barber small{font-size:11.5px;color:var(--mut);line-height:1.25}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:8px 14px;font-size:14px;min-height:40px}
-.chip span{color:var(--mut)}
-.chip:active,.barber:active{transform:scale(.97)}
-.msgs{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.msg{max-width:84%;padding:10px 13px;border-radius:18px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
-.msg.me{align-self:flex-end;background:var(--acc);color:#141414;border-bottom-right-radius:6px}
-.msg.ai{border-bottom-left-radius:6px}
-.msg.err{background:transparent;border:1px solid #ff5a5f;color:#ff8a8d}
-.typing{display:inline-flex;gap:4px;padding:14px 16px}
-.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);display:block}
-@media(prefers-reduced-motion:no-preference){.typing i{animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}@keyframes b{0%,60%,100%{opacity:.3}30%{opacity:1}}.msg{animation:in .18s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
-form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--bg)}
-.bar{max-width:720px;margin:0 auto;display:flex;gap:8px}
-input{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:12px 16px;font-size:16px;color:var(--ink)}
-input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#141414;font-size:20px;flex:none}
-.send:disabled{opacity:.4}
-.reset{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;padding:4px 0;margin-left:auto}
 .hidden{display:none!important}
+
+header{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 16px;border-bottom:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--acc) 22%, transparent) 0%, transparent 55%), var(--paper)}
+.top{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:italic 700 26px/1 Fraunces;flex:none;overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--acc)}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{font:700 clamp(22px,5.4vw,28px)/1.05 Fraunces;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;color:var(--mut);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+.live i{width:8px;height:8px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 0 3px rgba(62,207,142,.18)}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.inner{max-width:680px;margin:0 auto;padding:18px 16px 26px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:11px 15px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.42}
+.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.me{align-self:flex-end;background:var(--acc);color:var(--accInk);border-bottom-right-radius:6px;font-weight:500}
+.msg.err{align-self:flex-start;border:1px solid #e0574f;color:#f29b95;background:transparent}
+.q{align-self:flex-start;font:italic 600 20px/1.2 Fraunces;margin:10px 2px 2px}
+.typing{display:inline-flex;gap:5px;padding:15px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;width:100%}
+.barber{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px 10px 14px;display:grid;justify-items:center;gap:8px;text-align:center;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.av{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:italic 700 28px/1 Fraunces;color:#fff;overflow:hidden;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line)}
+.av img{width:100%;height:100%;object-fit:cover}
+.barber b{font:700 17px/1.1 Fraunces}
+.barber small{font-size:12px;color:var(--mut);line-height:1.3}
+.barber.any .av{background:var(--card2);color:var(--acc)}
+
+.svcs{display:grid;gap:8px;width:100%}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.svc b{display:block;font-weight:600}
+.svc small{color:var(--mut);font-size:13px}
+.svc .price{font:700 20px/1 Fraunces;color:var(--acc);white-space:nowrap}
+
+.days{display:flex;gap:8px;overflow-x:auto;width:100%;padding:2px 0 4px;scrollbar-width:none}
+.day{flex:none;width:68px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 4px;display:grid;justify-items:center;gap:2px;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.day small{font-size:12px;color:var(--mut)}
+.day b{font:700 24px/1 Fraunces}
+.day:disabled{opacity:.28;cursor:not-allowed}
+
+@media (hover:hover){.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
+.barber:active,.svc:active,.day:active{transform:scale(.97)}
+.picked{pointer-events:none}
+.picked > :not(.chosen){opacity:.25;filter:grayscale(1)}
+.chosen{border-color:var(--acc)!important;background:var(--card2)!important}
+
+form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
+.bar{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:center}
+input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:13px 18px;font-size:16px;color:var(--ink)}
+input::placeholder{color:var(--mut)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:var(--accInk);display:grid;place-items:center;flex:none}
+.send:disabled{opacity:.35}
+.send svg{width:20px;height:20px}
+.foot{max-width:680px;margin:6px auto 0;display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.foot button{background:none;border:0;color:var(--mut);text-decoration:underline;padding:0;font-size:12px}
+
+@media (prefers-reduced-motion:no-preference){
+  .in{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  .team > *,.svcs > *,.days > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+  .team > :nth-child(2),.svcs > :nth-child(2),.days > :nth-child(2){animation-delay:.07s}
+  .team > :nth-child(3),.svcs > :nth-child(3),.days > :nth-child(3){animation-delay:.14s}
+  .team > :nth-child(4),.svcs > :nth-child(4),.days > :nth-child(4){animation-delay:.21s}
+  .team > :nth-child(5),.svcs > :nth-child(5),.days > :nth-child(5){animation-delay:.28s}
+  .team > :nth-child(n+6),.svcs > :nth-child(n+6),.days > :nth-child(n+6){animation-delay:.35s}
+  .typing i{animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+}
 </style>
 </head>
 <body>
@@ -61,32 +96,20 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
   <div class="top">
     <div class="logo" id="logo">✂</div>
     <div style="flex:1">
-      <h1 id="bizName">Načítavam…</h1>
-      <div class="sub" id="bizSub">AI recepcia · odpovedá hneď, aj v noci</div>
+      <h1 id="bizName">&nbsp;</h1>
+      <div class="meta"><span class="live"><i></i>Rezervácia 24/7</span><span id="addr"></span></div>
     </div>
   </div>
 </header>
 
-<div class="scroll" id="scroll">
-  <div class="inner">
-    <div id="teamBox" class="hidden">
-      <div class="label">Vyber si, ku komu chceš ísť</div>
-      <div class="team" id="team"></div>
-    </div>
-    <div id="svcBox" class="hidden">
-      <div class="label">Služby</div>
-      <div class="chips" id="services"></div>
-    </div>
-    <div class="msgs" id="msgs" aria-live="polite"></div>
-    <div style="display:flex"><button class="reset hidden" id="reset" type="button">Začať nový rozhovor</button></div>
-  </div>
-</div>
+<div class="scroll" id="scroll"><div class="inner" id="feed" aria-live="polite"></div></div>
 
 <form id="form" autocomplete="off">
   <div class="bar">
-    <input id="text" placeholder="Napíš správu…" aria-label="Správa" enterkeyhint="send">
-    <button class="send" id="send" aria-label="Odoslať">➤</button>
+    <input id="text" placeholder="Alebo napíš správu…" aria-label="Správa" enterkeyhint="send">
+    <button class="send" id="send" aria-label="Odoslať"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
+  <div class="foot"><span>AI recepcia · odpovedá aj v noci</span><button type="button" id="reset">Začať odznova</button></div>
 </form>
 
 <script>
@@ -94,109 +117,151 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-of
   const SUPABASE_URL = 'https://cxgjwxajmnbvmojefxqz.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
   const WEBHOOK = 'https://azgabur.app.n8n.cloud/webhook/message-v6';
-  const params = new URLSearchParams(location.search);
-  const BIZ = parseInt(params.get('b') || '3', 10);
-  const KEY = 'lp-chat-' + BIZ;
+  const TZ = 'Europe/Prague';
+  const BIZ = parseInt(new URLSearchParams(location.search).get('b') || '3', 10);
+  const KEY = 'lp-chat2-' + BIZ;
   const $ = s => document.querySelector(s);
+  const feed = $('#feed');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const eur = n => new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
   const initials = n => String(n || '?').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const fmt = (d, o) => new Intl.DateTimeFormat('sk-SK', { timeZone: TZ, ...o }).format(d);
+  const weekday = d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(d));
+  const newSession = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
 
-  // relácia: rovnaké ID ako „telefón“ zákazníka, kým nenapíše svoje číslo
   let store = {};
-  try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { store = {}; }
-  if (!store.session) store.session = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
-  if (!Array.isArray(store.msgs)) store.msgs = [];
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  if (!store.session) store.session = newSession();
+  if (!Array.isArray(store.log)) store.log = [];
+  store.pick = store.pick || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
-  let info = null, busy = false, chosen = null;
+  let info = null, busy = false;
 
-  function addMsg(role, text, keep = true) {
+  const scrollDown = () => requestAnimationFrame(() => { const s = $('#scroll'); s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); });
+  function bubble(role, text, keep = true) {
     const el = document.createElement('div');
-    el.className = 'msg ' + role; el.textContent = text;
-    $('#msgs').append(el);
-    if (keep && role !== 'err') { store.msgs.push({ role, text }); store.msgs = store.msgs.slice(-60); save(); }
-    $('#reset').classList.toggle('hidden', store.msgs.length === 0);
-    requestAnimationFrame(() => { $('#scroll').scrollTop = $('#scroll').scrollHeight; });
+    el.className = (role === 'q' ? 'q' : 'msg ' + role) + ' in';
+    el.textContent = text;
+    feed.append(el); scrollDown();
+    if (keep) { store.log.push({ role, text }); store.log = store.log.slice(-80); save(); }
     return el;
   }
+  function typing() { const t = document.createElement('div'); t.className = 'msg ai typing in'; t.innerHTML = '<i></i><i></i><i></i>'; feed.append(t); scrollDown(); return t; }
+  async function aiSay(text, delay = 550) { const t = typing(); await wait(delay); t.remove(); return bubble('ai', text); }
+  function block(html, cls) { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; feed.append(el); scrollDown(); return el; }
+  function lock(el, chosen) { el.classList.add('picked'); chosen.classList.add('chosen'); }
 
-  async function loadInfo() {
-    try {
-      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_info', {
-        method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ })
-      });
-      info = await r.json();
-    } catch (e) { info = null; }
-    if (!info || !info.name) { $('#bizName').textContent = 'Rezervácia'; return; }
-    document.title = info.name + ' – rezervácia';
-    $('#bizName').textContent = info.name;
-    if (info.address) $('#bizSub').textContent = info.address + ' · AI recepcia 24/7';
-    if (info.brand_color) document.documentElement.style.setProperty('--acc', info.brand_color);
-    $('#logo').innerHTML = info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(initials(info.name).slice(0, 1));
-
-    if (info.staff && info.staff.length) {
-      $('#teamBox').classList.remove('hidden');
-      $('#team').innerHTML = [{ id: 0, name: 'Hocikto', bio: 'je mi to jedno, prvý voľný', color: '#555' }, ...info.staff].map(s => `
-        <button class="barber" data-staff="${s.id}" aria-pressed="false">
-          <span class="av" style="background:${esc(s.color || '#555')}">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : (s.id ? esc(initials(s.name)) : '✦')}</span>
-          <b>${esc(s.name)}</b><small>${esc(s.bio || '')}</small>
-        </button>`).join('');
-    }
-    if (info.services && info.services.length) {
-      $('#svcBox').classList.remove('hidden');
-      $('#services').innerHTML = info.services.map(s => `<button class="chip" data-svc="${esc(s.name)}">${esc(s.name)} <span>· ${esc(eur(s.price_from))}</span></button>`).join('');
-    }
-    if (!store.msgs.length) {
-      const hello = info.staff && info.staff.length
-        ? `Čau! 💈 Som virtuálna recepcia ${info.name}. Ťukni na barbera alebo službu, alebo mi rovno napíš, kedy by ti to vyhovovalo.`
-        : `Dobrý deň! Som virtuálna recepcia ${info.name}. Poradím s cenami a rovno vám rezervujem termín.`;
-      addMsg('ai', hello);
-    }
+  // ---------- krok 1: barber ----------
+  async function stepBarber() {
+    await wait(250);
+    bubble('q', 'Ku komu chceš ísť?', false);
+    const list = [...info.staff, { id: 0, name: 'Hocikto', bio: 'prvý voľný termín' }];
+    const el = block(list.map(s => `<button class="barber ${s.id ? '' : 'any'}" data-id="${s.id}">
+        <span class="av" style="${s.id ? `background:${esc(s.color || '#555')}` : ''}">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : (s.id ? esc(initials(s.name)) : '✦')}</span>
+        <b>${esc(s.name)}</b><small>${esc(s.bio || '')}</small></button>`).join(''), 'team');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.barber'); if (!b || el.classList.contains('picked')) return;
+      const s = list.find(x => String(x.id) === b.dataset.id);
+      lock(el, b); store.pick.staff = s.id ? s.name : ''; save();
+      bubble('me', s.id ? s.name : 'Je mi to jedno');
+      await aiSay(s.id ? `Výborne, ${s.name} sa o teba postará ✂️` : 'Jasné, nájdem ti prvý voľný termín.');
+      stepService();
+    });
   }
 
-  async function send(text) {
+  // ---------- krok 2: služba ----------
+  async function stepService() {
+    await wait(200);
+    bubble('q', info.staff.length ? 'Čo si dáš?' : 'O akú službu máte záujem?', false);
+    const el = block(info.services.map(s => `<button class="svc" data-id="${s.id}">
+        <span><b>${esc(s.name)}</b><small>${esc(s.duration_minutes)} min</small></span><span class="price">${esc(eur(s.price_from))}</span></button>`).join(''), 'svcs');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.svc'); if (!b || el.classList.contains('picked')) return;
+      const s = info.services.find(x => String(x.id) === b.dataset.id);
+      lock(el, b); store.pick.service = s.name; save();
+      bubble('me', `${s.name} · ${eur(s.price_from)}`);
+      stepDay();
+    });
+  }
+
+  // ---------- krok 3: deň ----------
+  function closedDays() {
+    const h = (info.opening_hours || '').toLowerCase(), c = [];
+    const everyDay = /po\s*[–-]\s*ne/.test(h);
+    if (/\bne\b[^,]*zatvor/.test(h) || (!everyDay && !/\bne\b/.test(h))) c.push(0);
+    if (/\bso\b[^,]*zatvor/.test(h) || (!everyDay && !/po\s*[–-]\s*so/.test(h) && !/\bso\b/.test(h))) c.push(6);
+    return c;
+  }
+  async function stepDay() {
+    await wait(200);
+    bubble('q', 'Na kedy?', false);
+    const closed = closedDays(), days = [];
+    for (let i = 0; i < 10; i++) days.push(new Date(Date.now() + i * 864e5));
+    const el = block(days.map((d, i) => {
+      const label = i === 0 ? 'dnes' : i === 1 ? 'zajtra' : fmt(d, { weekday: 'short' });
+      const off = closed.includes(weekday(d));
+      return `<button class="day" data-i="${i}" ${off ? 'disabled title="zatvorené"' : ''}><small>${esc(label)}</small><b>${esc(fmt(d, { day: 'numeric' }))}</b><small>${off ? 'zatv.' : esc(fmt(d, { month: 'short' }))}</small></button>`;
+    }).join(''), 'days');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.day'); if (!b || b.disabled || el.classList.contains('picked')) return;
+      lock(el, b);
+      const dayText = fmt(days[Number(b.dataset.i)], { weekday: 'long', day: 'numeric', month: 'numeric' });
+      store.pick.day = dayText; save();
+      bubble('me', dayText.charAt(0).toUpperCase() + dayText.slice(1));
+      const who = store.pick.staff ? ` k barberovi ${store.pick.staff}` : (info.staff.length ? ' ku komukoľvek, kto má voľno' : '');
+      await ask(`Chcem ${store.pick.service}${who} na ${dayText}. Aké časy sú voľné?`, false);
+    });
+  }
+
+  // ---------- AI (n8n) ----------
+  async function ask(text, show = true) {
     text = String(text || '').trim();
     if (!text || busy) return;
     busy = true; $('#send').disabled = true;
-    addMsg('me', text);
-    const typing = document.createElement('div');
-    typing.className = 'msg ai typing'; typing.innerHTML = '<i></i><i></i><i></i>';
-    $('#msgs').append(typing); $('#scroll').scrollTop = $('#scroll').scrollHeight;
+    if (show) bubble('me', text);
+    const t = typing();
     try {
       const body = new URLSearchParams({ business_id: String(BIZ), phone: 'chat-' + store.session, message: text });
       const r = await fetch(WEBHOOK, { method: 'POST', body });
       const reply = (await r.text()).trim();
-      typing.remove();
       if (!r.ok || !reply) throw new Error('bad');
-      addMsg('ai', reply);
+      t.remove(); bubble('ai', reply);
     } catch (e) {
-      typing.remove();
-      addMsg('err', 'Prepáč, správa sa nepodarila odoslať. Skús to prosím znova o chvíľu.', false);
-    } finally { busy = false; $('#send').disabled = false; }
+      t.remove(); bubble('err', 'Prepáč, správa sa nepodarila odoslať. Skús to prosím znova o chvíľu.', false);
+    } finally { busy = false; $('#send').disabled = false; $('#text').focus({ preventScroll: true }); }
   }
 
-  document.addEventListener('click', e => {
-    const b = e.target.closest('[data-staff]');
-    if (b) {
-      const s = Number(b.dataset.staff);
-      chosen = s;
-      document.querySelectorAll('[data-staff]').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.staff) === s)));
-      const name = (info.staff.find(x => x.id === s) || {}).name;
-      send(s ? `Chcem ísť k barberovi: ${name}.` : 'Je mi to jedno, ku komukoľvek, kto bude mať voľno.');
-      return;
-    }
-    const c = e.target.closest('[data-svc]');
-    if (c) { send(`Mám záujem o: ${c.dataset.svc}`); return; }
-  });
-  $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#text').value; $('#text').value = ''; send(v); });
-  $('#reset').addEventListener('click', () => {
-    store = { session: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), msgs: [] }; save();
-    $('#msgs').innerHTML = ''; document.querySelectorAll('[data-staff]').forEach(x => x.setAttribute('aria-pressed', 'false'));
-    loadInfo();
-  });
+  // ---------- štart ----------
+  async function loadInfo() {
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_info', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ }) });
+      info = await r.json();
+    } catch (e) {}
+    if (!info || !info.name) { $('#bizName').textContent = 'Rezervácia'; return false; }
+    info.staff = info.staff || []; info.services = info.services || [];
+    document.title = info.name + ' – rezervácia';
+    $('#bizName').textContent = info.name;
+    $('#addr').textContent = info.address || '';
+    if (info.brand_color) document.documentElement.style.setProperty('--acc', info.brand_color);
+    $('#logo').innerHTML = info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(initials(info.name).slice(0, 1));
+    return true;
+  }
 
-  store.msgs.forEach(m => addMsg(m.role, m.text, false));
-  loadInfo();
+  async function start(fresh) {
+    feed.innerHTML = '';
+    const ok = await loadInfo();
+    if (!fresh && store.log.length) { store.log.forEach(m => bubble(m.role, m.text, false)); return; }
+    if (!ok) { bubble('err', 'Nepodarilo sa načítať údaje firmy.', false); return; }
+    const hasStaff = info.staff.length > 0;
+    await aiSay(hasStaff ? `Čau! 💈 Vitaj v ${info.name}.` : `Dobrý deň, vitajte v ${info.name}.`, 450);
+    await aiSay(hasStaff ? 'Termín ti zarezervujem za pár ťuknutí.' : 'Termín vám zarezervujem za pár ťuknutí.', 550);
+    if (hasStaff) stepBarber(); else if (info.services.length) stepService();
+  }
+
+  $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#text').value; $('#text').value = ''; ask(v); });
+  $('#reset').addEventListener('click', () => { if (busy) return; store = { session: newSession(), log: [], pick: {} }; save(); start(true); });
+  start(false);
 })();
 </script>
 </body>
