@@ -240,7 +240,7 @@ async function loadAll() {
   st.waitlist = wl.error ? [] : wl.data; st.customers = cs.error ? [] : cs.data;
   if (isOwner()) {
     const [biz, faq] = await Promise.all([
-      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval').eq('id', st.biz.id).single(),
+      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits').eq('id', st.biz.id).single(),
       sb.from('knowledge_base').select('id,question,answer').order('id'),
     ]);
     if (!biz.error) st.bizFull = biz.data;
@@ -265,7 +265,7 @@ async function start() {
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.12-d'); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.12-e'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
@@ -472,6 +472,9 @@ function viewFirma() {
     <label>Telegram ID na upozornenia<input name="telegram_chat_id" value="${esc(b.telegram_chat_id)}" inputmode="numeric"></label>
     <label>Farba firmy<input name="brand_color" type="color" value="${esc(b.brand_color || '#c8a24a')}" style="height:48px;padding:4px"></label>
     <label class="check"><input type="checkbox" name="require_approval" ${b.require_approval ? 'checked' : ''}> Rezervácie z chatu potvrdzujem ručne (prídu ako „čaká na potvrdenie“)</label>
+    <div class="two"><label>🛡️ Max. budúcich termínov na jedno číslo (chat)<input name="max_future_bookings" type="number" min="1" max="20" value="${esc(b.max_future_bookings ?? 2)}"></label>
+    <label>Stály zákazník bez limitu po … návštevách (0 = nikdy)<input name="trusted_after_visits" type="number" min="0" max="50" value="${esc(b.trusted_after_visits ?? 3)}"></label></div>
+    <p class="note">Ochrana pred tým, aby niekto cez chat obsadil veľa termínov. V appke limit neplatí – ty a tím môžete zapisovať koľko chcete.</p>
     <button class="btn acc">Uložiť</button>
   </form>
 
@@ -602,7 +605,7 @@ document.addEventListener('submit', async e => {
       const { error } = await sb.from('staff').update({ bio: v.bio || null }).eq('id', id);
       ok = await rpcErr(error, 'Popis uložený ✓'); if (ok) st.bioFor = null;
     } else if (kind === 'biz') {
-      const { error } = await sb.from('businesses').update({ ...v, telegram_chat_id: v.telegram_chat_id || null, require_approval: !!v.require_approval }).eq('id', st.biz.id);
+      const { error } = await sb.from('businesses').update({ ...v, telegram_chat_id: v.telegram_chat_id || null, require_approval: !!v.require_approval, max_future_bookings: Math.max(1, Number(v.max_future_bookings) || 2), trusted_after_visits: Math.max(0, Number(v.trusted_after_visits) || 0) }).eq('id', st.biz.id);
       ok = await rpcErr(error, 'Uložené ✓');
       if (ok) { st.biz.name = v.name; $('#bizName').textContent = v.name; document.documentElement.style.setProperty('--acc', v.brand_color); }
     } else if (kind === 'svc') {

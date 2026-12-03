@@ -359,7 +359,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
         const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_can_book', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_phone: phone }) });
         const can = await r.json();
         if (can === 'blocked') { form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.'); return; }
-        if (can === 'limit') { form.querySelector('.ferr').textContent = T('Už máš 2 budúce termíny. Ak chceš ďalší, napíš nám sem alebo zavolaj.', 'Už máte 2 budúce termíny. Ak chcete ďalší, napíšte nám sem alebo zavolajte.'); return; }
+        if (String(can).startsWith('limit')) { const n = String(can).split(':')[1] || '2'; form.querySelector('.ferr').textContent = T(`Už máš ${n} budúce termíny. Keď jeden prebehne, môžeš si dať ďalší – alebo nám zavolaj.`, `Už máte ${n} budúce termíny. Keď jeden prebehne, môžete si dať ďalší – alebo nám zavolajte.`); return; }
       } catch (err) {}
       form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
       const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length > 1 ? ' (ku komukoľvek voľnému)' : '');
