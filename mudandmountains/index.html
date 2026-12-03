@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mud &amp; Mountains – off-road výjazdy na štvorkolkách</title>
+<meta name="description" content="Sprevádzané off-road výjazdy na štvorkolkách v lesoch pri Snine, v Karpatoch a na Balkáne. Zapíš sa na pilotný víkend 2027.">
+<meta name="theme-color" content="#16120d">
+<meta property="og:title" content="Mud & Mountains – off-road výjazdy na štvorkolkách">
+<meta property="og:description" content="Blato, hory, oheň a partia. Zapíš sa na pilotný víkend pri Snine 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#16120d; --bg2:#1e1912; --card:#241e16; --line:#3a3024;
+  --ink:#f3ebdd; --mut:#b4a690; --mud:#8a5a32; --clay:#c07a3e; --moss:#7f9a5a; --sky:#2a3530;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;line-height:1.02;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(32px,5.4vw,54px);margin-bottom:14px;text-transform:uppercase}
+.kick{font-stretch:100%;font-weight:700;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--clay);margin-bottom:12px;display:block}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--mut);max-width:620px;margin:0}
+section{padding:88px 0}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--clay);color:#1a120a;text-decoration:none;font-weight:800;font-stretch:112%;text-transform:uppercase;letter-spacing:.04em;font-size:15px;padding:16px 24px;border-radius:999px;border:0;cursor:pointer;transition:transform .15s,background .2s}
+.btn:hover{background:#d48a4b;transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--clay)}
+
+/* nav */
+nav{position:absolute;inset:0 0 auto;z-index:5}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:17px;letter-spacing:.02em}
+.logo svg{width:34px;height:34px}
+nav .navcta{font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid rgba(243,235,221,.35);padding:9px 16px;border-radius:999px}
+
+/* hero */
+.hero{position:relative;min-height:min(100svh,860px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(180deg,#2b3a35 0%,#3d4a3b 38%,#6b5a3f 70%,var(--bg) 100%)}
+.hero .sun{position:absolute;right:12%;top:18%;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#f0c98a 0%,#e0a25e 55%,transparent 70%);opacity:.85}
+.hero svg.mts{position:absolute;left:0;bottom:0;width:100%;height:78%}
+.hero .wrap{position:relative;z-index:2;padding-bottom:84px;padding-top:140px}
+.hero h1{font-size:clamp(46px,9.6vw,112px);text-transform:uppercase;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hero h1 .amp{color:var(--clay);font-stretch:62%}
+.hero .lead{color:#e4d8c4;margin:18px 0 28px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.badge{display:inline-block;background:rgba(22,18,13,.55);border:1px solid rgba(243,235,221,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+
+/* track divider */
+.track{height:34px;background:repeating-linear-gradient(90deg,var(--mud) 0 14px,transparent 14px 26px);opacity:.35;mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);margin:0 22px}
+
+/* pre koho */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
+.card .ic{font-size:30px;line-height:1;margin-bottom:14px}
+.card h3{font-size:21px;text-transform:uppercase;margin-bottom:8px}
+.card p{margin:0;color:var(--mut);font-size:15.5px}
+
+/* pilot */
+.pilot{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
+@media(max-width:820px){.split{grid-template-columns:1fr;gap:30px}}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+.fact{border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.fact b{display:block;font-stretch:125%;font-weight:900;font-size:22px;text-transform:uppercase}
+.fact span{font-size:13px;color:var(--mut)}
+.incl{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.incl li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;padding:14px 0;border-bottom:1px dashed var(--line)}
+.incl li:last-child{border-bottom:0}
+.incl .e{font-size:22px;line-height:1.2}
+.incl b{display:block}
+.incl small{color:var(--mut);font-size:14.5px}
+.note{font-size:14px;color:var(--mut);margin-top:16px}
+
+/* ďalej */
+.dest{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:36px}
+.dest .card{position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
+.dest .card .when{position:absolute;top:18px;left:24px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--clay)}
+.dest .card svg{position:absolute;inset:auto 0 0 0;width:100%;height:60%;opacity:.22}
+.dest .card h3,.dest .card p{position:relative}
+
+/* cartel teaser */
+.cartel{background:#0d0b08;text-align:center;position:relative;overflow:hidden}
+.cartel::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,rgba(138,90,50,.35),transparent 60%)}
+.cartel .wrap{position:relative}
+.cartel h2{font-size:clamp(40px,7vw,78px)}
+.cartel .lead{margin:0 auto 22px}
+.ranks{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:26px 0 8px}
+.ranks span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.ranks span:last-child{border-color:var(--clay);color:var(--clay)}
+.ranks i{font-style:normal;color:var(--line);align-self:center}
+
+/* formulár */
+form{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px;display:grid;gap:16px}
+label{display:grid;gap:6px;font-size:14px;font-weight:700}
+input,textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:13px 14px;font:inherit;font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--clay)}
+textarea{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-size:14px;font-weight:700;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:block;font-weight:600}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;transition:all .15s;font-size:14.5px}
+.chips input:checked+span{background:var(--clay);border-color:var(--clay);color:#1a120a}
+.chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.hp{position:absolute;left:-9999px}
+.msg{font-size:15px;min-height:1em}
+.msg.err{color:#ff9a7a}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-size:56px}
+.done h3{font-size:28px;text-transform:uppercase;margin:10px 0 8px}
+
+footer{padding:36px 0 50px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (prefers-reduced-motion:no-preference){.rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}.rv.on{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Mud & Mountains – domov">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#c07a3e"/><path d="M5 29 L15 15 L20 22 L25 14 L35 29 Z" fill="#16120d"/><path d="M23 17 L25 14 L27 17 Z" fill="#f3ebdd"/></svg>
+      Mud &amp; Mountains
+    </a>
+    <a class="navcta" href="#prihlaska">Chcem ísť</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="sun" aria-hidden="true"></div>
+  <svg class="mts" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 300 L120 210 L230 270 L360 150 L470 240 L610 120 L740 230 L860 170 L990 250 L1120 140 L1260 230 L1440 160 L1440 600 L0 600Z" fill="#4c5a4a" opacity=".55"/>
+    <path d="M0 380 L150 280 L280 350 L420 250 L560 340 L700 260 L830 350 L980 270 L1120 360 L1260 290 L1440 350 L1440 600 L0 600Z" fill="#3a4537"/>
+    <path d="M0 450 L110 400 L210 430 L300 380 L380 420 L470 390 L560 440 L660 400 L760 450 L860 410 L960 445 L1060 400 L1180 450 L1300 415 L1440 440 L1440 600 L0 600Z" fill="#2a2a1f"/>
+    <g fill="#1f2219">
+      <path d="M90 470 l14 -42 l14 42z"/><path d="M118 476 l11 -34 l11 34z"/><path d="M1240 470 l14 -44 l14 44z"/><path d="M1270 478 l10 -30 l10 30z"/><path d="M1320 472 l12 -38 l12 38z"/>
+    </g>
+    <path d="M0 520 C 300 480, 520 560, 760 515 S 1200 500, 1440 530 L1440 600 L0 600Z" fill="#16120d"/>
+  </svg>
+  <div class="wrap">
+    <span class="badge">🏔️ Pilotný víkend pri Snine · 2027</span>
+    <h1>Mud <span class="amp">&amp;</span><br>Mountains</h1>
+    <p class="lead">Sprevádzané off-road výjazdy na štvorkolkách. Lesné cesty, blato, hrebene, oheň a partia ľudí, ktorí to cítia rovnako. Ty len prídeš a jazdíš – trasu, sprievodcu, jedlo aj tábor vybavíme my.</p>
+    <div class="ctas">
+      <a class="btn" href="#prihlaska">Zapíš sa medzi prvých →</a>
+      <a class="btn ghost" href="#pilot">Čo zažiješ</a>
+    </div>
+  </div>
+</header>
+
+<section id="pre-koho">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kick">Pre koho</span>
+      <h2>Pre každého,<br>kto chce ísť von.</h2>
+      <p class="lead">Či máš vlastnú štvorku, alebo si ešte nikdy nesedel za riadidlami – vyberieme trasu, ktorá ti sedí.</p>
+    </div>
+    <div class="grid">
+      <div class="card rv"><div class="ic">🏍️</div><h3>Máš štvorku</h3><p>A nemáš kde poriadne jazdiť? Ukážeme ti trasy, kam sa sám nedostaneš – legálne a s partiou.</p></div>
+      <div class="card rv"><div class="ic">🔑</div><h3>Nemáš stroj</h3><p>Nevadí. Pripravujeme možnosť požičať si stroj priamo na výjazde.</p></div>
+      <div class="card rv"><div class="ic">🤝</div><h3>Firmy</h3><p>Teambuilding, na ktorý sa nezabudne. Doprava, stroje aj program na kľúč.</p></div>
+      <div class="card rv"><div class="ic">👨‍👩‍👧</div><h3>Rodiny</h3><p>Chlapi jazdia, rodina relaxuje v hoteli – a v nedeľu sa všetci stretnú pri obede.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="track" aria-hidden="true"></div>
+
+<section id="pilot" class="pilot">
+  <div class="wrap split">
+    <div class="rv">
+      <span class="kick">Štart · jar 2027</span>
+      <h2>Lesný víkend<br>pri Snine.</h2>
+      <p class="lead">Prvý výjazd ide domácim terénom na východe Slovenska. Piatok večer zraz, sobota celý deň v teréne, noc pri ohni pod stanom, nedeľa ešte jedna jazda.</p>
+      <div class="facts">
+        <div class="fact"><b>Máj / jún</b><span>termín 2027 upresníme</span></div>
+        <div class="fact"><b>2 noci</b><span>piatok – nedeľa, stanovanie</span></div>
+        <div class="fact"><b>Malá skupina</b><span>obmedzený počet miest</span></div>
+        <div class="fact"><b>Cena</b><span>prihláseným ju povieme ako prvým</span></div>
+      </div>
+    </div>
+    <div class="card rv">
+      <ul class="incl">
+        <li><span class="e">🧭</span><div><b>Sprievodca a trasa</b><small>Vyjazdené cesty mimo chránených území, so súhlasom vlastníkov.</small></div></li>
+        <li><span class="e">🔥</span><div><b>Tábor a oheň</b><small>Stanovanie v lese, večer program pri ohni.</small></div></li>
+        <li><span class="e">🍖</span><div><b>Jedlo a pitie</b><small>O žalúdok sa postaráme, ty sa staraj o plyn.</small></div></li>
+        <li><span class="e">🎥</span><div><b>Fotky a video</b><small>Zábery z trasy aj z dronu, aby bolo čo ukázať.</small></div></li>
+        <li><span class="e">🏅</span><div><b>Tričko a medaila</b><small>Pamiatka na prvý výjazd.</small></div></li>
+      </ul>
+      <p class="note">Program sa ešte dolaďuje – prihlásení dostanú všetky detaily ako prví.</p>
+    </div>
+  </div>
+</section>
+
+<section id="dalej">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kick">Kam ďalej</span>
+      <h2>Potom ideme ďalej.</h2>
+      <p class="lead">Po víkende pri Snine chystáme dlhšie výjazdy do divočiny Karpát a Balkánu.</p>
+    </div>
+    <div class="dest">
+      <div class="card rv"><span class="when">Jeseň 2027 · pripravujeme</span>
+        <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 L60 50 L100 85 L160 20 L220 80 L260 45 L300 90 L300 120Z" fill="#c07a3e"/></svg>
+        <h3>Bosna</h3><p>Hrebene nad Drinou, lesná chata bez signálu, viacdňová jazda.</p></div>
+      <div class="card rv"><span class="when">Pripravujeme</span>
+        <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 L50 70 L110 30 L150 70 L200 40 L250 75 L300 55 L300 120Z" fill="#7f9a5a"/></svg>
+        <h3>Rumunsko</h3><p>Pohorie Apuseni – kras, lesné cesty a odľahlé horské chaty.</p></div>
+      <div class="card rv"><span class="when">Na mieru</span>
+        <svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 L70 60 L120 90 L180 35 L240 85 L300 60 L300 120Z" fill="#8a5a32"/></svg>
+        <h3>Teambuilding</h3><p>Výjazd pre váš tím v termíne, ktorý si vyberiete.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cartel">
+  <div class="wrap rv">
+    <span class="kick">Len pre pozvaných</span>
+    <h2>MudCartel</h2>
+    <p class="lead">Najťažšie trasy nie sú v ponuke. Kto s nami jazdí, posúva sa vyššie – a tí najlepší dostanú pozvánku.</p>
+    <div class="ranks" aria-label="Hodnosti"><span>Rookie</span><i>›</i><span>Mud Rat</span><i>›</i><span>Soldier</span><i>›</i><span>Lieutenant</span><i>›</i><span>Capo</span></div>
+    <p class="note">Viac prezradíme na prvom výjazde.</p>
+  </div>
+</section>
+
+<section id="prihlaska">
+  <div class="wrap split">
+    <div class="rv">
+      <span class="kick">Bez záväzku</span>
+      <h2>Chceš ísť?<br>Zapíš sa.</h2>
+      <p class="lead">Miest na prvom výjazde bude málo. Zapísaní sa dozvedia termín, cenu a program ako prví – a majú prednosť pri prihlasovaní.</p>
+      <p class="note">Nič neplatíš a k ničomu sa nezaväzuješ. Kontakt použijeme len na info o výjazdoch.</p>
+    </div>
+    <div class="rv">
+      <form id="f" novalidate>
+        <div id="fields" style="display:grid;gap:16px">
+          <label>Meno<input name="name" autocomplete="name" required maxlength="80" placeholder="Ako ťa oslovíme"></label>
+          <div class="row2">
+            <label>Telefón<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+421 …"></label>
+            <label>E-mail<input name="email" type="email" autocomplete="email" placeholder="ty@email.sk"></label>
+          </div>
+          <fieldset>
+            <legend>Máš vlastnú štvorkolku?</legend>
+            <div class="chips">
+              <label><input type="radio" name="atv" value="ano"><span>Áno 🏍️</span></label>
+              <label><input type="radio" name="atv" value="nie"><span>Nie, požičal by som si</span></label>
+              <label><input type="radio" name="atv" value="spolujazdec"><span>Pôjdem ako spolujazdec</span></label>
+            </div>
+          </fieldset>
+          <label id="machineWrap" hidden>Aký stroj?<input name="machine" maxlength="80" placeholder="napr. CFMOTO CForce 850"></label>
+          <fieldset>
+            <legend>Čo ťa láka? <span style="font-weight:400;color:var(--mut)">(aj viac)</span></legend>
+            <div class="chips">
+              <label><input type="checkbox" name="i" value="vikend"><span>Víkend pri Snine</span></label>
+              <label><input type="checkbox" name="i" value="zahranicie"><span>Zahraničie</span></label>
+              <label><input type="checkbox" name="i" value="teambuilding"><span>Teambuilding</span></label>
+              <label><input type="checkbox" name="i" value="rodina"><span>S rodinou</span></label>
+            </div>
+          </fieldset>
+          <label>Chceš nám niečo odkázať? <span style="font-weight:400;color:var(--mut)">(nepovinné)</span><textarea name="note" maxlength="500" placeholder="Skúsenosti, otázky, koľko vás pôjde…"></textarea></label>
+          <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="btn" type="submit" id="send">Zapísať sa →</button>
+          <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        </div>
+        <div class="done" id="done" hidden>
+          <div class="big">🤘</div>
+          <h3>Si na zozname!</h3>
+          <p class="lead" style="margin:0 auto">Ozveme sa ti, keď bude známy termín a program. Dovtedy si drž palce na plyne.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b>Mud &amp; Mountains</b> · off-road výjazdy na štvorkolkách · Snina, Slovensko</span>
+    <span>Jazdíme len tam, kde sa smie. 🌲</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const URL_ = 'https://cxgjwxajmnbvmojefxqz.supabase.co/rest/v1/rpc/mm_signup';
+  const KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
+  const f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('send');
+  const machineWrap = document.getElementById('machineWrap');
+  f.addEventListener('change', e => { if (e.target.name === 'atv') machineWrap.hidden = e.target.value !== 'ano'; });
+  const ERR = { name: 'Napíš prosím meno.', contact: 'Nechaj nám telefón alebo e-mail, nech sa ti vieme ozvať.', email: 'Skontroluj e-mail.', phone: 'Skontroluj telefónne číslo.', dup: 'Už si na zozname 👍', busy: 'Teraz je tu nával, skús to o chvíľu.' };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (f.website.value) return;
+    const d = new FormData(f);
+    const body = {
+      p_name: (d.get('name') || '').trim(), p_phone: (d.get('phone') || '').trim(), p_email: (d.get('email') || '').trim(),
+      p_has_atv: d.get('atv') || null, p_machine: d.get('machine') || null, p_interests: d.getAll('i'),
+      p_note: d.get('note') || null, p_source: new URLSearchParams(location.search).get('ref') || document.referrer.slice(0, 60) || 'web'
+    };
+    if (body.p_name.length < 2) { msg.className = 'msg err'; msg.textContent = ERR.name; f.elements['name'].focus(); return; }
+    if (!body.p_phone && !body.p_email) { msg.className = 'msg err'; msg.textContent = ERR.contact; f.phone.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Posielam…'; msg.textContent = '';
+    try {
+      const r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await r.json();
+      if (!r.ok) throw new Error(res.message || r.status);
+      if (res === 'ok' || res === 'dup') { document.getElementById('fields').hidden = true; document.getElementById('done').hidden = false; return; }
+      msg.className = 'msg err'; msg.textContent = ERR[res] || 'Niečo sa pokazilo, skús to znova.';
+    } catch (err) {
+      msg.className = 'msg err'; msg.textContent = 'Nepodarilo sa odoslať. Skontroluj pripojenie a skús znova.';
+    }
+    btn.disabled = false; btn.textContent = 'Zapísať sa →';
+  });
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('on'); io.unobserve(x.target); } }), { threshold: .12 }) : null;
+  document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('on'));
+})();
+</script>
+</body>
+</html>
