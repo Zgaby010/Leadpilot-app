@@ -156,6 +156,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   store.pick = store.pick || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   let info = null, busy = false;
+  const T = (ty, vy) => (info && /tyk/i.test(info.tone || '') ? ty : vy);
+  const isBarber = () => info && info.business_type === 'barbershop';
 
   const scrollDown = () => requestAnimationFrame(() => { const s = $('#scroll'); s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); });
   function bubble(role, text, keep = true) {
@@ -174,8 +176,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   // ---------- krok 1: barber ----------
   async function stepBarber() {
     await wait(250);
-    bubble('q', 'Ku komu chceš ísť?', false);
-    const list = [...info.staff, { id: 0, name: 'Hocikto' }];
+    bubble('q', isBarber() ? T('Ku komu chceš ísť?', 'Ku komu chcete ísť?') : T('Kto sa má postarať o tvoje auto?', 'Kto sa má postarať o vaše auto?'), false);
+    const list = [...info.staff, { id: 0, name: T('Hocikto', 'Ktokoľvek') }];
     const el = block(list.map(s => `<button class="barber ${s.id ? '' : 'any'}" data-id="${s.id}">
         <span class="av" style="${s.id ? `background:${esc(s.color || '#555')}` : ''}">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : (s.id ? esc(initials(s.name)) : '✦')}</span>
         <b>${esc(s.name)}</b></button>`).join(''), 'team');
@@ -184,7 +186,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       const s = list.find(x => String(x.id) === b.dataset.id);
       lock(el, b); store.pick.staff = s.id ? s.name : ''; store.pick.staffId = s.id || null; save();
       bubble('me', s.id ? s.name : 'Je mi to jedno');
-      await aiSay(s.id ? `Výborne, ${s.name} sa o teba postará ✂️` : 'Jasné, nájdem ti prvý voľný termín.');
+      await aiSay(s.id ? T(`Výborne, ${s.name} sa o teba postará ✂️`, `Výborne, ${s.name} sa o vás postará.`) : T('Jasné, nájdem ti prvý voľný termín.', 'Rozumiem, nájdem vám prvý voľný termín.'));
       stepService();
     });
   }
@@ -192,7 +194,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   // ---------- krok 2: služba ----------
   async function stepService() {
     await wait(200);
-    bubble('q', info.staff.length ? 'Čo si dáš?' : 'O akú službu máte záujem?', false);
+    bubble('q', T('Čo si dáš?', 'O akú službu máte záujem?'), false);
     const el = block(info.services.map(s => `<button class="svc" data-id="${s.id}">
         <span><b>${esc(s.name)}</b><small>${esc(s.duration_minutes)} min</small></span><span class="price">${esc(eur(s.price_from))}</span></button>`).join(''), 'svcs');
     el.addEventListener('click', async e => {
@@ -273,7 +275,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       }
     }
     if (!slots.length) {
-      await aiSay(`${dayText.charAt(0).toUpperCase() + dayText.slice(1)} je už ${store.pick.staff ? store.pick.staff + ' ' : ''}plne obsadený 😕 Skús iný deň.`);
+      await aiSay(`${dayText.charAt(0).toUpperCase() + dayText.slice(1)} je už ${store.pick.staff ? store.pick.staff + ' ' : ''}plne obsadený 😕 ${T('Skús iný deň.', 'Skúste prosím iný deň.')}`);
       stepDay(); return;
     }
     bubble('q', 'O koľkej?', false);
@@ -292,13 +294,13 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   // ---------- krok 5: kontakt + zhrnutie (bez čakania na AI) ----------
   async function stepContact(dayText) {
     const svc = info.services.find(x => x.name === store.pick.service) || {};
-    await aiSay(info.staff.length ? 'Posledný krok – kto prídeš?' : 'Posledný krok – na koho rezerváciu zapíšem?', 400);
+    await aiSay(T('Posledný krok – kto prídeš?', 'Posledný krok – na koho meno rezerváciu zapíšem?'), 400);
     const c = store.contact || {};
     const form = document.createElement('form'); form.className = 'book in'; form.noValidate = true;
     form.innerHTML = `
       <div class="sum">
         <div><span>Služba</span><b>${esc(store.pick.service)}</b></div>
-        ${info.staff.length ? `<div><span>${info.business_type === 'barbershop' ? 'Barber' : 'Technik'}</span><b>${esc(store.pick.staff || 'ktokoľvek voľný')}</b></div>` : ''}
+        ${info.staff.length ? `<div><span>${isBarber() ? 'Barber' : 'Technik'}</span><b>${esc(store.pick.staff || 'ktokoľvek voľný')}</b></div>` : ''}
         <div><span>Termín</span><b>${esc(dayText)} o ${esc(store.pick.time)}</b></div>
         <div><span>Cena od</span><b>${esc(eur(svc.price_from))}</b></div>
       </div>
@@ -316,7 +318,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       if (phone.replace(/\D/g, '').length < 9) { form.querySelector('.ferr').textContent = 'Telefón musí mať aspoň 9 číslic.'; return; }
       store.contact = { name, phone }; save();
       form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
-      const who = store.pick.staff ? ` k ${info.business_type === 'barbershop' ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length ? ' (ku komukoľvek voľnému)' : '');
+      const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length ? ' (ku komukoľvek voľnému)' : '');
       const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
       if (reply && /hotovo|rezervoval/i.test(reply)) showDone(dayText, svc);
       else { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; }
@@ -330,11 +332,11 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LeadPilot//SK', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@leadpilot', 'DTSTAMP:' + z(new Date()),
       'DTSTART:' + z(start), 'DTEND:' + z(end), 'SUMMARY:' + store.pick.service + ' – ' + info.name, 'LOCATION:' + (info.address || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
-    block(`<div class="check">✓</div><h2>Máš to!</h2>
+    block(`<div class="check">✓</div><h2>${T('Máš to!', 'Hotovo, tešíme sa!')}</h2>
       <p>${esc(store.pick.service)}${store.pick.staff ? ' · ' + esc(store.pick.staff) : ''}<br><b>${esc(dayText.charAt(0).toUpperCase() + dayText.slice(1))} o ${esc(store.pick.time)}</b></p>
       <p class="addr">${esc(info.address || '')}</p>
       <a class="cta" href="${href}" download="rezervacia.ics">Pridať do kalendára</a>
-      <p class="small">Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.</p>`, 'done in');
+      <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>`, 'done in');
   }
 
   // časy z odpovede AI → okienka na ťuknutie
@@ -393,8 +395,9 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     if (!fresh && store.log.length) { store.log.forEach(m => bubble(m.role, m.text, false)); return; }
     if (!ok) { bubble('err', 'Nepodarilo sa načítať údaje firmy.', false); return; }
     const hasStaff = info.staff.length > 0;
-    await aiSay(hasStaff ? `Čau! 💈 Vitaj v ${info.name}.` : `Dobrý deň, vitajte v ${info.name}.`, 450);
-    await aiSay(hasStaff ? 'Termín ti zarezervujem za pár ťuknutí.' : 'Termín vám zarezervujem za pár ťuknutí.', 550);
+    await aiSay(T(`Čau! ${isBarber() ? '💈 ' : ''}Vitaj v ${info.name}.`, `Dobrý deň, vitajte v ${info.name}.`), 450);
+    await aiSay(T('Termín ti zarezervujem za pár ťuknutí.', 'Termín vám zarezervujem za pár ťuknutí.'), 550);
+    $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
     if (hasStaff) stepBarber(); else if (info.services.length) stepService();
   }
 

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeadPilot – ukážka</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d0d0f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sebavedomý predajca pri stole s iPadom – krátko, jasne, ukáž to.
+   IDEA: tri obrazovky jedného systému – zákazník, šéf, zamestnanec – na jedno ťuknutie.
+   LAYOUT: veľký nadpis, dve firmy ako karty, QR na vyskúšanie vo vlastnom mobile. */
+:root{--bg:#0d0d0f;--card:#17171b;--card2:#1f1f25;--ink:#f5f3ee;--mut:#9d9aa6;--line:#2a2a31;--lp:#ff7a59}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 28px) max(5vw,18px) 60px}
+.brand{display:flex;align-items:center;gap:10px;font:800 14px/1 Archivo;letter-spacing:.14em;text-transform:uppercase;color:var(--lp)}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--lp);box-shadow:0 0 0 4px color-mix(in srgb,var(--lp) 25%,transparent)}
+h1{font:700 clamp(36px,7vw,64px)/1.02 Fraunces;letter-spacing:-.02em;margin:18px 0 12px;text-wrap:balance;max-width:16ch}
+h1 em{font-style:italic;color:var(--lp)}
+.lead{font-size:clamp(17px,2.2vw,20px);color:var(--mut);max-width:56ch;margin:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:14px;color:var(--ink);background:var(--card)}
+.firms{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:40px}
+.firm{border:1px solid var(--line);background:var(--card);border-radius:24px;padding:22px;display:grid;gap:16px;position:relative;overflow:hidden}
+.firm::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--acc)}
+.fhead{display:flex;gap:14px;align-items:center}
+.logo{width:54px;height:54px;border-radius:50%;background:var(--acc);color:#121212;display:grid;place-items:center;font:italic 700 24px/1 Fraunces;flex:none}
+.fhead h2{font:700 24px/1.1 Fraunces;margin:0}
+.fhead small{color:var(--mut);font-size:14px}
+.steps{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;text-decoration:none;border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:12px 14px;transition:border-color .2s,transform .15s}
+.step:hover{border-color:var(--acc)}
+.step:active{transform:scale(.985)}
+.step .ic{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);display:grid;place-items:center;font-size:22px}
+.step b{display:block;font-size:16px}
+.step span{color:var(--mut);font-size:13px}
+.step .go{color:var(--acc);font-size:22px}
+.qr{display:flex;gap:16px;align-items:center;border-top:1px dashed var(--line);padding-top:16px}
+.qr canvas,.qr img{width:104px;height:104px;border-radius:10px;background:#fff;padding:6px;flex:none}
+.qr p{margin:0;color:var(--mut);font-size:14px}
+.qr b{color:var(--ink);display:block;font-size:15px;margin-bottom:2px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:44px}
+.how div{border-top:2px solid var(--line);padding-top:12px}
+.how b{font:700 20px/1.2 Fraunces;display:block;margin-bottom:4px}
+.how p{margin:0;color:var(--mut);font-size:15px}
+.how .n{color:var(--lp);font:italic 700 15px Fraunces}
+footer{margin-top:48px;color:var(--mut);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (prefers-reduced-motion:no-preference){.firm,.how div{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.firm:nth-child(2){animation-delay:.08s}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><i></i>LeadPilot</div>
+  <h1>Recepcia, ktorá <em>nikdy nespí.</em></h1>
+  <p class="lead">Zákazník si sám vyberie človeka, službu a čas – aj o polnoci. Vy aj váš tím to hneď vidíte v mobile a na Telegrame vám pípne.</p>
+  <div class="pills"><span class="pill">Rezervácie 24/7</span><span class="pill">Žiadne dvojité termíny</span><span class="pill">Appka pre šéfa aj tím</span><span class="pill">Prehľad tržby</span></div>
+
+  <div class="firms">
+    <section class="firm" style="--acc:#c8a24a">
+      <div class="fhead"><div class="logo">O</div><div><h2>Ostrý Strih Barbershop</h2><small>barbershop · šéf + 3 barberi</small></div></div>
+      <div class="steps">
+        <a class="step" href="chat.html?b=3"><span class="ic">💬</span><span><b>Zákazník si rezervuje</b><span>chat s výberom barbera a času</span></span><span class="go">›</span></a>
+        <a class="step" href="./?demo=marek"><span class="ic">📊</span><span><b>Šéf vidí všetko</b><span>dnešok, kalendár, tržba, tím</span></span><span class="go">›</span></a>
+        <a class="step" href="./?demo=filip"><span class="ic">✂️</span><span><b>Barber vidí svoje</b><span>len svoje termíny a tržbu</span></span><span class="go">›</span></a>
+      </div>
+      <div class="qr"><img data-qr="chat.html?b=3" alt="QR kód na chat barbershopu"><p><b>Skúste si to vo svojom mobile</b>Naskenujte kód a zarezervujte si termín ako zákazník.</p></div>
+    </section>
+
+    <section class="firm" style="--acc:#3fa9d6">
+      <div class="fhead"><div class="logo">L</div><div><h2>Lesk Detailing Studio</h2><small>detailing · šéf + 2 technici</small></div></div>
+      <div class="steps">
+        <a class="step" href="chat.html?b=4"><span class="ic">💬</span><span><b>Zákazník si rezervuje</b><span>umytie, tepovanie, keramika…</span></span><span class="go">›</span></a>
+        <a class="step" href="./?demo=jakub"><span class="ic">📊</span><span><b>Šéf vidí všetko</b><span>dnešok, kalendár, tržba, tím</span></span><span class="go">›</span></a>
+        <a class="step" href="./?demo=martin"><span class="ic">🧽</span><span><b>Technik vidí svoje</b><span>len svoje autá a tržbu</span></span><span class="go">›</span></a>
+      </div>
+      <div class="qr"><img data-qr="chat.html?b=4" alt="QR kód na chat detailingu"><p><b>Skúste si to vo svojom mobile</b>Naskenujte kód a objednajte auto ako zákazník.</p></div>
+    </section>
+  </div>
+
+  <div class="how">
+    <div><span class="n">1.</span><b>Zákazník napíše</b><p>Z Instagramu, Googlu alebo webu. Vyberie si človeka, službu a voľný čas.</p></div>
+    <div><span class="n">2.</span><b>AI to vybaví</b><p>Odpovie na otázky, zapíše termín, presunie ho alebo zruší. Nikdy nedá dvoch ľudí naraz.</p></div>
+    <div><span class="n">3.</span><b>Vy len strihate</b><p>Šéfovi pípne Telegram, tím vidí svoje termíny, večer vidíte tržbu.</p></div>
+  </div>
+
+  <footer><span>LeadPilot · ukážka s vymyslenými dátami</span><span>Artur Zgabur</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+document.querySelectorAll('img[data-qr]').forEach(img => {
+  const url = new URL(img.dataset.qr, location.href).href;
+  try { const q = qrcode(0, 'M'); q.addData(url); q.make(); img.src = q.createDataURL(6, 2); }
+  catch (e) { img.closest('.qr').style.display = 'none'; }
+});
+</script>
+</body>
+</html>
