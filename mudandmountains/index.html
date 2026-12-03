@@ -131,6 +131,12 @@ legend{font-size:14px;font-weight:700;margin-bottom:8px;padding:0}
 .done .big{font-size:56px}
 .done h3{font-size:28px;text-transform:uppercase;margin:10px 0 8px}
 
+footer a{text-decoration:none}
+.contact{display:grid;gap:10px;margin-top:14px;max-width:360px}
+.contact a,.contact div{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:4px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-decoration:none;transition:border-color .2s}
+.contact a:hover{border-color:var(--clay)}
+.contact span{font-size:20px;grid-row:span 2}
+.contact small{color:var(--mut);font-size:12.5px;grid-column:2}
 footer{padding:36px 0 50px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
@@ -267,6 +273,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <h2>Chceš ísť?<br>Zapíš sa.</h2>
       <p class="lead">Miest na prvom výjazde bude málo. Zapísaní sa dozvedia termín, cenu a program ako prví – a majú prednosť pri prihlasovaní.</p>
       <p class="note">Nič neplatíš a k ničomu sa nezaväzuješ. Kontakt použijeme len na info o výjazdoch.</p>
+      <p class="lead" style="margin-top:26px;font-size:16px">Radšej sa chceš rovno opýtať? Ozvi sa:</p>
+      <div class="contact">
+        <a href="tel:+421915801717"><span>📞</span><b>+421 915 801 717</b></a>
+        <a href="https://wa.me/421915801717" target="_blank" rel="noopener"><span>💬</span><b>Napíš na WhatsApp</b></a>
+        <div><span>📸</span><b>@mudandmountains</b><small>Instagram čoskoro</small></div>
+      </div>
     </div>
     <div class="rv">
       <form id="f" novalidate>
@@ -312,6 +324,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <footer>
   <div class="wrap">
     <span><b>Mud &amp; Mountains</b> · off-road výjazdy na štvorkolkách · Snina, Slovensko</span>
+    <span><a href="tel:+421915801717">+421 915 801 717</a> · <a href="https://wa.me/421915801717" target="_blank" rel="noopener">WhatsApp</a> · @mudandmountains</span>
     <span>Jazdíme len tam, kde sa smie. 🌲</span>
   </div>
 </footer>
