@@ -93,6 +93,7 @@ form.book.picked{opacity:.6}
 .done p{margin:0;line-height:1.5}
 .done .addr,.done .small{color:var(--mut);font-size:13px}
 .done .cal{display:grid;gap:8px;width:100%;max-width:320px;margin-top:10px}
+.acc-slot{width:100%;max-width:320px;margin-top:6px}
 .cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 #form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
 .bar{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:center}
@@ -163,6 +164,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   if (!store.session) store.session = newSession();
   if (!Array.isArray(store.log)) store.log = [];
   store.pick = store.pick || {};
+  { const q = new URLSearchParams(location.search); if (q.get('n') || q.get('p')) store.contact = { ...(store.contact || {}), ...(q.get('n') ? { name: q.get('n') } : {}), ...(q.get('p') ? { phone: q.get('p') } : {}) }; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   let info = null, busy = false;
   const T = (ty, vy) => (info && /tyk/i.test(info.tone || '') ? ty : vy);
@@ -383,7 +385,28 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       <p>${esc(store.pick.service)}${store.pick.staff ? ' · ' + esc(store.pick.staff) : ''}<br><b>${esc(dayText.charAt(0).toUpperCase() + dayText.slice(1))} o ${esc(store.pick.time)}</b></p>
       <p class="addr">${esc(info.address || '')}</p>
       <div class="cal"><a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Pridať do kalendára</a><a class="cta ghost" href="${esc(google)}" target="_blank" rel="noopener">Google kalendár</a></div>
-      <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>`, 'done in');
+      <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>
+      <div class="acc-slot"></div>`, 'done in');
+    accountLink();
+  }
+
+  // odkaz na zákaznícky účet (len pre nového zákazníka – stálym ho pošle firma)
+  async function accountLink() {
+    const slot = [...feed.querySelectorAll('.acc-slot')].pop(); if (!slot) return;
+    let tok = null;
+    for (let i = 0; i < 3 && !tok; i++) {
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_portal_from_chat', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_session: store.session }) });
+        tok = await r.json();
+      } catch (e) {}
+      if (!tok) await wait(1500);
+    }
+    if (tok && tok !== 'ask' && /^[a-f0-9]{32,}$/.test(tok)) {
+      try { const a = JSON.parse(localStorage.getItem('lp-accounts') || '{}'); a[BIZ] = tok; localStorage.setItem('lp-accounts', JSON.stringify(a)); } catch (e) {}
+      slot.innerHTML = `<a class="cta ghost acclink" href="ucet.html?t=${tok}">👤 ${T('Tvoj účet – termíny a história', 'Váš účet – termíny a história')} →</a>`;
+    } else if (tok === 'ask') {
+      slot.innerHTML = `<p class="small">👤 ${T('Odkaz na svoj účet s históriou a fotkami dostaneš pri návšteve.', 'Odkaz na svoj účet s históriou a fotkami dostanete pri návšteve.')}</p>`;
+    }
   }
 
 

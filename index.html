@@ -112,6 +112,11 @@ h2{font:italic 600 22px/1.15 Fraunces;margin:28px 0 10px}
 textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;color:var(--ink);resize:vertical}
 .card input{background:var(--panel2)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.ph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--panel2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff}
+.upl{display:grid;place-items:center;cursor:pointer}
 .bar2{display:flex;gap:8px;flex-wrap:wrap}
 form.inline{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 form.inline input{padding:8px 10px;font-size:15px;min-width:0;flex:1}
@@ -229,7 +234,7 @@ async function loadAll() {
   const [staff, services, bookings] = await Promise.all([
     sb.from('staff').select('id,name,role,color,active,photo_url,bio').order('id'),
     sb.from('services').select('id,name,price_from,duration_minutes,buffer_minutes').order('id'),
-    sb.from('bookings').select('id,start_at,end_at,status,note,vehicle,source,service_id,staff_id,customer_id,customers(id,name,contact_phone,phone,notes,blocked)').gte('start_at', from).lte('start_at', to).order('start_at'),
+    sb.from('bookings').select('id,start_at,end_at,status,note,visit_note,vehicle,source,service_id,staff_id,customer_id,customers(id,name,contact_phone,phone,notes,blocked)').gte('start_at', from).lte('start_at', to).order('start_at'),
   ]);
   for (const r of [staff, services, bookings]) if (r.error) throw r.error;
   st.staff = staff.data; st.services = services.data; st.bookings = bookings.data.filter(b => !(b.status === 'cancelled' && !b.service_id));
@@ -265,7 +270,7 @@ async function start() {
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.12-e'); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.13-a'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
@@ -302,12 +307,13 @@ function bookingRow(b, showBarber) {
       acts = `<button class="btn sm acc" data-act="completed" data-id="${b.id}">Hotovo</button><button class="btn sm" data-act="no_show" data-id="${b.id}">Neprišiel</button>`;
     else acts = `<button class="btn sm" data-act="ask" data-id="${b.id}">Zrušiť</button>`;
   }
+  if (b.status === 'completed' || (b.status === 'confirmed' && new Date(b.start_at) <= Date.now())) acts += `<button class="btn sm" data-act="visit" data-id="${b.id}">📷 ${b.visit_note ? 'Návšteva ✓' : 'Fotka / poznámka'}</button>`;
   const p = person(b.staff_id);
   return `<div class="row fade ${b.status === 'cancelled' ? 'dim cancel' : past || b.status === 'no_show' ? 'dim' : ''}">
     <div class="time">${esc(fmtTime(b.start_at))}<small>do ${esc(fmtTime(b.end_at))}</small></div>
     <div class="what"><b>${esc(svc(b.service_id).name || 'Služba')}</b>
       <div class="note">${esc(c.name || 'Zákazník')}${tel ? ` · <a href="${esc(telHref(tel))}">${esc(tel)}</a>` : ''} · ${esc(eur(price(b)))}</div>
-      ${b.vehicle ? `<div class="note">🚗 ${esc(b.vehicle)}</div>` : ''}
+      ${b.vehicle ? `<div class="note">🚗 ${esc(b.vehicle)}</div>` : ''}${b.visit_note ? `<div class="note">✂️ ${esc(b.visit_note)}</div>` : ''}
       ${c.notes ? `<div class="note">📝 ${esc(c.notes)}</div>` : ''}${c.blocked ? '<span class="pill bad">zablokovaný</span>' : ''}${b.status === 'pending' ? '<span class="pill warn">čaká na potvrdenie</span>' : ''}
       ${showBarber && p.name ? `<div class="barber"><span class="dot" style="background:${esc(p.color || 'var(--acc)')}"></span>${esc(p.name)}</div>` : ''}</div>
     <div class="acts">${acts}</div></div>`;
@@ -415,6 +421,7 @@ function viewZakaznici() {
       <h2>${esc(c.name || 'Zákazník')}</h2>
       <div class="note">${tel ? `<a href="${esc(telHref(tel))}">📞 ${esc(tel)}</a>` : 'telefón nevieme'}</div>
       ${(() => { const full = (st.customers || []).find(x => x.id === st.cust) || c; return `<form class="card" data-form="note" data-id="${st.cust}" style="margin-top:12px"><label>📝 Poznámka (vidíš len ty a tím)<textarea name="notes" rows="2" placeholder="napr. fade 2 mm, kávu bez cukru">${esc(full.notes || '')}</textarea></label><button class="btn sm acc">Uložiť poznámku</button></form>
+      <div class="bar2" style="margin-top:10px"><button class="btn sm acc" data-act="portal" data-id="${st.cust}">📲 Účet zákazníka – poslať odkaz</button></div>
       ${isOwner() ? (full.blocked ? `<div class="card"><b>🚫 Zákazník je zablokovaný</b><div class="note">Z jeho čísla sa nedá rezervovať online.</div><button class="btn sm" data-act="unblock-cust" data-id="${st.cust}">Odblokovať</button></div>`
         : `<div class="bar2" style="margin-top:10px"><button class="btn sm red" data-act="block-cust" data-id="${st.cust}">🚫 Zablokovať zákazníka</button></div>`) : ''}`; })()}
       <h2>Návštevy</h2>${own.length ? own.map(b => bookingRow(b, true)).join('') : '<div class="empty">Žiadne návštevy v posledných týždňoch.</div>'}
@@ -508,8 +515,39 @@ const TABS_STAFF = [['dnes', '☀️', 'Dnes'], ['kalendar', '📅', 'Kalendár'
 function renderTabs() {
   $('#tabs').innerHTML = (isOwner() ? TABS_OWNER : TABS_STAFF).map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${st.tab === k}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
 }
+function viewVisit() {
+  const f = st.form, b = st.bookings.find(x => x.id === f.id) || {}, c = b.customers || {};
+  const photos = f.photos == null ? '<div class="empty">Načítavam fotky…</div>' : f.photos.length
+    ? `<div class="pgrid">${f.photos.map(p => `<div class="ph"><img src="${esc(p.url)}" alt="Fotka z návštevy"><button type="button" data-act="del-photo" data-id="${p.id}" aria-label="Zmazať fotku">✕</button></div>`).join('')}</div>`
+    : `<div class="empty">Zatiaľ žiadna fotka.</div>`;
+  return `<div style="margin-top:14px"><button class="btn sm" data-act="form-cancel">← Späť</button></div>
+    <h2>${esc(c.name || 'Zákazník')} · ${esc(svc(b.service_id).name || '')}</h2>
+    <div class="note">${esc(fmtD(b.start_at))} ${esc(fmtTime(b.start_at))} · ${esc(person(b.staff_id).name || '')}</div>
+    <div class="card">
+      <b>📷 Fotky ${staffWord() === 'barber' ? 'strihu' : 'z práce'}</b>
+      ${photos}
+      <label class="btn acc upl">${f.uploading ? 'Nahrávam…' : '+ Odfotiť / pridať fotku'}<input type="file" accept="image/*" multiple data-visitphoto="${b.id}" hidden></label>
+      <p class="note">Zákazník fotky uvidí vo svojom účte – nabudúce stačí ukázať „ako minule“.</p>
+    </div>
+    <form class="card" data-form="visit" data-id="${b.id}">
+      <label>${staffWord() === 'barber' ? '✂️ Čo sme robili (zákazník to uvidí)' : '🚗 Čo sme robili (zákazník to uvidí)'}<textarea name="visit_note" rows="3" placeholder="${staffWord() === 'barber' ? 'napr. fade 0,5 → 3, vrch nožnicami 4 cm, brada 6 mm' : 'napr. tepovanie sedačiek, keramika – vydrží 12 mesiacov'}">${esc(b.visit_note || '')}</textarea></label>
+      <button class="btn acc">Uložiť poznámku</button>
+    </form>
+    <div class="bar2" style="margin-top:10px"><button class="btn sm" data-act="portal" data-id="${b.customer_id}">📲 Poslať zákazníkovi odkaz na jeho účet</button></div>`;
+}
+async function loadVisitPhotos(id) {
+  const { data, error } = await sb.from('booking_photos').select('id,path').eq('booking_id', id).order('id');
+  let list = error ? [] : data;
+  if (list.length) {
+    const { data: signed } = await sb.storage.from('cut-photos').createSignedUrls(list.map(p => p.path), 3600);
+    list = list.map(p => ({ ...p, url: (signed || []).find(x => x.path === p.path)?.signedUrl })).filter(p => p.url);
+  }
+  if (st.form && st.form.type === 'visit' && st.form.id === id) { st.form.photos = list; render(); }
+}
 function viewForm() {
-  const f = st.form, staffSel = isOwner() ? st.staff.filter(x => x.active) : st.staff.filter(x => x.id === st.me.id);
+  const f = st.form;
+  if (f.type === 'visit') return viewVisit();
+  const staffSel = isOwner() ? st.staff.filter(x => x.active) : st.staff.filter(x => x.id === st.me.id);
   const dflt = f.day || (st.tab === 'kalendar' ? st.day : dayKey(Date.now()));
   const nowM = Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30, tm = `${String(Math.min(23, Math.floor(nowM / 60))).padStart(2, '0')}:${String(nowM % 60).padStart(2, '0')}`;
   const repeat = `<div class="two"><label>Opakovať<select name="repeat"><option value="0">Nie</option><option value="7">Každý týždeň</option><option value="14">Každé 2 týždne</option><option value="28">Každé 4 týždne</option></select></label>
@@ -598,6 +636,10 @@ document.addEventListener('submit', async e => {
       ok = await saveBooking(v);
     } else if (kind === 'block') {
       ok = await saveBlock(v);
+    } else if (kind === 'visit') {
+      const { error } = await sb.from('bookings').update({ visit_note: (v.visit_note || '').trim() || null }).eq('id', id);
+      ok = await rpcErr(error, 'Uložené ✓ – zákazník to uvidí vo svojom účte');
+      if (ok) { const b = st.bookings.find(x => x.id === id); if (b) b.visit_note = (v.visit_note || '').trim() || null; render(); ok = false; }
     } else if (kind === 'note') {
       const { error } = await sb.rpc('lp_set_customer_note', { p_customer: id, p_note: v.notes || '' });
       ok = await rpcErr(error, 'Poznámka uložená ✓');
@@ -647,6 +689,33 @@ async function extraAction(act, id) {
   if (act === 'new-booking') { st.form = { type: 'booking' }; render(); window.scrollTo(0, 0); return true; }
   if (act === 'new-block') { st.form = { type: 'block' }; render(); window.scrollTo(0, 0); return true; }
   if (act === 'form-cancel') { st.form = null; render(); return true; }
+  if (act === 'visit') { st.form = { type: 'visit', id, photos: null }; render(); window.scrollTo(0, 0); loadVisitPhotos(id); return true; }
+  if (act === 'del-photo') {
+    if (!confirm('Zmazať túto fotku?')) return true;
+    const p = (st.form?.photos || []).find(x => x.id === id);
+    const { error } = await sb.from('booking_photos').delete().eq('id', id);
+    if (!error && p) await sb.storage.from('cut-photos').remove([p.path]);
+    if (await rpcErr(error, 'Fotka zmazaná')) loadVisitPhotos(st.form.id); return true;
+  }
+  if (act === 'portal') {
+    const { data, error } = await sb.rpc('lp_customer_portal_token', { p_customer: id });
+    if (error || !data) { toast('Odkaz sa nepodarilo vytvoriť'); return true; }
+    const url = new URL('ucet.html?t=' + data, location.href).href;
+    const cu = (st.customers || []).find(x => x.id === id) || st.bookings.find(b => b.customer_id === id)?.customers || {};
+    const tel = cu.contact_phone || '';
+    const msg = `Ahoj${cu.name ? ' ' + cu.name.split(' ')[0] : ''}! Tu je tvoj účet v ${st.biz.name} – termíny, história a fotky ${staffWord() === 'barber' ? 'strihov' : 'z návštev'}: ${url}`;
+    const box = document.createElement('div'); box.className = 'card fade'; box.style.marginTop = '14px';
+    box.innerHTML = `<b>📲 Účet zákazníka</b><textarea rows="3" readonly>${esc(msg)}</textarea>
+      <div class="bar2"><button type="button" class="btn sm acc" data-k="copy">Kopírovať</button>${navigator.share ? '<button type="button" class="btn sm" data-k="share">Zdieľať…</button>' : ''}${tel ? `<a class="btn sm" style="display:inline-grid;place-items:center;text-decoration:none" href="sms:${esc(tel.replace(/[^\d+]/g, ''))}&body=${esc(encodeURIComponent(msg))}">Poslať SMS</a>` : ''}<a class="btn sm" style="display:inline-grid;place-items:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Otvoriť</a></div>
+      <p class="note">Kto má tento odkaz, vidí účet zákazníka – posielaj ho len jemu.</p>`;
+    box.addEventListener('click', async ev => {
+      const k = ev.target.closest('[data-k]')?.dataset.k; if (!k) return;
+      ev.stopPropagation();
+      if (k === 'copy') { try { await navigator.clipboard.writeText(msg); toast('Skopírované ✓'); } catch (e2) { box.querySelector('textarea').select(); } }
+      if (k === 'share') { try { await navigator.share({ text: msg }); } catch (e2) {} }
+    });
+    $('#view').prepend(box); window.scrollTo(0, 0); return true;
+  }
   if (act === 'approve' || act === 'reject') { await setBookingStatus(id, act === 'approve' ? 'confirmed' : 'cancelled'); return true; }
   if (act === 'unblock-slot') {
     const { error } = await sb.from('bookings').update({ status: 'cancelled' }).eq('id', id);
@@ -786,6 +855,33 @@ document.addEventListener('change', async e => {
     toast('Fotka uložená ✓'); await refresh(true);
   } catch (err) { toast('Fotku sa nepodarilo nahrať: ' + (err.message || err)); }
   inp.value = '';
+});
+
+// fotky z návštevy: zmenšiť na max 1600 px a nahrať (súkromné úložisko)
+document.addEventListener('change', async e => {
+  const inp = e.target.closest('input[data-visitphoto]'); if (!inp || !inp.files.length) return;
+  const id = Number(inp.dataset.visitphoto), b = st.bookings.find(x => x.id === id); if (!b) return;
+  st.form.uploading = true; render();
+  let n = 0;
+  for (const file of [...inp.files].slice(0, 6)) {
+    try {
+      const img = await createImageBitmap(file);
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+      const rnd = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+      const path = `${st.biz.id}/${b.customer_id}/${rnd}.jpg`;
+      const up = await sb.storage.from('cut-photos').upload(path, blob, { contentType: 'image/jpeg' });
+      if (up.error) throw up.error;
+      const { error } = await sb.from('booking_photos').insert({ business_id: st.biz.id, customer_id: b.customer_id, booking_id: id, staff_id: st.me.id, path });
+      if (error) throw error;
+      n++;
+    } catch (err) { toast('Fotku sa nepodarilo nahrať: ' + (err.message || err)); }
+  }
+  if (st.form) st.form.uploading = false;
+  if (n) toast(n === 1 ? 'Fotka pridaná ✓' : `Pridané fotky: ${n} ✓`);
+  loadVisitPhotos(id);
 });
 
 document.addEventListener('change', e => {
