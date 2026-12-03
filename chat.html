@@ -91,7 +91,8 @@ form.book.picked{opacity:.6}
 .done h2{font:700 26px/1.1 Fraunces;margin:6px 0 0}
 .done p{margin:0;line-height:1.5}
 .done .addr,.done .small{color:var(--mut);font-size:13px}
-.done .cta{margin-top:10px;max-width:320px}
+.done .cal{display:grid;gap:8px;width:100%;max-width:320px;margin-top:10px}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 #form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
 .bar{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:center}
 input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:13px 18px;font-size:16px;color:var(--ink)}
@@ -364,13 +365,13 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     const start = pragueDate(store.pick.dayKey, Number(store.pick.time.slice(0, 2)) * 60 + Number(store.pick.time.slice(3)));
     const end = new Date(+start + (Number(svc.duration_minutes) || 30) * 60000);
     const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LeadPilot//SK', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@leadpilot', 'DTSTAMP:' + z(new Date()),
-      'DTSTART:' + z(start), 'DTEND:' + z(end), 'SUMMARY:' + store.pick.service + ' – ' + info.name, 'LOCATION:' + (info.address || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    const href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    const title = store.pick.service + ' – ' + info.name;
+    const apple = SUPABASE_URL + '/functions/v1/ics?' + new URLSearchParams({ t: title, s: start.toISOString(), e: end.toISOString(), l: info.address || '' });
+    const google = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: title, dates: z(start) + '/' + z(end), location: info.address || '' });
     block(`<div class="check">✓</div><h2>${T('Máš to!', 'Hotovo, tešíme sa!')}</h2>
       <p>${esc(store.pick.service)}${store.pick.staff ? ' · ' + esc(store.pick.staff) : ''}<br><b>${esc(dayText.charAt(0).toUpperCase() + dayText.slice(1))} o ${esc(store.pick.time)}</b></p>
       <p class="addr">${esc(info.address || '')}</p>
-      <a class="cta" href="${href}" download="rezervacia.ics">Pridať do kalendára</a>
+      <div class="cal"><a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Pridať do kalendára</a><a class="cta ghost" href="${esc(google)}" target="_blank" rel="noopener">Google kalendár</a></div>
       <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>`, 'done in');
   }
 
