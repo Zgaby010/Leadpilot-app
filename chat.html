@@ -300,7 +300,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     form.innerHTML = `
       <div class="sum">
         <div><span>Služba</span><b>${esc(store.pick.service)}</b></div>
-        ${info.staff.length ? `<div><span>${isBarber() ? 'Barber' : 'Technik'}</span><b>${esc(store.pick.staff || 'ktokoľvek voľný')}</b></div>` : ''}
+        ${info.staff.length > 1 ? `<div><span>${isBarber() ? 'Barber' : 'Technik'}</span><b>${esc(store.pick.staff || 'ktokoľvek voľný')}</b></div>` : ''}
         <div><span>Termín</span><b>${esc(dayText)} o ${esc(store.pick.time)}</b></div>
         <div><span>Cena od</span><b>${esc(eur(svc.price_from))}</b></div>
       </div>
@@ -318,7 +318,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       if (phone.replace(/\D/g, '').length < 9) { form.querySelector('.ferr').textContent = 'Telefón musí mať aspoň 9 číslic.'; return; }
       store.contact = { name, phone }; save();
       form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
-      const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length ? ' (ku komukoľvek voľnému)' : '');
+      const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length > 1 ? ' (ku komukoľvek voľnému)' : '');
       const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
       if (reply && /hotovo|rezervoval/i.test(reply)) showDone(dayText, svc);
       else { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; }
@@ -398,7 +398,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     await aiSay(T(`Čau! ${isBarber() ? '💈 ' : ''}Vitaj v ${info.name}.`, `Dobrý deň, vitajte v ${info.name}.`), 450);
     await aiSay(T('Termín ti zarezervujem za pár ťuknutí.', 'Termín vám zarezervujem za pár ťuknutí.'), 550);
     $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
-    if (hasStaff) stepBarber(); else if (info.services.length) stepService();
+    if (info.staff.length > 1) stepBarber();
+    else { if (info.staff.length === 1) { store.pick.staffId = info.staff[0].id; store.pick.staff = ''; save(); } if (info.services.length) stepService(); }
   }
 
   $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#text').value; $('#text').value = ''; ask(v); });
