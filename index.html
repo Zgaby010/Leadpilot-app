@@ -251,7 +251,7 @@ async function start() {
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now())); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.12-c'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
