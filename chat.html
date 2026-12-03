@@ -164,7 +164,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   if (!store.session) store.session = newSession();
   if (!Array.isArray(store.log)) store.log = [];
   store.pick = store.pick || {};
-  { const q = new URLSearchParams(location.search); if (q.get('n') || q.get('p')) store.contact = { ...(store.contact || {}), ...(q.get('n') ? { name: q.get('n') } : {}), ...(q.get('p') ? { phone: q.get('p') } : {}) }; }
+  { const q = new URLSearchParams(location.search); if (q.get('ref') && /^[A-Za-z0-9]{4,10}$/.test(q.get('ref'))) store.ref = q.get('ref').toUpperCase();
+    if (q.get('n') || q.get('p')) store.contact = { ...(store.contact || {}), ...(q.get('n') ? { name: q.get('n') } : {}), ...(q.get('p') ? { phone: q.get('p') } : {}) }; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
   let info = null, busy = false;
   const T = (ty, vy) => (info && /tyk/i.test(info.tone || '') ? ty : vy);
@@ -375,6 +376,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       } catch (err) {}
       const again = () => { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; };
       if (res && res.ok) {
+        if (store.ref) fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_set_ref', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_session: store.session, p_ref: store.ref }) }).catch(() => {});
         if (!store.pick.staff && res.staff && info.staff.length > 1) store.pick.staff = res.staff;
         save();
         await aiSay(res.status === 'pending'
@@ -521,6 +523,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     const hasStaff = info.staff.length > 0;
     await aiSay(T(`Čau! ${isBarber() ? '💈 ' : ''}Vitaj v ${info.name}.`, `Dobrý deň, vitajte v ${info.name}.`), 450);
     await aiSay(T('Termín ti zarezervujem za pár ťuknutí.', 'Termín vám zarezervujem za pár ťuknutí.'), 550);
+    if (store.ref) await aiSay(T('🎁 Prišiel si na odporúčanie kamaráta – po prvej návšteve dostanete obaja bonusové body.', '🎁 Prišli ste na odporúčanie – po prvej návšteve dostanete vy aj váš známy bonusové body.'), 500);
     $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
     if (info.staff.length > 1) stepBarber();
     else { if (info.staff.length === 1) { store.pick.staffId = info.staff[0].id; store.pick.staff = ''; save(); } if (info.ask_vehicle) stepVehicle(); else if (info.services.length) stepService(); }

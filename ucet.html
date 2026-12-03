@@ -14,36 +14,66 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: tvoja karta u barbera – osobná, pokojná, trochu ako stály zákazník v obľúbenom podniku.
-   IDEA: hore to najdôležitejšie (kedy idem nabudúce), pod tým „ako som vyzeral“ – fotky ako album.
+/* VOICE: tvoja appka v obľúbenom podniku – osobná, štedrá, trochu ako VIP karta.
+   IDEA: Domov = „čo ma čaká a čo som získal“ (body, kupón, termín, akcie). Ostatné za záložkami dole.
    TYPE: Fraunces (nadpisy, čísla) + Archivo (text). Farba = farba firmy na tmavom papieri. */
-:root{--bg:#0f0e0c;--paper:#171512;--card:#1f1c18;--card2:#29251f;--ink:#f4efe6;--mut:#a39b8d;--line:#332e27;--acc:#c8a24a;--accInk:#16130e;--red:#f29b95}
+:root{--bg:#0f0e0c;--paper:#171512;--card:#1f1c18;--card2:#29251f;--ink:#f4efe6;--mut:#a39b8d;--line:#332e27;--acc:#c8a24a;--accInk:#16130e;--red:#f29b95;--ok:#3ecf8e;--tabh:68px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 .hidden{display:none!important}
-.wrap{max-width:680px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px calc(var(--tabh) + 34px + env(safe-area-inset-bottom,0px))}
 
-header{padding:calc(env(safe-area-inset-top,0px) + 20px) 0 22px;background:radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--acc) 24%, transparent) 0%, transparent 58%), var(--paper);border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:14px}
-.logo{width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:italic 700 24px/1 Fraunces;flex:none;overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--acc)}
+.hd{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top,0px) + 10px) 0 10px}
+.hd .in0{max-width:680px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:italic 700 17px/1 Fraunces;flex:none;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
-.biz{font-size:13px;color:var(--mut);letter-spacing:.02em}
-h1{font:700 clamp(26px,7vw,34px)/1.05 Fraunces;letter-spacing:-.015em;margin:2px 0 0;text-wrap:balance}
-.loyal{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 13px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
-.chip b{font:700 16px/1 Fraunces;color:var(--acc)}
-.chip.star{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));background:color-mix(in srgb,var(--acc) 14%,var(--card))}
-.dots{display:inline-flex;gap:4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
+.hd b{font:700 17px/1.1 Fraunces;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptspill{border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line));background:color-mix(in srgb,var(--acc) 12%,var(--card));border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.ptspill i{font-style:normal;color:var(--acc)}
 
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs .row0{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
+.tabs button,.tabs a{background:none;border:0;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mut);text-decoration:none;padding:4px 0;min-height:52px}
+.tabs .ic{font-size:21px;line-height:1.1;filter:grayscale(1);opacity:.75}
+.tabs [aria-current="page"]{color:var(--ink);font-weight:600}
+.tabs [aria-current="page"] .ic{filter:none;opacity:1}
+.tabs .bookbtn .ic{width:52px;height:52px;margin-top:-22px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-size:24px;filter:none;opacity:1;box-shadow:0 6px 20px color-mix(in srgb,var(--acc) 40%,transparent),0 0 0 4px var(--paper)}
+.tabs .bookbtn{color:var(--ink);font-weight:600}
+
+h1{font:700 clamp(28px,7.5vw,36px)/1.05 Fraunces;letter-spacing:-.015em;margin:22px 0 0;text-wrap:balance}
 h2{font:700 21px/1.15 Fraunces;margin:30px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 h2 small{font:400 13px/1 Archivo;color:var(--mut)}
+.sub{color:var(--mut);font-size:15px;margin-top:6px}
+.chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.chip b{font:700 15px/1 Fraunces;color:var(--acc)}
+.chip.star{border-color:color-mix(in srgb,var(--acc) 60%,var(--line));background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 
-.next{border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 13%,var(--card)),var(--card));border-radius:22px;padding:20px 18px;display:grid;gap:14px;margin-top:22px}
+.loy{position:relative;overflow:hidden;margin-top:20px;border-radius:24px;padding:20px 18px 18px;color:var(--accInk);
+  background:radial-gradient(120% 120% at 100% 0%,rgba(255,255,255,.35) 0%,transparent 45%),linear-gradient(135deg,color-mix(in srgb,var(--acc) 92%,#fff) 0%,var(--acc) 45%,color-mix(in srgb,var(--acc) 70%,#000) 100%);
+  box-shadow:0 14px 40px color-mix(in srgb,var(--acc) 22%,transparent);display:grid;gap:12px;text-decoration:none}
+.loy::after{content:"";position:absolute;right:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:26px solid rgba(255,255,255,.12)}
+.loy .lbl{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.loy .big{font:800 clamp(46px,13vw,60px)/.9 Fraunces;letter-spacing:-.03em}
+.loy .big small{font:700 18px/1 Archivo;letter-spacing:0;margin-left:6px}
+.bar{height:10px;border-radius:99px;background:rgba(0,0,0,.18);overflow:hidden;position:relative;z-index:1}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--accInk)}
+.loy .goal{font-size:14px;font-weight:600;position:relative;z-index:1}
+.loy .go{position:absolute;top:18px;right:18px;z-index:1;font-size:13px;font-weight:700;background:rgba(0,0,0,.16);border-radius:99px;padding:6px 12px}
+
+.voucher{margin-top:14px;border:2px dashed color-mix(in srgb,var(--acc) 70%,var(--line));border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--acc) 8%,var(--card));cursor:pointer}
+.voucher .vi{font-size:30px}
+.voucher b{display:block}
+.voucher span{font-size:14px;color:var(--mut)}
+.code{font:800 26px/1 Fraunces;letter-spacing:.18em;color:var(--acc)}
+.voucher .code{color:var(--acc)}
+
+.next{border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 13%,var(--card)),var(--card));border-radius:22px;padding:18px;display:grid;gap:14px;margin-top:14px}
 .next .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--acc);font-weight:700}
-.next .when{font:700 clamp(28px,8vw,38px)/1 Fraunces;letter-spacing:-.02em}
-.next .when small{display:block;font:500 16px/1.3 Archivo;color:var(--mut);margin-top:6px;letter-spacing:0}
+.next .when{font:700 clamp(26px,7.5vw,34px)/1 Fraunces;letter-spacing:-.02em}
+.next .when small{display:block;font:500 15px/1.3 Archivo;color:var(--mut);margin-top:6px;letter-spacing:0}
 .who{display:flex;align-items:center;gap:12px}
 .av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:italic 700 18px/1 Fraunces;color:#fff;overflow:hidden;flex:none}
 .av img{width:100%;height:100%;object-fit:cover}
@@ -51,23 +81,37 @@ h2 small{font:400 13px/1 Archivo;color:var(--mut)}
 .who span{font-size:14px;color:var(--mut)}
 .pend{font-size:13px;color:#e0a34a;border:1px solid #e0a34a;border-radius:99px;padding:3px 10px;justify-self:start}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cta{display:grid;place-items:center;text-align:center;text-decoration:none;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:15px;padding:14px 12px;min-height:50px}
+.cta{display:grid;place-items:center;text-align:center;text-decoration:none;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:15px;padding:13px 12px;min-height:48px}
 .cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .cta.red{background:transparent;border:1px solid var(--red);color:var(--red)}
-.cta.wide{grid-column:1/-1}
+.cta:disabled{opacity:.4;cursor:not-allowed}
 .more{font-size:14px;color:var(--mut);text-align:center}
-.more .cta{margin-top:10px}
 
-.book{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;border:1px dashed var(--line);border-radius:20px;padding:16px;margin-top:22px;text-decoration:none}
-.book .plus{width:46px;height:46px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-size:26px;font-weight:700}
-.book b{font:700 19px/1.1 Fraunces;display:block}
-.book span{font-size:14px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;text-align:left;display:grid;gap:4px;text-decoration:none;min-height:104px;align-content:start;transition:transform .15s,border-color .2s}
+.tile:active{transform:scale(.97)}
+.tile .ic{font-size:26px;line-height:1}
+.tile b{font:700 17px/1.15 Fraunces;margin-top:6px}
+.tile span{font-size:13px;color:var(--mut);line-height:1.3}
+.tile.acc{background:color-mix(in srgb,var(--acc) 14%,var(--card));border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+
+.offers{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.offer{flex:none;width:min(78%,320px);scroll-snap-align:start;border-radius:20px;padding:16px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));display:grid;gap:6px;align-content:start}
+.offer .tag{justify-self:start;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accInk);background:var(--acc);border-radius:99px;padding:3px 9px}
+.offer b{font:700 19px/1.15 Fraunces}
+.offer p{margin:0;font-size:14px;color:var(--mut);line-height:1.4}
+.offer small{font-size:12px;color:var(--mut)}
+
+.last{margin-top:14px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;display:grid;gap:10px}
+.last .t{font-size:13px;color:var(--mut)}
+.last b{font:700 18px/1.2 Fraunces}
 
 .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .gallery button{border:0;padding:0;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--card2);position:relative}
 .gallery img{width:100%;height:100%;object-fit:cover;display:block}
 .gallery small{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;border-radius:99px;padding:2px 8px}
-.empty{border:1px dashed var(--line);border-radius:18px;padding:18px;color:var(--mut);font-size:14px;text-align:center}
+.empty{border:1px dashed var(--line);border-radius:18px;padding:22px 18px;color:var(--mut);font-size:14px;text-align:center}
+.empty .ic{font-size:34px;display:block;margin-bottom:8px}
 
 .visit{position:relative;padding:0 0 22px 26px}
 .visit::before{content:"";position:absolute;left:6px;top:8px;bottom:0;width:2px;background:var(--line)}
@@ -76,7 +120,7 @@ h2 small{font:400 13px/1 Archivo;color:var(--mut)}
 .visit .d{font-size:13px;color:var(--mut)}
 .visit .s{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:2px}
 .visit .s b{font:700 18px/1.2 Fraunces}
-.visit .s span{font:600 16px/1 Fraunces;color:var(--acc);white-space:nowrap}
+.visit .s span{font:600 15px/1 Fraunces;color:var(--acc);white-space:nowrap}
 .visit .by{font-size:14px;color:var(--mut)}
 .quote{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:11px 14px;font-size:15px;line-height:1.45}
 .quote small{display:block;color:var(--mut);font-size:12px;margin-bottom:4px}
@@ -84,6 +128,30 @@ h2 small{font:400 13px/1 Archivo;color:var(--mut)}
 .thumbs button{flex:none;width:76px;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--card2)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .again{margin-top:10px;background:none;border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;color:var(--ink);text-decoration:none;display:inline-block}
+
+.how{display:grid;gap:8px;margin-top:12px}
+.how div{display:flex;gap:12px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;font-size:14px}
+.how .ic{font-size:22px}
+.how b{color:var(--acc)}
+.rw{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;margin-bottom:10px}
+.rw.can{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.rw b{font:700 18px/1.15 Fraunces;display:block}
+.rw span{font-size:13px;color:var(--mut)}
+.rw .pts{font:800 20px/1 Fraunces;color:var(--acc);white-space:nowrap;text-align:right}
+.rw .pts small{display:block;font:500 11px/1.2 Archivo;color:var(--mut);margin-top:3px}
+.rw .bar{grid-column:1/-1;height:6px;background:var(--card2)}
+.rw .bar i{background:var(--acc)}
+.rw .cta{grid-column:1/-1;min-height:44px;padding:10px}
+.vlist{display:grid;gap:10px}
+.vcard{border:2px dashed color-mix(in srgb,var(--acc) 70%,var(--line));border-radius:20px;padding:16px;display:grid;gap:8px;justify-items:center;text-align:center;background:color-mix(in srgb,var(--acc) 7%,var(--card))}
+.vcard .code{font-size:34px}
+.vcard p{margin:0;font-size:13px;color:var(--mut)}
+.vcard .x{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline}
+.used{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);padding:10px 2px;border-bottom:1px solid var(--line)}
+.refer{margin-top:14px;border-radius:22px;padding:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 18%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));display:grid;gap:10px}
+.refer b{font:700 20px/1.15 Fraunces}
+.refer p{margin:0;font-size:14px;color:var(--mut)}
+.refer .codebox{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:10px 14px}
 
 .contact{display:grid;gap:8px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 .contact a{color:var(--ink)}
@@ -102,15 +170,21 @@ h2 small{font:400 13px/1 Archivo;color:var(--mut)}
 .lb .cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;color:#ddd;font-size:14px}
 .lb .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px}
 .lb .prev{left:10px}.lb .nxt{right:10px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 18px;font-weight:600;z-index:30;white-space:nowrap}
+.sheet{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.6);display:grid;align-items:end}
+.sheet .box{background:var(--paper);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));max-width:680px;width:100%;margin:0 auto;display:grid;gap:12px;text-align:center;justify-items:center}
+.sheet .box > .btns,.sheet .box > .cta{width:100%}
+.sheet h3{font:700 24px/1.15 Fraunces;margin:0}
+.sheet p{margin:0;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 18px;font-weight:600;z-index:30;white-space:nowrap}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 @media (prefers-reduced-motion:no-preference){
-  .in{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
-  .in2{animation:rise .45s .08s cubic-bezier(.2,.8,.2,1) both}
-  .in3{animation:rise .45s .16s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+  .view > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+  .view > :nth-child(2){animation-delay:.04s}.view > :nth-child(3){animation-delay:.08s}.view > :nth-child(4){animation-delay:.12s}.view > :nth-child(n+5){animation-delay:.16s}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
   .skel{animation:sh 1.2s linear infinite}@keyframes sh{to{background-position:-200% 0}}
+  .sheet .box{animation:up .3s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}
+  .loy .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{width:0}}
 }
 </style>
 </head>
@@ -128,9 +202,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
   const initials = n => String(n || '?').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
   const dayKey = d => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(new Date(d));
-  const toast = t => { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2400); };
+  const plural = (n, a, b, c) => n === 1 ? a : n >= 2 && n <= 4 ? b : c;
+  const pts = n => `${n} ${plural(Math.abs(n), 'bod', 'body', 'bodov')}`;
+  const toast = t => { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2600); };
 
-  // token z odkazu; uložíme ho, aby účet fungoval aj z ikonky na ploche
   const q = new URLSearchParams(location.search);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('lp-accounts') || '{}'); } catch (e) {}
@@ -138,6 +213,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   if (!token) { const all = Object.values(saved); if (all.length) token = all[all.length - 1]; }
 
   let D = null, confirmId = null, photos = [];
+  const TABS = ['domov', 'historia', 'galeria', 'odmeny'];
+  let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'domov';
   const T = (ty, vy) => (D && /tyk/i.test(D.business.tone || '') ? ty : vy);
   const isBarber = () => D && D.business.type === 'barbershop';
 
@@ -149,100 +226,185 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   }
 
   function relDay(d) {
-    const a = dayKey(Date.now()), b = dayKey(d);
-    const n = Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5);
+    const n = Math.round((new Date(dayKey(d) + 'T12:00:00Z') - new Date(dayKey(Date.now()) + 'T12:00:00Z')) / 864e5);
     if (n === 0) return 'dnes'; if (n === 1) return 'zajtra'; if (n === 2) return 'pozajtra';
-    if (n < 5) return `o ${n} dni`; return `o ${n} dní`;
+    return n < 5 ? `o ${n} dni` : `o ${n} dní`;
   }
-  const chatUrl = (extra = {}) => 'chat.html?' + new URLSearchParams({ b: D.business.id, ...(D.customer.name ? { n: D.customer.name } : {}), ...(D.customer.phone ? { p: D.customer.phone } : {}), ...extra });
-  const avatar = (name, photo, color) => `<span class="av" style="background:${esc(color || '#555')}">${photo ? `<img src="${esc(photo)}" alt="">` : esc(initials(name))}</span>`;
-
-  function nextCard(b, first) {
-    const start = new Date(b.start), end = new Date(b.end);
-    const title = (b.service || 'Termín') + ' – ' + D.business.name;
-    const apple = FN + 'ics?' + new URLSearchParams({ t: title, s: start.toISOString(), e: end.toISOString(), l: D.business.address || '' });
-    let acts;
-    if (confirmId === b.id) acts = `<div class="more wide" style="grid-column:1/-1">${T('Naozaj zrušiť tento termín?', 'Naozaj zrušiť tento termín?')}</div>
-        <button class="cta red" data-act="cancel-yes" data-id="${b.id}">Áno, zrušiť</button><button class="cta ghost" data-act="cancel-no">Nie, nechať</button>`;
-    else acts = `<a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Do kalendára</a>` +
-      (b.can_cancel ? `<button class="cta ghost" data-act="cancel" data-id="${b.id}">Zrušiť termín</button>`
-                    : `<a class="cta ghost" href="tel:${esc(String(D.business.phone || '').replace(/[^\d+]/g, ''))}">Zavolať</a>`);
-    return `<section class="next ${first ? 'in' : ''}">
-      <div class="lbl">${first ? (T('Tvoj ďalší termín', 'Váš ďalší termín')) : 'Ďalší termín'} · ${esc(relDay(b.start))}</div>
-      <div class="when">${esc(cap(fmt(start, { weekday: 'long', day: 'numeric', month: 'long' })))}<small>o ${esc(fmt(start, { hour: '2-digit', minute: '2-digit' }))} · ${esc(b.service || '')}${b.price ? ' · od ' + esc(eur(b.price)) : ''}</small></div>
-      ${b.staff ? `<div class="who">${avatar(b.staff, b.staff_photo, b.staff_color)}<div><b>${esc(b.staff)}</b><span>${isBarber() ? T('sa o teba postará', 'sa o vás postará') : T('sa postará o tvoje auto', 'sa postará o vaše auto')}</span></div></div>` : ''}
-      ${b.status === 'pending' ? '<span class="pend">čaká na potvrdenie</span>' : ''}
-      <div class="btns">${acts}</div>
-      ${!b.can_cancel && confirmId !== b.id ? `<div class="more">${T('Zrušiť cez účet sa dá najneskôr 2 hodiny vopred – teraz nám prosím zavolaj.', 'Zrušiť cez účet sa dá najneskôr 2 hodiny vopred – teraz nám prosím zavolajte.')}</div>` : ''}
-    </section>`;
-  }
-
-  function render() {
-    const b = D.business, c = D.customer;
-    document.title = 'Môj účet – ' + b.name;
-    if (b.brand_color) document.documentElement.style.setProperty('--acc', b.brand_color);
-    const first = String(c.name || '').split(/\s+/)[0];
-    const trusted = b.trusted_after > 0 && c.visits >= b.trusted_after;
-    const toGo = b.trusted_after > 0 ? Math.max(0, b.trusted_after - c.visits) : 0;
-    photos = [];
-    D.history.forEach(h => (h.photos || []).forEach(u => photos.push({ u, cap: `${cap(fmt(h.start, { day: 'numeric', month: 'long', year: 'numeric' }))} · ${h.service || ''}` })));
-    (D.loose_photos || []).forEach(u => photos.push({ u, cap: '' }));
-
-    let html = `<header><div class="wrap" style="padding-bottom:0">
-      <div class="top in">
-        <div class="logo">${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="">` : esc(initials(b.name).slice(0, 1))}</div>
-        <div><div class="biz">${esc(b.name)}</div><h1>${first ? (T('Ahoj, ', 'Dobrý deň, ') + esc(first)) : T('Tvoj účet', 'Váš účet')}${T(' 👋', '')}</h1></div>
-      </div>
-      <div class="loyal in2">
-        <span class="chip"><b>${c.visits}</b> ${c.visits === 1 ? 'návšteva' : c.visits >= 2 && c.visits <= 4 ? 'návštevy' : 'návštev'}</span>
-        ${trusted ? `<span class="chip star">⭐ Stály zákazník</span>` : (toGo ? `<span class="chip">${'<span class="dots">' + Array.from({ length: b.trusted_after }, (_, i) => `<i class="${i < c.visits ? 'on' : ''}"></i>`).join('') + '</span>'} ešte ${toGo} do stáleho zákazníka</span>` : '')}
-        ${c.since ? `<span class="chip">u nás od ${esc(fmt(c.since, { day: 'numeric', month: 'long', year: 'numeric' }))}</span>` : ''}
-      </div></div></header><main class="wrap">`;
-
-    if (D.upcoming.length) {
-      html += nextCard(D.upcoming[0], true);
-      if (D.upcoming.length > 1) html += `<h2>Ďalšie termíny</h2>` + D.upcoming.slice(1).map(x => nextCard(x, false)).join('');
-    }
-    const last = D.history.find(h => h.status === 'completed');
-    html += `<a class="book in2" href="${esc(chatUrl())}"><span class="plus">+</span><span><b>${D.upcoming.length ? T('Rezervovať ďalší termín', 'Rezervovať ďalší termín') : T('Rezervovať termín', 'Rezervovať termín')}</b><span>${last ? `Naposledy: ${esc(last.service || '')}${last.staff ? ' · ' + esc(last.staff) : ''} · ${esc(relAgo(last.start))}` : T('Za pár ťuknutí, aj v noci', 'Za pár ťuknutí, aj v noci')}</span></span></a>`;
-
-    html += `<h2 class="in3">${isBarber() ? T('Tvoje strihy', 'Vaše strihy') : T('Fotky tvojho auta', 'Fotky vášho auta')}<small>${photos.length ? photos.length + ' ' + (photos.length === 1 ? 'fotka' : photos.length < 5 ? 'fotky' : 'fotiek') : ''}</small></h2>`;
-    html += photos.length
-      ? `<div class="gallery in3">${photos.slice(0, 9).map((p, i) => `<button data-photo="${i}" aria-label="Zväčšiť fotku"><img src="${esc(p.u)}" alt="" loading="lazy">${i === 8 && photos.length > 9 ? `<small>+${photos.length - 9}</small>` : ''}</button>`).join('')}</div>`
-      : `<div class="empty in3">📷 ${isBarber() ? T('Po strihu ti sem barber pridá fotku – nabudúce mu stačí ukázať „ako minule“.', 'Po strihu vám sem barber pridá fotku – nabudúce stačí ukázať „ako minule“.') : T('Po návšteve ti sem pridáme fotky auta – pred a po.', 'Po návšteve vám sem pridáme fotky auta – pred a po.')}</div>`;
-
-    html += `<h2>${T('História návštev', 'História návštev')}</h2>`;
-    const done = D.history.filter(h => h.status === 'completed');
-    html += done.length ? done.map(h => {
-      const idx = photos.findIndex(p => (h.photos || [])[0] === p.u);
-      return `<article class="visit">
-        <div class="d">${esc(cap(fmt(h.start, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })))}</div>
-        <div class="s"><b>${esc(h.service || 'Návšteva')}</b>${h.price ? `<span>${esc(eur(h.price))}</span>` : ''}</div>
-        ${h.staff ? `<div class="by">${isBarber() ? '✂️' : '🧽'} ${esc(h.staff)}${h.vehicle ? ' · 🚗 ' + esc(h.vehicle) : ''}</div>` : ''}
-        ${h.note ? `<div class="quote"><small>${h.staff ? esc(h.staff) + ' ' + T('si zapísal', 'si zapísal') : T('Poznámka', 'Poznámka')}</small>${esc(h.note)}</div>` : ''}
-        ${(h.photos || []).length ? `<div class="thumbs">${h.photos.map((u, i) => `<button data-photo="${idx + i}" aria-label="Zväčšiť fotku"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
-        ${h.service_id ? `<a class="again" href="${esc(chatUrl())}">↻ ${T('Chcem znova', 'Chcem znova')}</a>` : ''}
-      </article>`;
-    }).join('') : `<div class="empty">${T('Zatiaľ tu nič nie je – po prvej návšteve sa tu objaví.', 'Zatiaľ tu nič nie je – po prvej návšteve sa tu objaví.')}</div>`;
-
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    let hidHint = false; try { hidHint = localStorage.getItem('lp-acc-hint') === '1'; } catch (e) {}
-    if (!standalone && !hidHint) html += `<div class="hint"><span style="font-size:22px">📲</span><div><b>${T('Daj si účet na plochu', 'Dajte si účet na plochu')}</b><br>${/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? T('V Safari ťukni na Zdieľať → „Pridať na plochu“. Budeš ho mať ako appku.', 'V Safari ťuknite na Zdieľať → „Pridať na plochu“. Budete ho mať ako appku.') : T('V menu prehliadača daj „Pridať na plochu“.', 'V menu prehliadača zvoľte „Pridať na plochu“.')}</div><button data-act="hint-x" aria-label="Skryť">✕</button></div>`;
-
-    html += `<div class="contact">
-      ${b.address ? `<div>📍 <a href="https://maps.google.com/?q=${encodeURIComponent(b.address)}" target="_blank" rel="noopener">${esc(b.address)}</a></div>` : ''}
-      ${b.phone ? `<div>📞 <a href="tel:${esc(String(b.phone).replace(/[^\d+]/g, ''))}">${esc(b.phone)}</a></div>` : ''}
-      <div>${T('Tento odkaz je len tvoj – neposielaj ho ďalej.', 'Tento odkaz je len váš – neposielajte ho ďalej.')}</div>
-    </div></main>`;
-    $('#app').innerHTML = html;
-  }
-
   function relAgo(d) {
     const n = Math.round((new Date(dayKey(Date.now()) + 'T12:00:00Z') - new Date(dayKey(d) + 'T12:00:00Z')) / 864e5);
     if (n <= 0) return 'dnes'; if (n === 1) return 'včera';
     if (n < 14) return `pred ${n} dňami`;
     if (n < 60) return `pred ${Math.round(n / 7)} týždňami`;
     return `pred ${Math.round(n / 30)} mesiacmi`;
+  }
+  const chatUrl = (extra = {}) => 'chat.html?' + new URLSearchParams({ b: D.business.id, ...(D.customer.name ? { n: D.customer.name } : {}), ...(D.customer.phone ? { p: D.customer.phone } : {}), ...extra });
+  const avatar = (name, photo, color) => `<span class="av" style="background:${esc(color || '#555')}">${photo ? `<img src="${esc(photo)}" alt="">` : esc(initials(name))}</span>`;
+  const L = () => D.loyalty;
+  const nextReward = () => { const l = L(); if (!l) return null; return (l.rewards || []).find(r => r.points > l.balance) || null; };
+  const affordable = () => { const l = L(); return l ? (l.rewards || []).filter(r => r.points <= l.balance) : []; };
+  const activeVouchers = () => (L()?.vouchers || []).filter(v => v.status === 'active');
+  const refUrl = () => new URL('chat.html?' + new URLSearchParams({ b: D.business.id, ref: L().ref_code }), location.href).href;
+
+  function nextCard(b, first) {
+    const start = new Date(b.start), end = new Date(b.end);
+    const title = (b.service || 'Termín') + ' – ' + D.business.name;
+    const apple = FN + 'ics?' + new URLSearchParams({ t: title, s: start.toISOString(), e: end.toISOString(), l: D.business.address || '' });
+    let acts;
+    if (confirmId === b.id) acts = `<div class="more" style="grid-column:1/-1">Naozaj zrušiť tento termín?</div>
+        <button class="cta red" data-act="cancel-yes" data-id="${b.id}">Áno, zrušiť</button><button class="cta ghost" data-act="cancel-no">Nie, nechať</button>`;
+    else acts = `<a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Do kalendára</a>` +
+      (b.can_cancel ? `<button class="cta ghost" data-act="cancel" data-id="${b.id}">Zrušiť termín</button>`
+                    : `<a class="cta ghost" href="tel:${esc(String(D.business.phone || '').replace(/[^\d+]/g, ''))}">Zavolať</a>`);
+    return `<section class="next">
+      <div class="lbl">${first ? T('Tvoj ďalší termín', 'Váš ďalší termín') : 'Ďalší termín'} · ${esc(relDay(b.start))}</div>
+      <div class="when">${esc(cap(fmt(start, { weekday: 'long', day: 'numeric', month: 'long' })))}<small>o ${esc(fmt(start, { hour: '2-digit', minute: '2-digit' }))} · ${esc(b.service || '')}${b.price ? ' · od ' + esc(eur(b.price)) : ''}</small></div>
+      ${b.staff ? `<div class="who">${avatar(b.staff, b.staff_photo, b.staff_color)}<div><b>${esc(b.staff)}</b><span>${isBarber() ? T('sa o teba postará', 'sa o vás postará') : T('sa postará o tvoje auto', 'sa postará o vaše auto')}</span></div></div>` : ''}
+      ${b.status === 'pending' ? '<span class="pend">čaká na potvrdenie</span>' : ''}
+      <div class="btns">${acts}</div>
+      ${!b.can_cancel && confirmId !== b.id ? `<div class="more">${T('Zrušiť cez appku sa dá najneskôr 2 hodiny vopred – teraz nám prosím zavolaj.', 'Zrušiť cez appku sa dá najneskôr 2 hodiny vopred – teraz nám prosím zavolajte.')}</div>` : ''}
+    </section>`;
+  }
+
+  function loyaltyCard(link = true) {
+    const l = L(); if (!l) return '';
+    const nr = nextReward(), can = affordable();
+    const target = nr ? nr.points : (l.rewards || []).slice(-1)[0]?.points || 100;
+    const pct = Math.max(4, Math.min(100, Math.round(l.balance / target * 100)));
+    const goal = can.length && !nr ? T('Môžeš si vybrať ktorúkoľvek odmenu 🎉', 'Môžete si vybrať ktorúkoľvek odmenu 🎉')
+      : can.length ? `${T('Už máš na', 'Už máte na')}: ${esc(can[can.length - 1].name)} 🎉`
+      : nr ? `Ešte ${pts(nr.points - l.balance)} do: ${esc(nr.name)}` : T('Zbieraj body za každú návštevu', 'Zbierajte body za každú návštevu');
+    return `<${link ? 'a href="#odmeny" data-tab="odmeny"' : 'div'} class="loy">
+      ${link ? '<span class="go">Odmeny →</span>' : ''}
+      <div class="lbl">${T('Tvoje body', 'Vaše body')}</div>
+      <div class="big">${l.balance}<small>${plural(l.balance, 'bod', 'body', 'bodov')}</small></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="goal">${goal}</div>
+    </${link ? 'a' : 'div'}>`;
+  }
+
+  function voucherBanner() {
+    const v = activeVouchers()[0]; if (!v) return '';
+    return `<div class="voucher" data-tab="odmeny" role="button" tabindex="0"><span class="vi">🎟️</span><div><b>${esc(v.name)}</b><span>${T('Ukáž kód pri platbe', 'Ukážte kód pri platbe')}: </span><span class="code" style="font-size:20px">${esc(v.code)}</span></div></div>`;
+  }
+
+  function offersBlock() {
+    if (!(D.offers || []).length) return '';
+    return `<h2>${T('Pre teba', 'Pre vás')} <small>${D.offers.length} ${plural(D.offers.length, 'akcia', 'akcie', 'akcií')}</small></h2>
+      <div class="offers">${D.offers.map(o => `<article class="offer"><span class="tag">Akcia</span><b>${esc(o.title)}</b>${o.body ? `<p>${esc(o.body)}</p>` : ''}${o.valid_until ? `<small>platí do ${esc(fmt(o.valid_until + 'T12:00:00Z', { day: 'numeric', month: 'numeric' }))}</small>` : ''}</article>`).join('')}</div>`;
+  }
+
+  function referBlock() {
+    const l = L();
+    return `<div class="refer"><b>👯 ${T('Priveď kamaráta', 'Priveďte kamaráta')} – obaja dostanete +${l.ref_bonus} b</b>
+      <p>${T('Pošli mu svoj odkaz. Keď príde prvýkrát, body dostanete ty aj on.', 'Pošlite mu svoj odkaz. Keď príde prvýkrát, body dostanete vy aj on.')}${l.referrals ? ` ${T('Už si priviedol', 'Už ste priviedli')}: ${l.referrals}.` : ''}${l.pending_referrals ? ` Na prvú návštevu ešte čaká: ${l.pending_referrals}.` : ''}</p>
+      <div class="codebox"><span>${T('Tvoj kód', 'Váš kód')}</span><span class="code" style="font-size:22px">${esc(l.ref_code)}</span></div>
+      <button class="cta" data-act="share-ref">Poslať kamarátovi</button></div>`;
+  }
+
+  function viewDomov() {
+    const b = D.business, c = D.customer;
+    const first = String(c.name || '').split(/\s+/)[0];
+    const trusted = b.trusted_after > 0 && c.visits >= b.trusted_after;
+    const last = D.history.find(h => h.status === 'completed');
+    let h = `<h1>${first ? T('Ahoj, ', 'Dobrý deň, ') + esc(first) : T('Vitaj', 'Vitajte')}${T(' 👋', '')}</h1>
+      <div class="chips"><span class="chip"><b>${c.visits}</b> ${plural(c.visits, 'návšteva', 'návštevy', 'návštev')}</span>${trusted ? '<span class="chip star">⭐ Stály zákazník</span>' : ''}${c.since ? `<span class="chip">u nás od ${esc(fmt(c.since, { day: 'numeric', month: 'long', year: 'numeric' }))}</span>` : ''}</div>`;
+    h += loyaltyCard() + voucherBanner();
+    if (D.upcoming.length) h += nextCard(D.upcoming[0], true);
+    else if (last) h += `<div class="last"><div class="t">Naposledy · ${esc(relAgo(last.start))}${last.staff ? ' · ' + esc(last.staff) : ''}</div><b>${esc(last.service || '')}</b>${last.note ? `<div class="quote" style="margin:0">${esc(last.note)}</div>` : ''}<a class="cta" href="${esc(chatUrl())}">Chcem znova – vybrať termín</a></div>`;
+    h += `<div class="tiles">
+      <a class="tile acc" href="${esc(chatUrl())}"><span class="ic">${isBarber() ? '✂️' : '🧽'}</span><b>${isBarber() ? T('Ísť sa ostrihať', 'Rezervovať strih') : 'Objednať auto'}</b><span>voľné termíny hneď</span></a>
+      <button class="tile" data-tab="odmeny"><span class="ic">🎁</span><b>Moje odmeny</b><span>${L() ? pts(L().balance) + ((L().rewards || []).length ? ' · ' + L().rewards.length + ' ' + plural(L().rewards.length, 'odmena', 'odmeny', 'odmien') : '') : 'čoskoro'}</span></button>
+      <button class="tile" data-tab="historia"><span class="ic">🕘</span><b>Moja história</b><span>${c.visits} ${plural(c.visits, 'návšteva', 'návštevy', 'návštev')}</span></button>
+      <button class="tile" data-tab="galeria"><span class="ic">📸</span><b>${isBarber() ? 'Moje strihy' : 'Fotky auta'}</b><span>${photos.length ? photos.length + ' ' + plural(photos.length, 'fotka', 'fotky', 'fotiek') : 'pribudnú po návšteve'}</span></button>
+    </div>`;
+    h += offersBlock();
+    if (L() && L().ref_bonus > 0) h += referBlock();
+    if (D.upcoming.length > 1) h += `<h2>Ďalšie termíny</h2>` + D.upcoming.slice(1).map(x => nextCard(x, false)).join('');
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    let hid = false; try { hid = localStorage.getItem('lp-acc-hint') === '1'; } catch (e) {}
+    if (!standalone && !hid) h += `<div class="hint"><span style="font-size:22px">📲</span><div><b>${T('Daj si appku na plochu', 'Dajte si appku na plochu')}</b><br>${/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? T('V Safari ťukni na Zdieľať → „Pridať na plochu“.', 'V Safari ťuknite na Zdieľať → „Pridať na plochu“.') : T('V menu prehliadača daj „Pridať na plochu“.', 'V menu prehliadača zvoľte „Pridať na plochu“.')}</div><button data-act="hint-x" aria-label="Skryť">✕</button></div>`;
+    h += `<div class="contact">
+      ${b.address ? `<div>📍 <a href="https://maps.google.com/?q=${encodeURIComponent(b.address)}" target="_blank" rel="noopener">${esc(b.address)}</a></div>` : ''}
+      ${b.phone ? `<div>📞 <a href="tel:${esc(String(b.phone).replace(/[^\d+]/g, ''))}">${esc(b.phone)}</a></div>` : ''}
+      <div>${T('Tento odkaz je len tvoj – neposielaj ho ďalej.', 'Tento odkaz je len váš – neposielajte ho ďalej.')}</div></div>`;
+    return h;
+  }
+
+  function viewOdmeny() {
+    const l = L();
+    if (!l) return `<h1>Odmeny</h1><div class="empty" style="margin-top:20px"><span class="ic">🎁</span>Vernostný program tu zatiaľ nie je.</div>`;
+    let h = `<h1>${T('Tvoje odmeny', 'Vaše odmeny')}</h1>` + loyaltyCard(false);
+    const act = activeVouchers();
+    if (act.length) h += `<h2>${T('Tvoje kupóny', 'Vaše kupóny')}</h2><div class="vlist">${act.map(v => `<div class="vcard"><span style="font-size:28px">🎟️</span><b style="font:700 19px/1.2 Fraunces">${esc(v.name)}</b><span class="code">${esc(v.code)}</span><p>${T('Ukáž tento kód pri platbe – kupón sa potom označí ako použitý.', 'Ukážte tento kód pri platbe – kupón sa potom označí ako použitý.')}</p><button class="x" data-act="unredeem" data-id="${v.id}">Zrušiť kupón a vrátiť body</button></div>`).join('')}</div>`;
+    h += `<h2>${T('Vymeň body', 'Vymeňte body')}</h2>`;
+    h += (l.rewards || []).length ? l.rewards.map(r => {
+      const can = l.balance >= r.points, pct = Math.min(100, Math.round(l.balance / r.points * 100));
+      return `<div class="rw ${can ? 'can' : ''}"><div><b>${esc(r.name)}</b>${r.description ? `<span>${esc(r.description)}</span>` : ''}</div>
+        <div class="pts">${r.points} b<small>${can ? T('môžeš hneď', 'môžete hneď') : 'ešte ' + (r.points - l.balance) + ' b'}</small></div>
+        ${can ? `<button class="cta" data-act="redeem" data-id="${r.id}">Vymeniť za ${r.points} b</button>` : `<div class="bar"><i style="width:${pct}%"></i></div>`}</div>`;
+    }).join('') : `<div class="empty">Odmeny čoskoro pribudnú.</div>`;
+    h += `<h2>Ako získať body</h2><div class="how">
+      <div><span class="ic">${isBarber() ? '✂️' : '🧽'}</span><span>Za každú návštevu: <b>${Number(l.per_eur) === 1 ? '1 € = 1 bod' : '1 € = ' + l.per_eur + ' b'}</b></span></div>
+      ${l.ref_bonus > 0 ? `<div><span class="ic">👯</span><span>${T('Priveď kamaráta', 'Priveďte kamaráta')}: <b>+${l.ref_bonus} b</b> ${T('pre teba aj preňho', 'pre vás aj preňho')}</span></div>` : ''}
+      ${(D.offers || []).length ? `<div><span class="ic">🔥</span><span>${T('Sleduj akcie na Domove – občas dávame body navyše', 'Sledujte akcie na Domove – občas dávame body navyše')}</span></div>` : ''}
+    </div>`;
+    if (l.ref_bonus > 0) h += referBlock();
+    const used = (l.vouchers || []).filter(v => v.status === 'used');
+    if (used.length) h += `<h2>Použité kupóny</h2>` + used.map(v => `<div class="used"><span>✓ ${esc(v.name)}</span><span>${v.used_at ? esc(fmt(v.used_at, { day: 'numeric', month: 'numeric', year: 'numeric' })) : ''}</span></div>`).join('');
+    h += `<p class="more" style="margin-top:20px">Získané spolu: ${pts(l.earned)} · minuté: ${pts(l.spent)}</p>`;
+    return h;
+  }
+
+  function viewHistoria() {
+    const done = D.history.filter(h => h.status === 'completed');
+    let h = `<h1>Moja história</h1><p class="sub">${done.length} ${plural(done.length, 'návšteva', 'návštevy', 'návštev')}</p><div style="margin-top:20px">`;
+    h += done.length ? done.map(v => {
+      const idx = photos.findIndex(p => (v.photos || [])[0] === p.u);
+      return `<article class="visit">
+        <div class="d">${esc(cap(fmt(v.start, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })))}</div>
+        <div class="s"><b>${esc(v.service || 'Návšteva')}</b>${v.price ? `<span>${esc(eur(v.price))}${L() ? ` · +${Math.floor(v.price * L().per_eur)} b` : ''}</span>` : ''}</div>
+        ${v.staff ? `<div class="by">${isBarber() ? '✂️' : '🧽'} ${esc(v.staff)}${v.vehicle ? ' · 🚗 ' + esc(v.vehicle) : ''}</div>` : ''}
+        ${v.note ? `<div class="quote"><small>${v.staff ? esc(v.staff) + ' si zapísal' : 'Poznámka'}</small>${esc(v.note)}</div>` : ''}
+        ${(v.photos || []).length ? `<div class="thumbs">${v.photos.map((u, i) => `<button data-photo="${idx + i}" aria-label="Zväčšiť fotku"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        <a class="again" href="${esc(chatUrl())}">↻ Chcem znova</a>
+      </article>`;
+    }).join('') : `<div class="empty"><span class="ic">🕘</span>Zatiaľ tu nič nie je – po prvej návšteve sa tu objaví.</div>`;
+    return h + '</div>';
+  }
+
+  function viewGaleria() {
+    let h = `<h1>${isBarber() ? 'Moje strihy' : 'Fotky auta'}</h1><p class="sub">${photos.length ? photos.length + ' ' + plural(photos.length, 'fotka', 'fotky', 'fotiek') + ' · ' + T('ťukni pre zväčšenie', 'ťuknite pre zväčšenie') : ''}</p><div style="margin-top:16px">`;
+    h += photos.length
+      ? `<div class="gallery">${photos.map((p, i) => `<button data-photo="${i}" aria-label="Zväčšiť fotku"><img src="${esc(p.u)}" alt="" loading="lazy">${p.short ? `<small>${esc(p.short)}</small>` : ''}</button>`).join('')}</div>
+         ${isBarber() ? `<p class="more" style="margin-top:14px">${T('Tip: nabudúce ukáž barberovi fotku – „presne takto“.', 'Tip: nabudúce ukážte barberovi fotku – „presne takto“.')}</p>` : ''}`
+      : `<div class="empty"><span class="ic">📸</span>${isBarber() ? T('Po strihu ti sem barber pridá fotku – nabudúce mu stačí ukázať „ako minule“.', 'Po strihu vám sem barber pridá fotku – nabudúce stačí ukázať „ako minule“.') : T('Po návšteve ti sem pridáme fotky auta – pred a po.', 'Po návšteve vám sem pridáme fotky auta – pred a po.')}</div>`;
+    return h + '</div>';
+  }
+
+  function render() {
+    const b = D.business;
+    document.title = b.name || 'Môj účet';
+    if (b.brand_color) document.documentElement.style.setProperty('--acc', b.brand_color);
+    photos = [];
+    D.history.forEach(h => (h.photos || []).forEach(u => photos.push({ u, cap: `${cap(fmt(h.start, { day: 'numeric', month: 'long', year: 'numeric' }))} · ${h.service || ''}`, short: fmt(h.start, { day: 'numeric', month: 'numeric' }) })));
+    (D.loose_photos || []).forEach(u => photos.push({ u, cap: '', short: '' }));
+    const v = { domov: viewDomov, historia: viewHistoria, galeria: viewGaleria, odmeny: viewOdmeny }[tab]();
+    const tb = (k, ic, l) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`;
+    $('#app').innerHTML = `
+      <div class="hd"><div class="in0"><div class="logo">${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="">` : esc(initials(b.name).slice(0, 1))}</div><b>${esc(b.name)}</b>${L() ? `<button class="ptspill" data-tab="odmeny">🎁 <i>${L().balance}</i> b</button>` : ''}</div></div>
+      <main class="wrap"><div class="view">${v}</div></main>
+      <nav class="tabs" aria-label="Menu"><div class="row0">
+        ${tb('domov', '🏠', 'Domov')}${tb('historia', '🕘', 'História')}
+        <a class="bookbtn" href="${esc(chatUrl())}"><span class="ic">${isBarber() ? '✂️' : '🧽'}</span>Rezervovať</a>
+        ${tb('galeria', '📸', isBarber() ? 'Strihy' : 'Fotky')}${tb('odmeny', '🎁', 'Odmeny')}
+      </div></nav>`;
+  }
+
+  function go(t) {
+    if (!TABS.includes(t)) return;
+    tab = t; confirmId = null;
+    history.replaceState(null, '', location.pathname + location.search + (t === 'domov' ? '' : '#' + t));
+    render(); window.scrollTo(0, 0);
   }
 
   function lightbox(i) {
@@ -261,44 +423,83 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     document.body.append(el);
   }
 
+  function sheet(html) {
+    const el = document.createElement('div'); el.className = 'sheet';
+    el.innerHTML = `<div class="box">${html}</div>`;
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-close]')) el.remove(); });
+    document.body.append(el); return el;
+  }
+
+  async function redeem(id) {
+    const r = (L().rewards || []).find(x => x.id === id); if (!r) return;
+    const s = sheet(`<span style="font-size:40px">🎁</span><h3>${esc(r.name)}</h3><p>Vymeniť <b style="color:var(--ink)">${r.points} b</b> ${T('za túto odmenu? Dostaneš kód, ktorý ukážeš pri platbe.', 'za túto odmenu? Dostanete kód, ktorý ukážete pri platbe.')}</p>
+      <div class="btns"><button class="cta ghost" data-close>Ešte nie</button><button class="cta" data-k="yes">Áno, vymeniť</button></div>`);
+    s.querySelector('[data-k=yes]').onclick = async ev => {
+      ev.target.disabled = true; ev.target.textContent = 'Chvíľku…';
+      try {
+        const res = await call({ action: 'redeem', reward: id });
+        if (res.ok) {
+          s.querySelector('.box').innerHTML = `<span style="font-size:40px">🎉</span><h3>${T('Máš to!', 'Hotovo!')}</h3><p>${esc(r.name)}</p><span class="code" style="font-size:40px">${esc(res.code)}</span><p>${T('Ukáž tento kód pri platbe. Nájdeš ho kedykoľvek v Odmenách.', 'Ukážte tento kód pri platbe. Nájdete ho kedykoľvek v Odmenách.')}</p><button class="cta" data-close>Super</button>`;
+          await load(true);
+        } else { s.remove(); toast(res.reason === 'points' ? T('Na túto odmenu ešte nemáš dosť bodov.', 'Na túto odmenu ešte nemáte dosť bodov.') : 'Odmenu sa nepodarilo vymeniť.'); }
+      } catch (e) { s.remove(); toast('Nepodarilo sa spojiť. Skús znova.'); }
+    };
+  }
+
+  async function shareRef() {
+    const l = L(), url = refUrl();
+    const text = `${isBarber() ? 'Chodím strihať do' : 'Auto mi robí'} ${D.business.name} 👌 Cez tento odkaz si dáš termín a obaja dostaneme ${l.ref_bonus} bodov: ${url}`;
+    if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(text); toast('Odkaz skopírovaný ✓'); } catch (e) { sheet(`<h3>Tvoj odkaz</h3><p style="word-break:break-all">${esc(url)}</p><button class="cta" data-close>OK</button>`); }
+  }
+
   document.addEventListener('click', async e => {
+    if (e.target.closest('.sheet')) return;
     const ph = e.target.closest('[data-photo]'); if (ph) { lightbox(Number(ph.dataset.photo)); return; }
+    const tb = e.target.closest('[data-tab]'); if (tb) { e.preventDefault(); go(tb.dataset.tab); return; }
     const t = e.target.closest('[data-act]'); if (!t) return;
-    const act = t.dataset.act;
+    const act = t.dataset.act, id = Number(t.dataset.id);
     if (act === 'hint-x') { try { localStorage.setItem('lp-acc-hint', '1'); } catch (er) {} t.closest('.hint').remove(); return; }
-    if (act === 'cancel') { confirmId = Number(t.dataset.id); render(); return; }
+    if (act === 'cancel') { confirmId = id; render(); return; }
     if (act === 'cancel-no') { confirmId = null; render(); return; }
+    if (act === 'redeem') { redeem(id); return; }
+    if (act === 'share-ref') { shareRef(); return; }
+    if (act === 'unredeem') {
+      if (!confirm(T('Zrušiť kupón? Body sa ti vrátia.', 'Zrušiť kupón? Body sa vám vrátia.'))) return;
+      try { const r = await call({ action: 'unredeem', voucher: id }); toast(r.ok ? 'Kupón zrušený, body sú späť ✓' : 'Kupón už bol použitý.'); } catch (er) { toast('Nepodarilo sa spojiť.'); }
+      await load(true); return;
+    }
     if (act === 'cancel-yes') {
       t.disabled = true; t.textContent = 'Ruším…';
       try {
-        const r = await call({ action: 'cancel', booking: Number(t.dataset.id) });
+        const r = await call({ action: 'cancel', booking: id });
         if (r.result === 'ok') toast(T('Termín zrušený. Kedykoľvek si daj nový.', 'Termín zrušený. Kedykoľvek si dajte nový.'));
         else if (r.result === 'late') toast(T('Na zrušenie je už neskoro – zavolaj nám.', 'Na zrušenie je už neskoro – zavolajte nám.'));
         else toast('Termín sa nepodarilo zrušiť.');
       } catch (er) { toast('Nepodarilo sa spojiť. Skús znova.'); }
-      confirmId = null; await load(); return;
+      confirmId = null; await load(true); return;
     }
   });
+  document.addEventListener('keydown', e => { const t = e.target.closest('[data-tab][role=button]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(t.dataset.tab); } });
 
-  function fail(title, text) {
-    $('#app').innerHTML = `<div class="center"><div><h1>${title}</h1><p>${text}</p></div></div>`;
-  }
+  function fail(title, text) { $('#app').innerHTML = `<div class="center"><div><h1>${title}</h1><p>${text}</p></div></div>`; }
 
-  async function load() {
+  async function load(keepScroll) {
     if (!/^[a-f0-9]{32,80}$/.test(token)) return fail('Účet sa nenašiel', 'Otvor prosím odkaz, ktorý ti poslala firma, alebo si urob rezerváciu cez chat – odkaz na účet dostaneš na konci.');
+    const y = window.scrollY;
     try {
       const r = await call({ action: 'get' });
       if (r.error === 'auth') return fail('Odkaz už neplatí', 'Popros firmu o nový odkaz na svoj účet.');
       D = r;
       try { saved[D.business.id] = token; localStorage.setItem('lp-accounts', JSON.stringify(saved)); } catch (e) {}
-      render();
+      render(); if (keepScroll) window.scrollTo(0, y);
     } catch (e) {
-      fail('Nepodarilo sa načítať', 'Skontroluj pripojenie a skús to znova o chvíľu.');
+      if (!D) fail('Nepodarilo sa načítať', 'Skontroluj pripojenie a skús to znova o chvíľu.');
     }
   }
-  if (q.get('t')) history.replaceState(null, '', location.pathname + '?t=' + token);
+  if (q.get('t')) history.replaceState(null, '', location.pathname + '?t=' + token + location.hash);
   load();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !confirmId) load(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !confirmId && !document.querySelector('.sheet')) load(true); });
 })();
 </script>
 </body>

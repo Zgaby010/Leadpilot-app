@@ -244,12 +244,16 @@ async function loadAll() {
   ]);
   st.waitlist = wl.error ? [] : wl.data; st.customers = cs.error ? [] : cs.data;
   if (isOwner()) {
-    const [biz, faq] = await Promise.all([
-      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits').eq('id', st.biz.id).single(),
+    st._ownerLoad = await Promise.all([
+      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits,loyalty_enabled,points_per_eur,ref_bonus').eq('id', st.biz.id).single(),
       sb.from('knowledge_base').select('id,question,answer').order('id'),
+      sb.from('loyalty_rewards').select('id,name,description,points,active').order('points'),
+      sb.from('offers').select('id,title,body,valid_until,active').order('id', { ascending: false }),
     ]);
+    const [biz, faq, rw, of] = st._ownerLoad;
     if (!biz.error) st.bizFull = biz.data;
     if (!faq.error) st.faq = faq.data;
+    st.rewards = rw.error ? [] : rw.data; st.offers = of.error ? [] : of.data;
   }
 }
 
@@ -270,7 +274,7 @@ async function start() {
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.13-a'); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.14-a'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
@@ -287,6 +291,7 @@ function pragueDate(dayKeyStr, minutes) {
   return new Date(utc - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - utc));
 }
 const addDays = (k, n) => dayKey(new Date(k + 'T12:00:00Z').getTime() + n * 864e5);
+const voucherCard = () => `<form class="card vform" data-form="voucher"><label>🎟️ Kupón zákazníka – zadaj kód z jeho appky<div class="bar2" style="margin:0"><input name="code" required maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="napr. VAN6CH" style="flex:1;text-transform:uppercase;letter-spacing:.15em"><button class="btn acc">Uplatniť</button></div></label></form>`;
 const actionBar = () => `<div class="bar2 topacts"><button class="btn acc" data-act="new-booking">+ Nová rezervácia</button><button class="btn" data-act="new-block">🚫 Blokovať čas</button></div>`;
 const STATUS = { completed: ['hotovo', 'ok'], no_show: ['neprišiel', 'bad'], cancelled: ['zrušená', 'bad'], pending: ['čaká na potvrdenie', 'warn'], confirmed: ['', ''] };
 
@@ -328,7 +333,7 @@ function viewDnes() {
   const done = list.filter(b => b.status === 'completed').reduce((s, b) => s + price(b), 0);
   const pend = st.bookings.filter(b => b.status === 'pending' && new Date(b.end_at) > Date.now());
   const wl = (st.waitlist || []).filter(w => w.day <= addDays(today, 7));
-  let html = pushCard() + actionBar()
+  let html = pushCard() + actionBar() + voucherCard()
     + (pend.length ? `<div class="card fade alertcard"><b>🕐 ${pend.length} ${pend.length === 1 ? 'rezervácia čaká' : 'rezervácie čakajú'} na potvrdenie</b>${pend.map(b => bookingRow(b, isOwner())).join('')}</div>` : '')
     + (wl.length ? `<div class="card fade"><b>⏳ Čakací zoznam</b><div class="note">Keď sa uvoľní termín, zavolaj im.</div>${wl.map(w => `<div class="row"><div class="time" style="font-size:18px">${esc(fmtD(w.day + 'T12:00:00'))}<small>${esc(fmtWd(w.day + 'T12:00:00'))}</small></div>
         <div class="what"><b>${esc(w.name)}</b><div class="note"><a href="${esc(telHref(w.phone))}">${esc(w.phone)}</a>${w.service_id ? ' · ' + esc(svc(w.service_id).name || '') : ''}${w.staff_id ? ' · ' + esc(person(w.staff_id).name || '') : ''}</div></div>
@@ -422,6 +427,9 @@ function viewZakaznici() {
       <div class="note">${tel ? `<a href="${esc(telHref(tel))}">📞 ${esc(tel)}</a>` : 'telefón nevieme'}</div>
       ${(() => { const full = (st.customers || []).find(x => x.id === st.cust) || c; return `<form class="card" data-form="note" data-id="${st.cust}" style="margin-top:12px"><label>📝 Poznámka (vidíš len ty a tím)<textarea name="notes" rows="2" placeholder="napr. fade 2 mm, kávu bez cukru">${esc(full.notes || '')}</textarea></label><button class="btn sm acc">Uložiť poznámku</button></form>
       <div class="bar2" style="margin-top:10px"><button class="btn sm acc" data-act="portal" data-id="${st.cust}">📲 Účet zákazníka – poslať odkaz</button></div>
+      ${st.custLoy ? `<div class="card"><b>🎁 ${st.custLoy.balance} ${st.custLoy.balance === 1 ? 'bod' : st.custLoy.balance >= 2 && st.custLoy.balance <= 4 ? 'body' : 'bodov'}</b><div class="note">získal ${st.custLoy.earned} · minul ${st.custLoy.spent}${st.custLoy.referrals ? ' · priviedol kamarátov: ' + st.custLoy.referrals : ''}</div>
+        ${(st.custLoy.vouchers || []).map(v => `<div class="bar2" style="align-items:center;margin:0"><span>🎟️ ${esc(v.name)} · <b style="letter-spacing:.12em">${esc(v.code)}</b></span><button class="btn sm acc" data-act="use-voucher" data-code="${esc(v.code)}">Uplatniť</button></div>`).join('')}
+        ${isOwner() ? `<form data-form="points" data-id="${st.cust}" class="bar2" style="margin:0;align-items:end"><label style="flex:1">Pridať / ubrať body<input name="points" type="number" step="1" required placeholder="20"></label><label style="flex:2">Dôvod<input name="reason" placeholder="napr. narodeniny"></label><button class="btn sm">Uložiť</button></form>` : ''}</div>` : ''}
       ${isOwner() ? (full.blocked ? `<div class="card"><b>🚫 Zákazník je zablokovaný</b><div class="note">Z jeho čísla sa nedá rezervovať online.</div><button class="btn sm" data-act="unblock-cust" data-id="${st.cust}">Odblokovať</button></div>`
         : `<div class="bar2" style="margin-top:10px"><button class="btn sm red" data-act="block-cust" data-id="${st.cust}">🚫 Zablokovať zákazníka</button></div>`) : ''}`; })()}
       <h2>Návštevy</h2>${own.length ? own.map(b => bookingRow(b, true)).join('') : '<div class="empty">Žiadne návštevy v posledných týždňoch.</div>'}
@@ -483,6 +491,32 @@ function viewFirma() {
     <label>Stály zákazník bez limitu po … návštevách (0 = nikdy)<input name="trusted_after_visits" type="number" min="0" max="50" value="${esc(b.trusted_after_visits ?? 3)}"></label></div>
     <p class="note">Ochrana pred tým, aby niekto cez chat obsadil veľa termínov. V appke limit neplatí – ty a tím môžete zapisovať koľko chcete.</p>
     <button class="btn acc">Uložiť</button>
+  </form>
+
+  <h2>🎁 Vernostný program</h2>
+  <form class="card" data-form="loyalty">
+    <label class="check"><input type="checkbox" name="loyalty_enabled" ${b.loyalty_enabled !== false ? 'checked' : ''}> Zapnutý – zákazníci zbierajú body v appke</label>
+    <div class="two"><label>Bodov za 1 € (z hotových návštev)<input name="points_per_eur" type="number" min="0" max="20" step="0.5" value="${esc(b.points_per_eur ?? 1)}"></label>
+    <label>Bonus za privedeného kamaráta (obom)<input name="ref_bonus" type="number" min="0" max="1000" step="5" value="${esc(b.ref_bonus ?? 50)}"></label></div>
+    <button class="btn acc">Uložiť</button>
+  </form>
+  <h3 style="margin:18px 0 6px">Odmeny za body</h3>
+  ${(st.rewards || []).map(r => `<div class="card" style="${r.active ? '' : 'opacity:.55'}"><div class="bar2" style="margin:0;justify-content:space-between;align-items:center"><div><b>${esc(r.name)}</b> <span class="pill">${r.points} b</span>${r.description ? `<div class="note">${esc(r.description)}</div>` : ''}</div>
+    <div class="bar2" style="margin:0"><button class="btn sm" data-act="toggle-reward" data-id="${r.id}">${r.active ? 'Skryť' : 'Zobraziť'}</button><button class="btn sm red" data-act="del-reward" data-id="${r.id}">Zmazať</button></div></div></div>`).join('') || '<div class="empty">Zatiaľ žiadne odmeny.</div>'}
+  <form class="card" data-form="reward-new">
+    <div class="two"><label>Nová odmena<input name="name" required placeholder="napr. Strih zadarmo"></label><label>Cena v bodoch<input name="points" type="number" min="1" required placeholder="250"></label></div>
+    <label>Popis (nepovinné)<input name="description" placeholder="napr. Pánsky strih podľa výberu"></label>
+    <button class="btn">+ Pridať odmenu</button>
+  </form>
+
+  <h2>📣 Akcie pre zákazníkov</h2>
+  <p class="note">Zobrazia sa zákazníkom v ich appke na Domov (sekcia „Pre teba“).</p>
+  ${(st.offers || []).map(o => `<div class="card"><b>${esc(o.title)}</b>${o.body ? `<div class="note">${esc(o.body)}</div>` : ''}<div class="note">${o.valid_until ? 'platí do ' + esc(fmtD(o.valid_until + 'T12:00:00')) : 'bez konca'}${o.valid_until && o.valid_until < dayKey(Date.now()) ? ' · <span style="color:var(--red)">skončila</span>' : ''}</div><div class="bar2"><button class="btn sm red" data-act="del-offer" data-id="${o.id}">Zmazať</button></div></div>`).join('')}
+  <form class="card" data-form="offer-new">
+    <label>Názov akcie<input name="title" required placeholder="napr. Utorok doobeda -15 %"></label>
+    <label>Text<textarea name="body" rows="2" placeholder="napr. Príď v utorok 9–12 a strih máš o 15 % lacnejšie."></textarea></label>
+    <label>Platí do (nepovinné)<input name="valid_until" type="date"></label>
+    <button class="btn">+ Pridať akciu</button>
   </form>
 
   <h2>Služby a cenník</h2>
@@ -586,7 +620,8 @@ function render() {
 }
 
 async function openCustomer(id) {
-  st.cust = id; st.msgs = null; render(); window.scrollTo(0, 0);
+  st.cust = id; st.msgs = null; st.custLoy = null; render(); window.scrollTo(0, 0);
+  sb.rpc('lp_customer_loyalty', { p_customer: id }).then(({ data: l }) => { if (st.cust === id && l) { st.custLoy = l; render(); } });
   const { data, error } = await sb.from('messages').select('role,content,created_at').eq('customer_id', id).order('created_at', { ascending: true }).limit(80);
   st.msgs = error ? [] : data; render();
 }
@@ -613,7 +648,7 @@ document.addEventListener('click', e => {
   if (act === 'ask') { st.confirm = Number(t.dataset.id); render(); return; }
   if (act === 'noconfirm') { st.confirm = null; render(); return; }
   if (act === 'completed' || act === 'no_show' || act === 'cancelled') { setBookingStatus(Number(t.dataset.id), act); return; }
-  if (act) extraAction(act, Number(t.dataset.id));
+  if (act) extraAction(act, Number(t.dataset.id), t);
 });
 
 async function rpcErr(error, ok) { if (error) { toast(error.message || 'Nepodarilo sa uložiť'); return false; } toast(ok); return true; }
@@ -636,6 +671,20 @@ document.addEventListener('submit', async e => {
       ok = await saveBooking(v);
     } else if (kind === 'block') {
       ok = await saveBlock(v);
+    } else if (kind === 'voucher') {
+      ok = await useVoucher(v.code); if (ok) f.reset(); ok = false;
+    } else if (kind === 'points') {
+      const { error } = await sb.rpc('lp_add_points', { p_customer: id, p_points: Math.round(Number(v.points)), p_reason: v.reason || '' });
+      if (await rpcErr(error, 'Body upravené ✓')) { const { data: l } = await sb.rpc('lp_customer_loyalty', { p_customer: id }); st.custLoy = l; render(); }
+    } else if (kind === 'loyalty') {
+      const { error } = await sb.from('businesses').update({ loyalty_enabled: !!v.loyalty_enabled, points_per_eur: Math.max(0, Number(v.points_per_eur) || 0), ref_bonus: Math.max(0, Math.round(Number(v.ref_bonus) || 0)) }).eq('id', st.biz.id);
+      ok = await rpcErr(error, 'Vernostný program uložený ✓');
+    } else if (kind === 'reward-new') {
+      const { error } = await sb.from('loyalty_rewards').insert({ business_id: st.biz.id, name: v.name.trim(), points: Math.max(1, Math.round(Number(v.points))), description: (v.description || '').trim() || null });
+      ok = await rpcErr(error, 'Odmena pridaná ✓');
+    } else if (kind === 'offer-new') {
+      const { error } = await sb.from('offers').insert({ business_id: st.biz.id, title: v.title.trim(), body: (v.body || '').trim() || null, valid_until: v.valid_until || null });
+      ok = await rpcErr(error, 'Akcia pridaná – zákazníci ju vidia v appke ✓');
     } else if (kind === 'visit') {
       const { error } = await sb.from('bookings').update({ visit_note: (v.visit_note || '').trim() || null }).eq('id', id);
       ok = await rpcErr(error, 'Uložené ✓ – zákazník to uvidí vo svojom účte');
@@ -663,13 +712,27 @@ document.addEventListener('submit', async e => {
   } finally { if (btn) btn.disabled = false; }
   if (ok) await refresh(true);
 });
+async function useVoucher(code) {
+  code = String(code || '').trim().toUpperCase(); if (!code) return false;
+  const { data, error } = await sb.rpc('lp_use_voucher', { p_code: code });
+  if (error) { toast('Nepodarilo sa overiť kupón'); return false; }
+  if (data.ok) { alertBox(`✅ Kupón platí – ${data.reward}`, `${data.customer || 'Zákazník'} · kód ${code}. Kupón je teraz označený ako použitý.`); return true; }
+  alertBox('❌ Kupón neplatí', data.reason === 'used' ? `Kód ${code} už bol použitý${data.used_at ? ' ' + fmtD(data.used_at) : ''}.` : data.reason === 'cancelled' ? `Zákazník kupón ${code} zrušil.` : `Kód ${code} neexistuje. Skontroluj ho v appke zákazníka.`);
+  return false;
+}
+function alertBox(title, text) {
+  const box = document.createElement('div'); box.className = 'card fade'; box.style.marginTop = '14px';
+  box.innerHTML = `<b style="font-size:18px">${esc(title)}</b><div class="note">${esc(text)}</div><div class="bar2"><button type="button" class="btn sm">OK</button></div>`;
+  box.querySelector('button').onclick = () => box.remove();
+  $('#view').prepend(box); window.scrollTo(0, 0);
+}
 function alertCopy(text) {
   const box = document.createElement('div'); box.className = 'card fade'; box.style.marginTop = '14px';
   box.innerHTML = `<b>Pošli mu toto:</b><textarea rows="4" readonly>${esc(text)}</textarea><div class="bar2"><button type="button" class="btn sm acc">Kopírovať</button></div>`;
   box.querySelector('button').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Skopírované ✓'); } catch (e) { box.querySelector('textarea').select(); } };
   $('#view').prepend(box); window.scrollTo(0, 0);
 }
-async function extraAction(act, id) {
+async function extraAction(act, id, el) {
   if (act === 'pw') { st.pwFor = id; render(); return true; }
   if (act === 'bio') { st.bioFor = st.bioFor === id ? null : id; render(); return true; }
   if (act === 'pwcancel') { st.pwFor = null; render(); return true; }
@@ -689,6 +752,15 @@ async function extraAction(act, id) {
   if (act === 'new-booking') { st.form = { type: 'booking' }; render(); window.scrollTo(0, 0); return true; }
   if (act === 'new-block') { st.form = { type: 'block' }; render(); window.scrollTo(0, 0); return true; }
   if (act === 'form-cancel') { st.form = null; render(); return true; }
+  if (act === 'del-reward' || act === 'toggle-reward' || act === 'del-offer') {
+    if (act !== 'toggle-reward' && !confirm('Naozaj zmazať?')) return true;
+    const tbl = act === 'del-offer' ? 'offers' : 'loyalty_rewards';
+    const r0 = (st.rewards || []).find(x => x.id === id);
+    const { error } = act === 'toggle-reward' ? await sb.from(tbl).update({ active: !r0.active }).eq('id', id) : await sb.from(tbl).delete().eq('id', id);
+    if (error && act === 'del-reward') { toast('Odmenu už niekto vymenil – môžeš ju len skryť.'); return true; }
+    if (await rpcErr(error, act === 'toggle-reward' ? 'Uložené ✓' : 'Zmazané')) await refresh(true); return true;
+  }
+  if (act === 'use-voucher') { if (await useVoucher(el?.dataset?.code || '')) { const { data: l } = await sb.rpc('lp_customer_loyalty', { p_customer: st.cust }); st.custLoy = l; render(); } return true; }
   if (act === 'visit') { st.form = { type: 'visit', id, photos: null }; render(); window.scrollTo(0, 0); loadVisitPhotos(id); return true; }
   if (act === 'del-photo') {
     if (!confirm('Zmazať túto fotku?')) return true;
