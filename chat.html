@@ -69,7 +69,23 @@ h1{font:700 clamp(22px,5.4vw,28px)/1.05 Fraunces;letter-spacing:-.01em;margin:0;
 .picked > :not(.chosen):not(.tlabel){opacity:.25;filter:grayscale(1)}
 .chosen{border-color:var(--acc)!important;background:var(--card2)!important}
 
-form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
+form.book{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px;width:100%}
+.sum{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.sum div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.sum span{color:var(--mut)}
+.sum b{text-align:right}
+form.book label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+form.book input{background:var(--card2);border-radius:12px;padding:13px 14px}
+.ferr{color:#f29b95;font-size:13px;min-height:1em}
+.cta{display:block;text-align:center;text-decoration:none;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:16px;padding:15px 18px;width:100%}
+form.book.picked{opacity:.6}
+.done{width:100%;text-align:center;border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 14%,var(--card)),var(--card));border-radius:22px;padding:24px 18px;display:grid;justify-items:center;gap:6px}
+.done .check{width:64px;height:64px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-size:32px;font-weight:800}
+.done h2{font:700 26px/1.1 Fraunces;margin:6px 0 0}
+.done p{margin:0;line-height:1.5}
+.done .addr,.done .small{color:var(--mut);font-size:13px}
+.done .cta{margin-top:10px;max-width:320px}
+#form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
 .bar{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:center}
 input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:13px 18px;font-size:16px;color:var(--ink)}
 input::placeholder{color:var(--mut)}
@@ -267,10 +283,58 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     el.addEventListener('click', async e => {
       const b = e.target.closest('.time'); if (!b || el.classList.contains('picked') || busy) return;
       lock(el, b);
+      store.pick.time = b.dataset.t; store.pick.dayKey = dayKey; save();
       bubble('me', 'O ' + b.dataset.t);
-      const who = store.pick.staff ? ` k barberovi ${store.pick.staff}` : (info.staff.length ? ' (barber je mi jedno, hocikto voľný)' : '');
-      await ask(`Chcem ${store.pick.service}${who} na ${dayText} o ${b.dataset.t}.`, false);
+      stepContact(dayText);
     });
+  }
+
+  // ---------- krok 5: kontakt + zhrnutie (bez čakania na AI) ----------
+  async function stepContact(dayText) {
+    const svc = info.services.find(x => x.name === store.pick.service) || {};
+    await aiSay(info.staff.length ? 'Posledný krok – kto prídeš?' : 'Posledný krok – na koho rezerváciu zapíšem?', 400);
+    const c = store.contact || {};
+    const form = document.createElement('form'); form.className = 'book in'; form.noValidate = true;
+    form.innerHTML = `
+      <div class="sum">
+        <div><span>Služba</span><b>${esc(store.pick.service)}</b></div>
+        ${info.staff.length ? `<div><span>${info.business_type === 'barbershop' ? 'Barber' : 'Technik'}</span><b>${esc(store.pick.staff || 'ktokoľvek voľný')}</b></div>` : ''}
+        <div><span>Termín</span><b>${esc(dayText)} o ${esc(store.pick.time)}</b></div>
+        <div><span>Cena od</span><b>${esc(eur(svc.price_from))}</b></div>
+      </div>
+      <label>Meno a priezvisko<input name="name" autocomplete="name" required value="${esc(c.name || '')}"></label>
+      <label>Telefón<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+420 …" value="${esc(c.phone || '')}"></label>
+      <div class="ferr" aria-live="polite"></div>
+      <button class="cta" type="submit">Rezervovať termín</button>`;
+    feed.append(form); scrollDown();
+    form.addEventListener('input', () => { form.querySelector('.ferr').textContent = ''; });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+      const name = form.name.value.trim(), phone = form.phone.value.trim();
+      if (name.length < 2) { form.querySelector('.ferr').textContent = 'Napíš prosím meno.'; return; }
+      if (phone.replace(/\D/g, '').length < 9) { form.querySelector('.ferr').textContent = 'Telefón musí mať aspoň 9 číslic.'; return; }
+      store.contact = { name, phone }; save();
+      form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
+      const who = store.pick.staff ? ` k ${info.business_type === 'barbershop' ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length ? ' (ku komukoľvek voľnému)' : '');
+      const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
+      if (reply && /hotovo|rezervoval/i.test(reply)) showDone(dayText, svc);
+      else { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; }
+    });
+  }
+
+  function showDone(dayText, svc) {
+    const start = pragueDate(store.pick.dayKey, Number(store.pick.time.slice(0, 2)) * 60 + Number(store.pick.time.slice(3)));
+    const end = new Date(+start + (Number(svc.duration_minutes) || 30) * 60000);
+    const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LeadPilot//SK', 'BEGIN:VEVENT', 'UID:' + Date.now() + '@leadpilot', 'DTSTAMP:' + z(new Date()),
+      'DTSTART:' + z(start), 'DTEND:' + z(end), 'SUMMARY:' + store.pick.service + ' – ' + info.name, 'LOCATION:' + (info.address || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+    block(`<div class="check">✓</div><h2>Máš to!</h2>
+      <p>${esc(store.pick.service)}${store.pick.staff ? ' · ' + esc(store.pick.staff) : ''}<br><b>${esc(dayText.charAt(0).toUpperCase() + dayText.slice(1))} o ${esc(store.pick.time)}</b></p>
+      <p class="addr">${esc(info.address || '')}</p>
+      <a class="cta" href="${href}" download="rezervacia.ics">Pridať do kalendára</a>
+      <p class="small">Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.</p>`, 'done in');
   }
 
   // časy z odpovede AI → okienka na ťuknutie
@@ -289,6 +353,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 
   // ---------- AI (n8n) ----------
   async function ask(text, show = true) {
+    let out = null;
     text = String(text || '').trim();
     if (!text || busy) return;
     busy = true; $('#send').disabled = true;
@@ -299,10 +364,11 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       const r = await fetch(WEBHOOK, { method: 'POST', body });
       const reply = (await r.text()).trim();
       if (!r.ok || !reply) throw new Error('bad');
-      t.remove(); bubble('ai', reply); offerTimes(reply);
+      t.remove(); bubble('ai', reply); offerTimes(reply); out = reply;
     } catch (e) {
       t.remove(); bubble('err', 'Prepáč, správa sa nepodarila odoslať. Skús to prosím znova o chvíľu.', false);
-    } finally { busy = false; $('#send').disabled = false; $('#text').focus({ preventScroll: true }); }
+    } finally { busy = false; $('#send').disabled = false; }
+    return out;
   }
 
   // ---------- štart ----------
