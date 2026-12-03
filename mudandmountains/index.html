@@ -40,7 +40,9 @@ nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-
 nav .navcta{font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid rgba(243,235,221,.35);padding:9px 16px;border-radius:999px}
 
 /* hero */
-.hero{position:relative;min-height:min(100svh,860px);display:flex;align-items:flex-end;overflow:hidden;background:linear-gradient(180deg,#2b3a35 0%,#3d4a3b 38%,#6b5a3f 70%,var(--bg) 100%)}
+.hero{position:relative;min-height:min(100svh,880px);display:flex;align-items:flex-end;overflow:hidden;background:#2a2118}
+.heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 62%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,18,13,.35) 0%,rgba(22,18,13,.05) 30%,rgba(22,18,13,.55) 65%,var(--bg) 100%),linear-gradient(90deg,rgba(22,18,13,.55),transparent 65%)}
 .hero .sun{position:absolute;right:12%;top:18%;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#f0c98a 0%,#e0a25e 55%,transparent 70%);opacity:.85}
 .hero svg.mts{position:absolute;left:0;bottom:0;width:100%;height:78%}
 .hero .wrap{position:relative;z-index:2;padding-bottom:84px;padding-top:140px}
@@ -76,6 +78,18 @@ nav .navcta{font-weight:700;font-size:14px;text-decoration:none;border:1.5px sol
 .incl small{color:var(--mut);font-size:14.5px}
 .note{font-size:14px;color:var(--mut);margin-top:16px}
 
+/* fotky */
+.band{position:relative;height:clamp(260px,46vw,560px);overflow:hidden}
+.band img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block}
+.band .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 22px;background:linear-gradient(transparent,rgba(22,18,13,.85))}
+.band .cap span{max-width:1100px;margin:0 auto;display:block;font-weight:800;font-stretch:112%;text-transform:uppercase;letter-spacing:.06em;font-size:14px}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:220px;gap:10px;margin-top:36px}
+.gal figure{margin:0;border-radius:18px;overflow:hidden;position:relative;background:var(--card)}
+.gal figure.tall{grid-row:span 2}
+.gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.gal figure:hover img{transform:scale(1.04)}
+.gal figcaption{position:absolute;left:12px;bottom:10px;font-size:12.5px;font-weight:700;background:rgba(22,18,13,.65);padding:5px 10px;border-radius:999px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+@media(max-width:700px){.gal{grid-template-columns:1fr 1fr;grid-auto-rows:180px}.gal figure.wide-m{grid-column:span 2}}
 /* ďalej */
 .dest{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:36px}
 .dest .card{position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
@@ -136,16 +150,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </nav>
 
 <header class="hero">
-  <div class="sun" aria-hidden="true"></div>
-  <svg class="mts" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 300 L120 210 L230 270 L360 150 L470 240 L610 120 L740 230 L860 170 L990 250 L1120 140 L1260 230 L1440 160 L1440 600 L0 600Z" fill="#4c5a4a" opacity=".55"/>
-    <path d="M0 380 L150 280 L280 350 L420 250 L560 340 L700 260 L830 350 L980 270 L1120 360 L1260 290 L1440 350 L1440 600 L0 600Z" fill="#3a4537"/>
-    <path d="M0 450 L110 400 L210 430 L300 380 L380 420 L470 390 L560 440 L660 400 L760 450 L860 410 L960 445 L1060 400 L1180 450 L1300 415 L1440 440 L1440 600 L0 600Z" fill="#2a2a1f"/>
-    <g fill="#1f2219">
-      <path d="M90 470 l14 -42 l14 42z"/><path d="M118 476 l11 -34 l11 34z"/><path d="M1240 470 l14 -44 l14 44z"/><path d="M1270 478 l10 -30 l10 30z"/><path d="M1320 472 l12 -38 l12 38z"/>
-    </g>
-    <path d="M0 520 C 300 480, 520 560, 760 515 S 1200 500, 1440 530 L1440 600 L0 600Z" fill="#16120d"/>
-  </svg>
+  <img class="heroimg" src="img/zapad-s.jpg" srcset="img/zapad-s.jpg 900w, img/zapad.jpg 1800w" sizes="100vw" alt="Bugina na kopci nad Sninou pri západe slnka" fetchpriority="high">
   <div class="wrap">
     <span class="badge">🏔️ Pilotný víkend pri Snine · 2027</span>
     <h1>Mud <span class="amp">&amp;</span><br>Mountains</h1>
@@ -197,6 +202,29 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <li><span class="e">🏅</span><div><b>Tričko a medaila</b><small>Pamiatka na prvý výjazd.</small></div></li>
       </ul>
       <p class="note">Program sa ešte dolaďuje – prihlásení dostanú všetky detaily ako prví.</p>
+    </div>
+  </div>
+</section>
+
+<div class="band" role="img" aria-label="Rad štvorkoliek na lúke nad údolím s jazerom">
+  <img src="img/partia-s.jpg" srcset="img/partia-s.jpg 900w, img/partia.jpg 1800w" sizes="100vw" alt="" loading="lazy">
+  <div class="cap"><span>Takto vyzerá jazda v partii 🏔️</span></div>
+</div>
+
+<section id="fotky">
+  <div class="wrap">
+    <div class="rv">
+      <span class="kick">Z našich jázd</span>
+      <h2>Východ, ako ho<br>nepoznáš.</h2>
+      <p class="lead">Výhľady nad Sninou, lesné cesty, tyrkysové jazero v lome a západy slnka na kopcoch. A na konci dňa poriadne umývanie.</p>
+    </div>
+    <div class="gal">
+      <figure class="rv tall"><img src="img/snina-s.jpg" alt="Bugina na lúke nad Sninou s výhľadom na hory" loading="lazy"><figcaption>Nad Sninou</figcaption></figure>
+      <figure class="rv "><img src="img/jazero-s.jpg" alt="Tyrkysové jazero v starom lome medzi kopcami" loading="lazy"><figcaption>Jazero v lome</figcaption></figure>
+      <figure class="rv "><img src="img/vyhlad-s.jpg" alt="Bugina na kraji lesa s výhľadom do údolia" loading="lazy"><figcaption>Na hrebeni</figcaption></figure>
+      <figure class="rv tall"><img src="img/stroje-s.jpg" alt="Zablatená štvorkolka Can-Am a bugina po jazde" loading="lazy"><figcaption>Po jazde</figcaption></figure>
+      <figure class="rv tall"><img src="img/navijak-s.jpg" alt="Bugina s navijakom na ceste medzi poliami" loading="lazy"><figcaption>Pripravená na terén</figcaption></figure>
+      <figure class="rv wide-m"><img src="img/umyvanie-s.jpg" alt="Umývanie buginy v noci za dažďa" loading="lazy"><figcaption>Večer v umyvárke</figcaption></figure>
     </div>
   </div>
 </section>
