@@ -84,6 +84,24 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .final{text-align:center;padding:64px 0 80px}
 .final h2{margin:0 auto 12px}
 .final .sub{margin:0 auto}
+.prot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvl{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:16px 10px;display:grid;justify-items:center;gap:4px;font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.lvl .ic{font-size:28px}
+.lvl b{font:700 18px/1.1 Fraunces}
+.lvl small{color:var(--mut);font-size:13px}
+.lvl[aria-checked=true]{border-color:var(--acc);background:var(--card2)}
+.lvl:active{transform:scale(.97)}
+.pbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:760px){.pbox{grid-template-columns:1fr}}
+.plist,.pscen{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.plist ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.plist li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:15px}
+.plist li span{color:var(--acc)}
+.plist li.new b{color:var(--acc2,var(--acc))}
+.plist .price{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--mut);font-size:14px}
+.pscen .t{font:italic 600 16px Fraunces;color:var(--mut)}
+.pscen ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.pscen .res{margin-top:14px;font:700 19px/1.3 Fraunces}
 footer{color:var(--mut);font-size:13px;padding:22px 0 40px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){.rv{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}.rv.on{opacity:1;transform:none}}
 </style>
@@ -152,6 +170,20 @@ Keramická ochrana · pondelok 8:00
   <div class="qr"><img data-qr="chat.html?b=4" alt="QR kód na rezerváciu"><div><b>Naskenuj mobilom</b><p>Urob si rezerváciu ako zákazník – a potom ju uvidíš v appke majiteľa.</p></div></div>
 </section>
 
+<section id="ochrana" class="rv">
+  <h2>Čo keď ti niekto <em>naschvál</em> obsadí termíny?</h2>
+  <p class="sub">Napríklad konkurencia. Vyber si, ako silno sa chceš chrániť – ukážem ti, čo sa stane.</p>
+  <div class="prot" role="radiogroup" aria-label="Úroveň ochrany">
+    <button class="lvl" role="radio" aria-checked="true" data-l="0"><span class="ic">🛡️</span><b>Základná</b><small>v cene</small></button>
+    <button class="lvl" role="radio" aria-checked="false" data-l="1"><span class="ic">📱</span><b>Overená</b><small>+ SMS kód</small></button>
+    <button class="lvl" role="radio" aria-checked="false" data-l="2"><span class="ic">💳</span><b>Prémiová</b><small>+ záloha</small></button>
+  </div>
+  <div class="pbox" aria-live="polite">
+    <div class="plist" id="plist"></div>
+    <div class="pscen"><span class="t">Konkurent skúsi obsadiť 10 termínov…</span><div id="pscen"></div></div>
+  </div>
+</section>
+
 <section class="rv">
   <h2>Čo dostaneš</h2>
   <div class="gets">
@@ -189,6 +221,24 @@ Keramická ochrana · pondelok 8:00
   }
   ['#c1', '#c2', '#c3'].forEach(id => $(id).addEventListener('input', calc));
   calc();
+
+  // ochrana pred zneužitím – výber úrovne
+  const LV = [
+    { items: ['Jedno telefónne číslo môže mať naraz <b>max. 2 budúce termíny</b>', 'Z jedného mobilu nejde za pár minút rezervovať kopu termínov', '<b>Poplach do mobilu</b>, keď príde podozrivo veľa rezervácií naraz', '<b>Zablokovanie</b> čísla jedným ťuknutím – zruší všetky jeho termíny'], price: 'V cene služby.',
+      scen: ['Prvé 2 termíny prejdú, ďalšie systém odmietne', 'Na nové čísla musí kupovať SIM karty', 'Tebe pípne ⚠️ „podozrivo veľa rezervácií“', 'Jedným ťuknutím ho zablokuješ a termíny sa uvoľnia'], res: 'Výsledok: max. pár termínov na pár minút.' },
+    { items: ['Všetko zo Základnej', '<b>SMS kód</b> pred potvrdením rezervácie – bez skutočného čísla to nejde', 'Stáli zákazníci kód nepotrebujú, len noví'], price: 'Približne 3–6 centov za SMS.',
+      scen: ['Vymyslené čísla neprejdú – kód nepríde', 'Na každý termín potrebuje skutočnú SIM kartu', 'Aj tak max. 2 termíny na číslo', 'Poplach a blokovanie ako pri Základnej'], res: 'Výsledok: neoplatí sa to ani skúšať.' },
+    { items: ['Všetko z Overenej', '<b>Záloha kartou</b> pri rezervácii (napr. 20–30 %) – nastavíš si, pri ktorých službách', 'Rieši aj zákazníkov, ktorí jednoducho neprídu'], price: 'Poplatok platobnej brány z platby (cca 1–2 %).',
+      scen: ['Každý termín ho stojí skutočné peniaze', 'Keď nepríde, záloha ostáva tebe', 'Za 10 termínov by zaplatil stovky eur'], res: 'Výsledok: konkurencia ti to vlastne zaplatí 😄' },
+  ];
+  function setLevel(i) {
+    document.querySelectorAll('.lvl').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.l === i)));
+    const l = LV[i];
+    document.getElementById('plist').innerHTML = `<ul>${l.items.map((t, k) => `<li class="${i && k === 0 ? '' : (i ? 'new' : '')}"><span>✓</span><div>${t}</div></li>`).join('')}</ul><div class="price">${l.price}</div>`;
+    document.getElementById('pscen').innerHTML = `<ol>${l.scen.map(t => `<li>${t}</li>`).join('')}</ol><div class="res">${l.res}</div>`;
+  }
+  document.querySelectorAll('.lvl').forEach(b => b.addEventListener('click', () => setLevel(+b.dataset.l)));
+  setLevel(0);
 
   document.querySelectorAll('img[data-qr]').forEach(img => {
     const url = new URL(img.dataset.qr, location.href).href;

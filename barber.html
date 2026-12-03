@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeadPilot pre barbershopy</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0e0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kamoš, ktorý chápe, že máš ruky v pene. Krátko, konkrétne, v peniazoch.
+   IDEA: „Strihajte, rezervácie vybavíme my.“ Problém → koľko vás to stojí → ukáž → skús.
+   COLOUR: tmavá dielňa, lesklá modrá ako čerstvo navoskovaný lak. */
+:root{--bg:#0f0e0c;--card:#191714;--card2:#221f1b;--ink:#f4efe6;--mut:#a39b8d;--line:#302b25;--acc:#c8a24a;--acc2:#e6c878;--warn:#ff7a59}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,18px)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 13px/1 Archivo;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(200,162,74,.25)}
+.hero{padding:calc(env(safe-area-inset-top,0px) + 34px) 0 56px;border:0;background:radial-gradient(70% 60% at 85% 10%, rgba(200,162,74,.16), transparent 65%)}
+h1{font:700 clamp(40px,8vw,76px)/.98 Fraunces;letter-spacing:-.025em;margin:22px 0 18px;text-wrap:balance;max-width:14ch}
+h1 em{font-style:italic;color:var(--acc2)}
+.lead{font-size:clamp(18px,2.4vw,22px);color:var(--mut);max-width:52ch;margin:0}
+.lead b{color:var(--ink);font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;text-decoration:none;background:var(--acc);color:#16130e;font-weight:800;border-radius:16px;padding:17px 22px;font-size:17px}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+h2{font:700 clamp(30px,5vw,46px)/1.05 Fraunces;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2 em{font-style:italic;color:var(--acc2)}
+.sub{color:var(--mut);max-width:58ch;margin:0 0 26px}
+
+/* bolesť */
+.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.pain{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.pain .t{font:italic 600 15px Fraunces;color:var(--warn)}
+.pain b{display:block;font:700 21px/1.2 Fraunces;margin:6px 0 6px}
+.pain p{margin:0;color:var(--mut);font-size:15px}
+
+/* kalkulačka */
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:stretch}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+.sliders{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:22px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--mut)}
+.sl label b{color:var(--ink);font:700 20px/1 Fraunces}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.result{border-radius:22px;padding:24px;display:grid;align-content:center;gap:6px;background:linear-gradient(160deg,rgba(255,122,89,.16),rgba(255,122,89,.04));border:1px solid rgba(255,122,89,.35)}
+.result small{color:var(--mut);font-size:14px}
+.result .big{font:700 clamp(46px,8vw,72px)/1 Fraunces;color:var(--warn);letter-spacing:-.02em}
+.result .yr{font-size:15px;color:var(--ink)}
+.result .pay{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,122,89,.35);font-size:15px;color:var(--mut)}
+.result .pay b{color:var(--ink)}
+
+/* deň */
+.day{display:grid;gap:10px}
+.ev{display:grid;grid-template-columns:78px minmax(0,1fr);gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.ev time{font:700 22px/1.1 Fraunces;color:var(--acc2)}
+.ev b{display:block;font-size:17px}
+.ev p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.ev .tg{display:inline-block;margin-top:8px;background:#2a241a;border:1px solid #4a3f2a;border-radius:12px;padding:8px 12px;font-size:14px;color:#f1e6cc;white-space:pre-line}
+
+/* vyskúšaj */
+.try{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;transition:border-color .2s,transform .15s}
+.step:hover{border-color:var(--acc)}
+.step:active{transform:scale(.985)}
+.step .ic{width:48px;height:48px;border-radius:14px;background:rgba(200,162,74,.16);display:grid;place-items:center;font-size:24px}
+.step b{display:block}
+.step span span{color:var(--mut);font-size:14px}
+.step .go{color:var(--acc);font-size:24px}
+.qr{display:flex;gap:18px;align-items:center;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.qr img{width:120px;height:120px;border-radius:12px;background:#fff;padding:6px;flex:none}
+.qr b{display:block;font:700 20px/1.2 Fraunces}
+.qr p{margin:4px 0 0;color:var(--mut);font-size:15px}
+
+/* čo dostaneš */
+.gets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.get{border-top:2px solid var(--acc);padding-top:12px}
+.get b{display:block;font:700 19px/1.25 Fraunces;margin-bottom:4px}
+.get p{margin:0;color:var(--mut);font-size:15px}
+.final{text-align:center;padding:64px 0 80px}
+.final h2{margin:0 auto 12px}
+.final .sub{margin:0 auto}
+.prot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvl{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:16px 10px;display:grid;justify-items:center;gap:4px;font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.lvl .ic{font-size:28px}
+.lvl b{font:700 18px/1.1 Fraunces}
+.lvl small{color:var(--mut);font-size:13px}
+.lvl[aria-checked=true]{border-color:var(--acc);background:var(--card2)}
+.lvl:active{transform:scale(.97)}
+.pbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:760px){.pbox{grid-template-columns:1fr}}
+.plist,.pscen{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.plist ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.plist li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:15px}
+.plist li span{color:var(--acc)}
+.plist li.new b{color:var(--acc2,var(--acc))}
+.plist .price{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--mut);font-size:14px}
+.pscen .t{font:italic 600 16px Fraunces;color:var(--mut)}
+.pscen ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.pscen .res{margin-top:14px;font:700 19px/1.3 Fraunces}
+footer{color:var(--mut);font-size:13px;padding:22px 0 40px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.rv{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}.rv.on{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="brand"><i></i>LeadPilot pre barbershopy</div>
+  <h1>Strihajte. Rezervácie <em>vybavíme my.</em></h1>
+  <p class="lead">Kým máte v kresle zákazníka, telefón zvoní a Instagram bliká. <b>Kto sa nedovolá, ide ku konkurencii.</b> LeadPilot odpíše za vás, zákazník si sám vyberie barbera aj čas – a vy máte prehľad o celom tíme a tržbe v mobile.</p>
+  <div class="ctas">
+    <a class="cta" href="#skus">Vyskúšajte to →</a>
+    <a class="cta ghost" href="#kolko">Koľko vám uteká?</a>
+  </div>
+</header>
+
+<section class="rv">
+  <h2>Poznáte to?</h2>
+  <p class="sub">Barbershop s tímom je skvelý biznis – kým sa nezačne riešiť, kto má kedy voľno a kto koľko zarobil.</p>
+  <div class="pains">
+    <div class="pain"><span class="t">Sobota 11:00, plné kreslá</span><b>„Máte dnes ešte niečo?“</b><p>Píšu na Instagram, volajú, prídu ku dverám. Nikto nemá čas pozrieť, kto je voľný.</p></div>
+    <div class="pain"><span class="t">Nedeľa večer</span><b>40 správ na odpísanie</b><p>Termíny na celý týždeň dohadujete v DM-kách namiesto oddychu.</p></div>
+    <div class="pain"><span class="t">Koniec mesiaca</span><b>Kto koľko spravil?</b><p>Tržba, provízie, kto neprišiel – rátate zo zošita a z pamäti.</p></div>
+  </div>
+</section>
+
+<section id="kolko" class="rv">
+  <h2>Koľko vás to <em>reálne</em> stojí?</h2>
+  <p class="sub">Posuňte čísla podľa seba. A to nerátame zákazníkov, ktorí by sa vracali každé 4 týždne.</p>
+  <div class="calc">
+    <div class="sliders">
+      <div class="sl"><label for="c1">Nezodvihnuté hovory a neodpísané správy za týždeň <b id="v1">15</b></label><input id="c1" type="range" min="1" max="60" value="15"></div>
+      <div class="sl"><label for="c2">Koľko z nich ide ku konkurencii <b id="v2">40 %</b></label><input id="c2" type="range" min="10" max="80" step="5" value="40"></div>
+      <div class="sl"><label for="c3">Priemerná cena strihu <b id="v3">28 €</b></label><input id="c3" type="range" min="10" max="80" step="1" value="28"></div>
+    </div>
+    <div class="result" aria-live="polite">
+      <small>Mesačne vám uteká približne</small>
+      <div class="big" id="out">1 548 €</div>
+      <div class="yr" id="yr">to je asi 18 576 € za rok</div>
+      <div class="pay" id="pay"></div>
+    </div>
+  </div>
+</section>
+
+<section class="rv">
+  <h2>Deň v barbershope s LeadPilotom</h2>
+  <p class="sub">Vy a tím strihate. Recepcia, ktorá nikdy nespí, sa postará o zvyšok.</p>
+  <div class="day">
+    <div class="ev"><time>23:10</time><div><b>Zákazník si vyberie Filipa na zajtra</b><p>V chate ťukne na barbera, službu a voľný čas. Hotovo za minútu – aj o polnoci.</p><span class="tg">🔔 Nová rezervácia
+Strih + brada · zajtra 10:00 · ✂ Filip
+👤 Jakub, +420 777 …</span></div></div>
+    <div class="ev"><time>8:50</time><div><b>Každý barber vidí svoj deň</b><p>Filip v mobile vidí len svojich zákazníkov. Šéf vidí celý tím naraz.</p></div></div>
+    <div class="ev"><time>14:20</time><div><b>„Môžem prísť až o hodinu neskôr?“</b><p>AI pozrie Filipov kalendár, presunie termín a obom dá vedieť.</p></div></div>
+    <div class="ev"><time>19:00</time><div><b>Šéf otvorí Tržbu</b><p>Koľko spravil každý barber, ktoré služby idú najviac a kto neprišiel – bez Excelu.</p></div></div>
+  </div>
+</section>
+
+<section id="skus" class="rv">
+  <h2>Vyskúšajte to <em>na sebe.</em></h2>
+  <p class="sub">Toto je ukážkový „Ostrý Strih Barbershop“ – šéf Marek a traja barberi.</p>
+  <div class="try">
+    <a class="step" href="chat.html?b=3"><span class="ic">💬</span><span><b>1. Ste zákazník</b><span>vyberte barbera, službu a čas</span></span><span class="go">›</span></a>
+    <a class="step" href="./?demo=marek"><span class="ic">📊</span><span><b>2. Ste šéf</b><span>celý tím, kalendár, tržba</span></span><span class="go">›</span></a>
+    <a class="step" href="./?demo=filip"><span class="ic">✂️</span><span><b>3. Ste barber</b><span>len vaši zákazníci a tržba</span></span><span class="go">›</span></a>
+  </div>
+  <div class="qr"><img data-qr="chat.html?b=3" alt="QR kód na rezerváciu"><div><b>Naskenujte mobilom</b><p>Zarezervujte si strih ako zákazník – a potom ho uvidíte v appke šéfa aj barbera.</p></div></div>
+</section>
+
+<section id="ochrana" class="rv">
+  <h2>Čo keď vám niekto <em>naschvál</em> obsadí termíny?</h2>
+  <p class="sub">Napríklad konkurencia. Vyberte si, ako silno sa chcete chrániť – ukážeme vám, čo sa stane.</p>
+  <div class="prot" role="radiogroup" aria-label="Úroveň ochrany">
+    <button class="lvl" role="radio" aria-checked="true" data-l="0"><span class="ic">🛡️</span><b>Základná</b><small>v cene</small></button>
+    <button class="lvl" role="radio" aria-checked="false" data-l="1"><span class="ic">📱</span><b>Overená</b><small>+ SMS kód</small></button>
+    <button class="lvl" role="radio" aria-checked="false" data-l="2"><span class="ic">💳</span><b>Prémiová</b><small>+ záloha</small></button>
+  </div>
+  <div class="pbox" aria-live="polite">
+    <div class="plist" id="plist"></div>
+    <div class="pscen"><span class="t">Konkurent skúsi obsadiť 10 termínov…</span><div id="pscen"></div></div>
+  </div>
+</section>
+
+<section class="rv">
+  <h2>Čo dostanete</h2>
+  <div class="gets">
+    <div class="get"><b>AI recepcia 24/7</b><p>Odpovie na ceny a otázky, zapíše, presunie aj zruší termín. Po slovensky aj česky.</p></div>
+    <div class="get"><b>Výber barbera</b><p>Zákazník si vyberie, ku komu chce. Každý barber má vlastný kalendár.</p></div>
+    <div class="get"><b>Appka pre šéfa</b><p>Celý tím, kalendár, zákazníci a tržba po barberoch na jednom mieste.</p></div>
+    <div class="get"><b>Appka pre barberov</b><p>Každý vidí len svojich zákazníkov a svoju tržbu.</p></div>
+    <div class="get"><b>Notifikácie do mobilu</b><p>Pri novej, zrušenej či presunutej rezervácii pípne šéfovi aj barberovi.</p></div>
+    <div class="get"><b>Nastavíme to za vás</b><p>Cenník, barberov, hodiny aj tón odpovedí. Vy len pošlete cenník.</p></div>
+  </div>
+</section>
+
+<section class="final rv">
+  <h2>Chcete to pre svoj barbershop?</h2>
+  <p class="sub">Nastavím to s vaším cenníkom, barbermi a hodinami – a uvidíte to v akcii na vlastných zákazníkoch.</p>
+  <a class="cta" href="chat.html?b=3">Najprv si to vyskúšam →</a>
+</section>
+
+<footer><span>LeadPilot · ukážka s vymyslenými dátami</span><span>Artur Zgabur</span></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const eur = n => new Intl.NumberFormat('sk-SK', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+  function calc() {
+    const a = +$('#c1').value, b = +$('#c2').value, c = +$('#c3').value;
+    $('#v1').textContent = a; $('#v2').textContent = b + ' %'; $('#v3').textContent = eur(c);
+    const m = a * 4.3 * (b / 100) * c;
+    $('#out').textContent = eur(m);
+    $('#yr').textContent = 'to je asi ' + eur(m * 12) + ' za rok';
+    const save = Math.max(1, Math.ceil(100 / c));
+    $('#pay').innerHTML = `Stačí zachrániť <b>${save === 1 ? '1 strih' : save + (save < 5 ? ' strihy' : ' strihov')} mesačne</b> a LeadPilot sa vám zaplatí.`;
+  }
+  ['#c1', '#c2', '#c3'].forEach(id => $(id).addEventListener('input', calc));
+  calc();
+
+  // ochrana pred zneužitím – výber úrovne
+  const LV = [
+    { items: ['Jedno telefónne číslo môže mať naraz <b>max. 2 budúce termíny</b>', 'Z jedného mobilu nejde za pár minút rezervovať kopu termínov', '<b>Poplach do mobilu</b>, keď príde podozrivo veľa rezervácií naraz', '<b>Zablokovanie</b> čísla jedným ťuknutím – zruší všetky jeho termíny'], price: 'V cene služby.',
+      scen: ['Prvé 2 termíny prejdú, ďalšie systém odmietne', 'Na nové čísla musí kupovať SIM karty', 'Šéfovi pípne ⚠️ „podozrivo veľa rezervácií“', 'Jedným ťuknutím ho zablokujete a termíny sa uvoľnia'], res: 'Výsledok: max. pár termínov na pár minút.' },
+    { items: ['Všetko zo Základnej', '<b>SMS kód</b> pred potvrdením rezervácie – bez skutočného čísla to nejde', 'Stáli zákazníci kód nepotrebujú, len noví'], price: 'Približne 3–6 centov za SMS.',
+      scen: ['Vymyslené čísla neprejdú – kód nepríde', 'Na každý termín potrebuje skutočnú SIM kartu', 'Aj tak max. 2 termíny na číslo', 'Poplach a blokovanie ako pri Základnej'], res: 'Výsledok: neoplatí sa to ani skúšať.' },
+    { items: ['Všetko z Overenej', '<b>Záloha kartou</b> pri rezervácii (napr. 20–30 %) – nastavíte si, pri ktorých službách', 'Rieši aj zákazníkov, ktorí jednoducho neprídu'], price: 'Poplatok platobnej brány z platby (cca 1–2 %).',
+      scen: ['Každý termín ho stojí skutočné peniaze', 'Keď nepríde, záloha ostáva vám', 'Za 10 termínov by zaplatil stovky eur'], res: 'Výsledok: konkurencia vám to vlastne zaplatí 😄' },
+  ];
+  function setLevel(i) {
+    document.querySelectorAll('.lvl').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.l === i)));
+    const l = LV[i];
+    document.getElementById('plist').innerHTML = `<ul>${l.items.map((t, k) => `<li class="${i && k === 0 ? '' : (i ? 'new' : '')}"><span>✓</span><div>${t}</div></li>`).join('')}</ul><div class="price">${l.price}</div>`;
+    document.getElementById('pscen').innerHTML = `<ol>${l.scen.map(t => `<li>${t}</li>`).join('')}</ol><div class="res">${l.res}</div>`;
+  }
+  document.querySelectorAll('.lvl').forEach(b => b.addEventListener('click', () => setLevel(+b.dataset.l)));
+  setLevel(0);
+
+  document.querySelectorAll('img[data-qr]').forEach(img => {
+    const url = new URL(img.dataset.qr, location.href).href;
+    try { const q = qrcode(0, 'M'); q.addData(url); q.make(); img.src = q.createDataURL(6, 2); }
+    catch (e) { img.closest('.qr').style.display = 'none'; }
+  });
+
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+  document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('on'));
+})();
+</script>
+</body>
+</html>
