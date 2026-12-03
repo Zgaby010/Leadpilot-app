@@ -60,11 +60,18 @@ h1{font:700 clamp(22px,5.4vw,28px)/1.05 Fraunces;letter-spacing:-.01em;margin:0;
 .day b{font:700 24px/1 Fraunces}
 .day:disabled{opacity:.28;cursor:not-allowed}
 .tlabel{grid-column:1/-1;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.bodies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.body{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 6px;display:grid;justify-items:center;gap:4px;font-weight:600;font-size:14px;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.body span{font-size:28px;line-height:1}
+form.car{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px;width:100%}
+form.car label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+form.car input{background:var(--card2);border-radius:12px;padding:13px 14px}
+form.car.picked{opacity:.6;pointer-events:none}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
 .time{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 6px;font:700 20px/1 Fraunces;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
 
-@media (hover:hover){.time:hover,.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
-.time:active,.barber:active,.svc:active,.day:active{transform:scale(.97)}
+@media (hover:hover){.body:hover,.time:hover,.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
+.body:active,.time:active,.barber:active,.svc:active,.day:active{transform:scale(.97)}
 .picked{pointer-events:none}
 .picked > :not(.chosen):not(.tlabel){opacity:.25;filter:grayscale(1)}
 .chosen{border-color:var(--acc)!important;background:var(--card2)!important}
@@ -99,7 +106,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 @media (prefers-reduced-motion:no-preference){
   .in{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-  .times > *,.team > *,.svcs > *,.days > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+  .bodies > *,.times > *,.team > *,.svcs > *,.days > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
   .times > :nth-child(2),.team > :nth-child(2),.svcs > :nth-child(2),.days > :nth-child(2){animation-delay:.07s}
   .times > :nth-child(3),.team > :nth-child(3),.svcs > :nth-child(3),.days > :nth-child(3){animation-delay:.14s}
   .times > :nth-child(4),.team > :nth-child(4),.svcs > :nth-child(4),.days > :nth-child(4){animation-delay:.21s}
@@ -186,8 +193,35 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       const s = list.find(x => String(x.id) === b.dataset.id);
       lock(el, b); store.pick.staff = s.id ? s.name : ''; store.pick.staffId = s.id || null; save();
       bubble('me', s.id ? s.name : 'Je mi to jedno');
-      await aiSay(s.id ? T(`Výborne, ${s.name} sa o teba postará ✂️`, `Výborne, ${s.name} sa o vás postará.`) : T('Jasné, nájdem ti prvý voľný termín.', 'Rozumiem, nájdem vám prvý voľný termín.'));
-      stepService();
+      await aiSay(s.id ? T(`Výborne, ${s.name} sa o teba postará${isBarber() ? ' ✂️' : ''}`, `Výborne, ${s.name} sa o vás postará.`) : T('Jasné, nájdem ti prvý voľný termín.', 'Rozumiem, nájdem vám prvý voľný termín.'));
+      if (info.ask_vehicle) stepVehicle(); else stepService();
+    });
+  }
+
+  // ---------- krok: auto (detailing) ----------
+  const BODIES = [['Hatchback', '🚗'], ['Sedan', '🚘'], ['Kombi', '🚙'], ['SUV', '🛻'], ['Dodávka', '🚐'], ['Iné', '❔']];
+  async function stepVehicle() {
+    await wait(200);
+    bubble('q', T('Aké máš auto?', 'Aké máte auto?'), false);
+    const el = block(BODIES.map(([n, i]) => `<button class="body" data-b="${n}"><span>${i}</span>${n}</button>`).join(''), 'bodies');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.body'); if (!b || el.classList.contains('picked')) return;
+      lock(el, b); store.pick.body = b.dataset.b; save();
+      const form = document.createElement('form'); form.className = 'car in'; form.noValidate = true;
+      form.innerHTML = `<label>${T('Značka a model', 'Značka a model')}<input name="model" autocomplete="off" placeholder="napr. Škoda Octavia" value="${esc((store.contact || {}).model || '')}"></label>
+        <button class="cta" type="submit">Pokračovať</button>`;
+      feed.append(form); scrollDown(); form.model.focus({ preventScroll: true });
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault(); if (form.classList.contains('picked')) return;
+        const model = form.model.value.trim();
+        form.classList.add('picked');
+        store.contact = { ...(store.contact || {}), model };
+        store.pick.vehicle = (model ? model + ' · ' : '') + (store.pick.body === 'SUV' ? 'SUV' : store.pick.body.toLowerCase()); save();
+        bubble('me', (model || 'Auto') + ' · ' + store.pick.body);
+        if (/SUV|Dodávka/.test(store.pick.body)) await aiSay(T('Super. Pri väčších autách sa cena môže mierne líšiť podľa veľkosti a stavu – presnú ti potvrdíme.', 'Ďakujem. Pri väčších autách sa cena môže mierne líšiť podľa veľkosti a stavu – presnú vám potvrdíme.'));
+        else await aiSay(T('Super, poďme vybrať službu.', 'Ďakujem, poďme vybrať službu.'), 400);
+        stepService();
+      });
     });
   }
 
@@ -301,6 +335,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       <div class="sum">
         <div><span>Služba</span><b>${esc(store.pick.service)}</b></div>
         ${info.staff.length > 1 ? `<div><span>${isBarber() ? 'Barber' : 'Technik'}</span><b>${esc(store.pick.staff || 'ktokoľvek voľný')}</b></div>` : ''}
+        ${store.pick.vehicle ? `<div><span>Auto</span><b>${esc(store.pick.vehicle)}</b></div>` : ''}
         <div><span>Termín</span><b>${esc(dayText)} o ${esc(store.pick.time)}</b></div>
         <div><span>Cena od</span><b>${esc(eur(svc.price_from))}</b></div>
       </div>
@@ -319,7 +354,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       store.contact = { name, phone }; save();
       form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
       const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length > 1 ? ' (ku komukoľvek voľnému)' : '');
-      const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
+      const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. ${store.pick.vehicle ? 'Auto: ' + store.pick.vehicle + '. ' : ''}Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
       if (reply && /hotovo|rezervoval/i.test(reply)) showDone(dayText, svc);
       else { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; }
     });
@@ -399,7 +434,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     await aiSay(T('Termín ti zarezervujem za pár ťuknutí.', 'Termín vám zarezervujem za pár ťuknutí.'), 550);
     $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
     if (info.staff.length > 1) stepBarber();
-    else { if (info.staff.length === 1) { store.pick.staffId = info.staff[0].id; store.pick.staff = ''; save(); } if (info.services.length) stepService(); }
+    else { if (info.staff.length === 1) { store.pick.staffId = info.staff[0].id; store.pick.staff = ''; save(); } if (info.ask_vehicle) stepVehicle(); else if (info.services.length) stepService(); }
   }
 
   $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#text').value; $('#text').value = ''; ask(v); });

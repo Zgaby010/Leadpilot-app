@@ -218,7 +218,7 @@ async function loadAll() {
   const [staff, services, bookings] = await Promise.all([
     sb.from('staff').select('id,name,role,color,active,photo_url,bio').order('id'),
     sb.from('services').select('id,name,price_from,duration_minutes').order('id'),
-    sb.from('bookings').select('id,start_at,end_at,status,note,service_id,staff_id,customer_id,customers(id,name,contact_phone,phone)').gte('start_at', from).lte('start_at', to).order('start_at'),
+    sb.from('bookings').select('id,start_at,end_at,status,note,vehicle,service_id,staff_id,customer_id,customers(id,name,contact_phone,phone)').gte('start_at', from).lte('start_at', to).order('start_at'),
   ]);
   for (const r of [staff, services, bookings]) if (r.error) throw r.error;
   st.staff = staff.data; st.services = services.data; st.bookings = bookings.data;
@@ -276,6 +276,7 @@ function bookingRow(b, showBarber) {
     <div class="time">${esc(fmtTime(b.start_at))}<small>do ${esc(fmtTime(b.end_at))}</small></div>
     <div class="what"><b>${esc(svc(b.service_id).name || 'Služba')}</b>
       <div class="note">${esc(c.name || 'Zákazník')}${tel ? ` · <a href="${esc(telHref(tel))}">${esc(tel)}</a>` : ''} · ${esc(eur(price(b)))}</div>
+      ${b.vehicle ? `<div class="note">🚗 ${esc(b.vehicle)}</div>` : ''}
       ${showBarber && p.name ? `<div class="barber"><span class="dot" style="background:${esc(p.color || 'var(--acc)')}"></span>${esc(p.name)}</div>` : ''}</div>
     <div class="acts">${acts}</div></div>`;
 }
