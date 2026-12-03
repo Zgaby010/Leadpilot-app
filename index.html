@@ -106,6 +106,8 @@ h2{font:italic 600 22px/1.15 Fraunces;margin:28px 0 10px}
 .msg{max-width:85%;padding:10px 12px;border-radius:14px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.user{align-self:flex-end;background:var(--acc);color:#141414}
 .msg small{display:block;opacity:.6;font-size:12px;margin-top:4px}
+.card.push{grid-template-columns:minmax(0,1fr) auto;align-items:center;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+@media(max-width:600px){.card.push{grid-template-columns:1fr}}
 .card{display:grid;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
 textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;color:var(--ink);resize:vertical}
 .card input{background:var(--panel2)}
@@ -207,7 +209,7 @@ async function demoLogin(key) {
   const d = DEMOS[key]; if (!d) return;
   $('#email').value = d[0]; $('#password').value = d[1]; $('#loginForm').requestSubmit();
 }
-$('#logout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+$('#logout').addEventListener('click', async () => { await disablePushOnLogout(); await sb.auth.signOut(); location.reload(); });
 
 function showLogin() { $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden'); }
 
@@ -288,7 +290,7 @@ function viewDnes() {
   const active = list.filter(counts);
   const next = st.bookings.find(b => counts(b) && b.status !== 'completed' && new Date(b.start_at) > Date.now());
   const done = list.filter(b => b.status === 'completed').reduce((s, b) => s + price(b), 0);
-  let html = `<div class="kpis fade">
+  let html = pushCard() + `<div class="kpis fade">
     <div class="kpi"><b>${active.length}</b><span>${isOwner() ? 'rezervácií dnes (celý tím)' : 'tvojich rezervácií dnes'}</span></div>
     <div class="kpi"><b>${esc(eur(active.reduce((s, b) => s + price(b), 0)))}</b><span>plánovaná tržba dnes</span></div>
     <div class="kpi"><b>${esc(eur(done))}</b><span>už hotové dnes</span></div>
@@ -536,6 +538,7 @@ async function extraAction(act, id) {
     if (error) toast('Službu nejde zmazať – už má rezervácie. Premenuj ju alebo zmeň cenu.'); else { toast('Služba zmazaná'); await refresh(true); }
     return true;
   }
+  if (act === 'push-on') { enablePush(); return true; }
   if (act === 'demo-refresh') {
     toast('Generujem demo…');
     const { error } = await sb.rpc('lp_demo_refresh_mine');
@@ -548,6 +551,51 @@ async function extraAction(act, id) {
     return true;
   }
   return false;
+}
+
+// ---------- push notifikácie ----------
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let swReg = null;
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(r => { swReg = r; checkPush(); }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', ev => { if (ev.data === 'refresh' && st.me) refresh(true); });
+}
+async function checkPush() {
+  try { st.pushOn = !!(swReg && Notification.permission === 'granted' && await swReg.pushManager.getSubscription()); } catch (e) { st.pushOn = false; }
+  if (st.me && st.tab === 'dnes') render();
+}
+const b64ToBytes = b => { const p = '='.repeat((4 - b.length % 4) % 4); const s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+async function enablePush() {
+  if (isIOS && !isStandalone()) { toast('Najprv pridaj appku na plochu a otvor ju odtiaľ'); return; }
+  if (!pushSupported()) { toast('Tento prehliadač upozornenia nepodporuje'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { toast('Upozornenia sú zakázané – povoľ ich v nastaveniach'); return; }
+  try {
+    const reg = swReg || await navigator.serviceWorker.ready;
+    const { data: key, error } = await sb.rpc('lp_vapid_public'); if (error) throw error;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    const j = sub.toJSON();
+    await sb.from('push_subscriptions').delete().eq('endpoint', j.endpoint);
+    const { error: e2 } = await sb.from('push_subscriptions').insert({ business_id: st.biz.id, staff_id: st.me.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+    if (e2) throw e2;
+    st.pushOn = true; toast('Upozornenia zapnuté 🔔'); render();
+  } catch (err) { toast('Nepodarilo sa zapnúť: ' + (err.message || err)); }
+}
+async function disablePushOnLogout() {
+  try {
+    const sub = swReg && await swReg.pushManager.getSubscription();
+    if (sub) { await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+  } catch (e) {}
+}
+function pushCard() {
+  if (st.pushOn) return '';
+  const hint = isIOS && !isStandalone()
+    ? 'Na iPhone a iPade: ťukni <b>Zdieľať → Pridať na plochu</b>, otvor appku z plochy a tu zapni upozornenia.'
+    : 'Pri každej novej, zrušenej alebo presunutej rezervácii ti pípne mobil – aj keď appku nemáš otvorenú.';
+  return `<div class="card fade push"><div><b>🔔 Upozornenia do mobilu</b><div class="note" style="margin-top:4px">${hint}</div></div>
+    ${isIOS && !isStandalone() ? '' : '<button class="btn acc" data-act="push-on">Zapnúť upozornenia</button>'}</div>`;
 }
 
 // fotka barbera: zmenšiť na 400 px a nahrať do úložiska
