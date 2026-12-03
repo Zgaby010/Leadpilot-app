@@ -365,12 +365,37 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       } catch (err) {}
       form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
       const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length > 1 ? ' (ku komukoľvek voľnému)' : '');
-      const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. ${store.pick.vehicle ? 'Auto: ' + store.pick.vehicle + '. ' : ''}Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
-      if (reply && /hotovo|rezervoval/i.test(reply)) {
-        if (info.require_approval) { const last = [...feed.querySelectorAll('.msg.ai')].pop(); if (last) last.textContent = T('Ďakujeme! Žiadosť o termín sme prijali – potvrdíme ti ju čo najskôr.', 'Ďakujeme! Žiadosť o termín sme prijali – potvrdíme vám ju čo najskôr.'); }
+      // rezervácia priamo v databáze (rýchlo a bez omylov AI); AI len ako záloha pri výpadku
+      const start = pragueDate(store.pick.dayKey, Number(store.pick.time.slice(0, 2)) * 60 + Number(store.pick.time.slice(3)));
+      let res = null;
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_book', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_business: BIZ, p_session: store.session, p_service: svc.id, p_staff: store.pick.staffId || null, p_start: start.toISOString(), p_name: name, p_phone: phone, p_vehicle: store.pick.vehicle || null }) });
+        if (r.ok) res = await r.json();
+      } catch (err) {}
+      const again = () => { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; };
+      if (res && res.ok) {
+        if (!store.pick.staff && res.staff && info.staff.length > 1) store.pick.staff = res.staff;
+        save();
+        await aiSay(res.status === 'pending'
+          ? T('Ďakujeme! Žiadosť o termín sme prijali – potvrdíme ti ju čo najskôr.', 'Ďakujeme! Žiadosť o termín sme prijali – potvrdíme vám ju čo najskôr.')
+          : T(`Hotovo ✅ ${res.staff && info.staff.length > 1 ? res.staff + ' ťa čaká' : 'Tešíme sa na teba'} – ${dayText} o ${store.pick.time}.`, `Hotovo ✅ ${res.staff && info.staff.length > 1 ? res.staff + ' vás čaká' : 'Tešíme sa na vás'} – ${dayText} o ${store.pick.time}.`), 300);
         showDone(dayText, svc);
+      } else if (res && res.reason === 'taken') {
+        again(); form.classList.add('picked');
+        await aiSay(T('Ups, tento čas medzitým niekto obsadil 😕 Vyber si prosím iný.', 'Prepáčte, tento čas medzitým niekto obsadil. Vyberte si prosím iný.'));
+        stepDay();
+      } else if (res && res.reason === 'limit') {
+        again(); form.querySelector('.ferr').textContent = T(`Už máš ${res.max} budúce termíny. Keď jeden prebehne, môžeš si dať ďalší – alebo nám zavolaj.`, `Už máte ${res.max} budúce termíny. Keď jeden prebehne, môžete si dať ďalší – alebo nám zavolajte.`);
+      } else if (res && res.reason === 'blocked') {
+        again(); form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.');
+      } else if (res && res.reason === 'time') {
+        again(); form.querySelector('.ferr').textContent = T('Tento čas už prešiel – vyber si prosím iný.', 'Tento čas už prešiel – vyberte si prosím iný.');
+      } else {
+        // záloha: požiadať AI
+        const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. ${store.pick.vehicle ? 'Auto: ' + store.pick.vehicle + '. ' : ''}Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
+        if (reply && /hotovo|rezervoval/i.test(reply)) showDone(dayText, svc); else again();
       }
-      else { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; }
     });
   }
 
