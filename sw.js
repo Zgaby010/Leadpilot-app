@@ -11,6 +11,7 @@ self.addEventListener('push', e => {
     badge: 'icon-192.png',
     tag: d.tag,
     renotify: true,
+    silent: false,
     data: { url: d.url || './' },
   }));
 });

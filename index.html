@@ -271,12 +271,13 @@ async function start() {
   $('#loginView').classList.add('hidden'); $('#appView').classList.remove('hidden');
   renderTabs();
   await refresh();
+  syncPush();
   setInterval(() => { if (!document.hidden && !st.busy) refresh(true); }, 60000);
 }
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.15-a'); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.16-a'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
@@ -831,6 +832,29 @@ async function checkPush() {
   try { st.pushOn = !!(swReg && Notification.permission === 'granted' && await swReg.pushManager.getSubscription()); } catch (e) { st.pushOn = false; }
   if (st.me && st.tab === 'dnes') render();
 }
+// Po každom otvorení appky: ak sú upozornenia povolené, overí odber v mobile aj v databáze a sám ho obnoví
+// (po zabití appky, prepnutí účtu či keď Apple odber zneplatní) – netreba znova ťukať „Zapnúť“.
+async function syncPush() {
+  try {
+    if (!pushSupported() || Notification.permission !== 'granted' || !st.me) return;
+    const reg = swReg || await navigator.serviceWorker.ready; swReg = reg;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const { data: key, error } = await sb.rpc('lp_vapid_public'); if (error) throw error;
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    }
+    await savePushSub(sub);
+    st.pushOn = true; if (st.tab === 'dnes') render();
+  } catch (e) { console.warn('syncPush', e); }
+}
+async function savePushSub(sub) {
+  const j = sub.toJSON();
+  const { data: rows } = await sb.from('push_subscriptions').select('id,staff_id,p256dh').eq('endpoint', j.endpoint);
+  if (rows && rows.length === 1 && rows[0].staff_id === st.me.id && rows[0].p256dh === j.keys.p256dh) return;
+  await sb.from('push_subscriptions').delete().eq('endpoint', j.endpoint);
+  const { error } = await sb.from('push_subscriptions').insert({ business_id: st.biz.id, staff_id: st.me.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+  if (error) throw error;
+}
 const b64ToBytes = b => { const p = '='.repeat((4 - b.length % 4) % 4); const s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
 async function enablePush() {
   if (isIOS && !isStandalone()) { toast('Najprv pridaj appku na plochu a otvor ju odtiaľ'); return; }
@@ -840,18 +864,15 @@ async function enablePush() {
   try {
     const reg = swReg || await navigator.serviceWorker.ready;
     const { data: key, error } = await sb.rpc('lp_vapid_public'); if (error) throw error;
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
-    const j = sub.toJSON();
-    await sb.from('push_subscriptions').delete().eq('endpoint', j.endpoint);
-    const { error: e2 } = await sb.from('push_subscriptions').insert({ business_id: st.biz.id, staff_id: st.me.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
-    if (e2) throw e2;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    await savePushSub(sub);
     st.pushOn = true; toast('Upozornenia zapnuté 🔔'); render();
   } catch (err) { toast('Nepodarilo sa zapnúť: ' + (err.message || err)); }
 }
 async function disablePushOnLogout() {
   try {
     const sub = swReg && await swReg.pushManager.getSubscription();
-    if (sub) { await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+    if (sub) await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
   } catch (e) {}
 }
 function pushCard() {
@@ -964,7 +985,7 @@ document.addEventListener('change', e => {
   if (c && ph && !ph.value) ph.value = c.contact_phone || (c.phone && !/^(chat|app|demo)-/.test(c.phone) ? c.phone : '');
 });
 document.addEventListener('keydown', e => { const t = e.target.closest('[data-cust]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCustomer(Number(t.dataset.cust)); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && st.me && !st.busy) refresh(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && st.me && !st.busy) { refresh(true); syncPush(); } });
 
 (async () => {
   const key = new URLSearchParams(location.search).get('demo');
