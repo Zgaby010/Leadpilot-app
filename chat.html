@@ -67,13 +67,14 @@ form.car{border:1px solid var(--line);background:var(--card);border-radius:20px;
 form.car label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
 form.car input{background:var(--card2);border-radius:12px;padding:13px 14px}
 form.car.picked{opacity:.6;pointer-events:none}
+.wl-link{grid-column:1/-1;background:none;border:0;color:var(--acc);text-align:left;padding:8px 2px;font-size:14px;cursor:pointer}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
 .time{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 6px;font:700 20px/1 Fraunces;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
 
 @media (hover:hover){.body:hover,.time:hover,.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
 .body:active,.time:active,.barber:active,.svc:active,.day:active{transform:scale(.97)}
 .picked{pointer-events:none}
-.picked > :not(.chosen):not(.tlabel){opacity:.25;filter:grayscale(1)}
+.picked > :not(.chosen):not(.tlabel):not(.wl-link){opacity:.25;filter:grayscale(1)}
 .chosen{border-color:var(--acc)!important;background:var(--card2)!important}
 
 form.book{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px;width:100%}
@@ -298,7 +299,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     } catch (e) { busyList = []; }
     await wait(350); t.remove();
     const svc = info.services.find(x => x.name === store.pick.service) || { duration_minutes: 30 };
-    const dur = Number(svc.duration_minutes) || 30;
+    const dur = (Number(svc.duration_minutes) || 30) + (Number(svc.buffer_minutes) || 0);
     const staffIds = store.pick.staffId ? [store.pick.staffId] : (info.staff.length ? info.staff.map(x => x.id) : [null]);
     const slots = [];
     if (hours) {
@@ -310,13 +311,14 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       }
     }
     if (!slots.length) {
-      await aiSay(`${dayText.charAt(0).toUpperCase() + dayText.slice(1)} je už ${store.pick.staff ? store.pick.staff + ' ' : ''}plne obsadený 😕 ${T('Skús iný deň.', 'Skúste prosím iný deň.')}`);
-      stepDay(); return;
+      await aiSay(`${dayText.charAt(0).toUpperCase() + dayText.slice(1)} je už ${store.pick.staff ? store.pick.staff + ' ' : ''}plne obsadený 😕 ${T('Vyber iný deň, alebo sa daj na čakací zoznam – keď sa niečo uvoľní, ozveme sa.', 'Vyberte iný deň, alebo sa dajte na čakací zoznam – keď sa niečo uvoľní, ozveme sa.')}`);
+      waitlistOffer(dayKey); stepDay(); return;
     }
     bubble('q', 'O koľkej?', false);
     const am = slots.filter(x => x < '12:00'), pm = slots.filter(x => x >= '12:00');
     const grp = (lbl, l) => l.length ? `<div class="tlabel">${lbl}</div>${l.map(x => `<button class="time" data-t="${x}">${x}</button>`).join('')}` : '';
-    const el = block(grp('Doobeda', am) + grp('Poobede', pm), 'times');
+    const el = block(grp('Doobeda', am) + grp('Poobede', pm) + `<button class="wl-link" type="button">${T('Nevyhovuje ti žiadny čas? Čakací zoznam →', 'Nevyhovuje vám žiadny čas? Čakací zoznam →')}</button>`, 'times');
+    el.querySelector('.wl-link').addEventListener('click', ev => { ev.stopPropagation(); if (!el.classList.contains('picked')) { el.classList.add('picked'); waitlistOffer(dayKey, true); } });
     el.addEventListener('click', async e => {
       const b = e.target.closest('.time'); if (!b || el.classList.contains('picked') || busy) return;
       lock(el, b);
@@ -352,11 +354,20 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       const name = form.name.value.trim(), phone = form.phone.value.trim();
       if (name.length < 2) { form.querySelector('.ferr').textContent = 'Napíš prosím meno.'; return; }
       if (phone.replace(/\D/g, '').length < 9) { form.querySelector('.ferr').textContent = 'Telefón musí mať aspoň 9 číslic.'; return; }
-      store.contact = { name, phone }; save();
+      store.contact = { ...(store.contact || {}), name, phone }; save();
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_can_book', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_phone: phone }) });
+        const can = await r.json();
+        if (can === 'blocked') { form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.'); return; }
+        if (can === 'limit') { form.querySelector('.ferr').textContent = T('Už máš 2 budúce termíny. Ak chceš ďalší, napíš nám sem alebo zavolaj.', 'Už máte 2 budúce termíny. Ak chcete ďalší, napíšte nám sem alebo zavolajte.'); return; }
+      } catch (err) {}
       form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
       const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length > 1 ? ' (ku komukoľvek voľnému)' : '');
       const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. ${store.pick.vehicle ? 'Auto: ' + store.pick.vehicle + '. ' : ''}Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
-      if (reply && /hotovo|rezervoval/i.test(reply)) showDone(dayText, svc);
+      if (reply && /hotovo|rezervoval/i.test(reply)) {
+        if (info.require_approval) { const last = [...feed.querySelectorAll('.msg.ai')].pop(); if (last) last.textContent = T('Ďakujeme! Žiadosť o termín sme prijali – potvrdíme ti ju čo najskôr.', 'Ďakujeme! Žiadosť o termín sme prijali – potvrdíme vám ju čo najskôr.'); }
+        showDone(dayText, svc);
+      }
       else { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; }
     });
   }
@@ -368,11 +379,40 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     const title = store.pick.service + ' – ' + info.name;
     const apple = SUPABASE_URL + '/functions/v1/ics?' + new URLSearchParams({ t: title, s: start.toISOString(), e: end.toISOString(), l: info.address || '' });
     const google = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: title, dates: z(start) + '/' + z(end), location: info.address || '' });
-    block(`<div class="check">✓</div><h2>${T('Máš to!', 'Hotovo, tešíme sa!')}</h2>
+    block(`<div class="check">✓</div><h2>${info.require_approval ? T('Žiadosť odoslaná', 'Žiadosť odoslaná') : T('Máš to!', 'Hotovo, tešíme sa!')}</h2>
       <p>${esc(store.pick.service)}${store.pick.staff ? ' · ' + esc(store.pick.staff) : ''}<br><b>${esc(dayText.charAt(0).toUpperCase() + dayText.slice(1))} o ${esc(store.pick.time)}</b></p>
       <p class="addr">${esc(info.address || '')}</p>
       <div class="cal"><a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Pridať do kalendára</a><a class="cta ghost" href="${esc(google)}" target="_blank" rel="noopener">Google kalendár</a></div>
       <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>`, 'done in');
+  }
+
+
+  // ---------- čakací zoznam ----------
+  function waitlistOffer(dayKey, direct) {
+    const c = store.contact || {};
+    const form = document.createElement('form'); form.className = 'book in'; form.noValidate = true;
+    form.innerHTML = `<div class="sum"><div><span>Čakací zoznam</span><b>${esc(fmt(new Date(dayKey + 'T12:00:00Z'), { weekday: 'long', day: 'numeric', month: 'numeric' }))}</b></div></div>
+      <label>Meno<input name="name" autocomplete="name" value="${esc(c.name || '')}"></label>
+      <label>Telefón<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+420 …" value="${esc(c.phone || '')}"></label>
+      <div class="ferr" aria-live="polite"></div>
+      <button class="cta" type="submit">${T('Daj ma na čakací zoznam', 'Pridať na čakací zoznam')}</button>`;
+    feed.append(form); scrollDown();
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); if (form.classList.contains('picked')) return;
+      const name = form.name.value.trim(), phone = form.phone.value.trim();
+      if (name.length < 2 || phone.replace(/\D/g, '').length < 9) { form.querySelector('.ferr').textContent = T('Napíš meno a telefón (aspoň 9 číslic).', 'Napíšte meno a telefón (aspoň 9 číslic).'); return; }
+      form.classList.add('picked'); store.contact = { ...(store.contact || {}), name, phone }; save();
+      const svc = info.services.find(x => x.name === store.pick.service) || {};
+      let res = 'err';
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_waitlist_add', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_business: BIZ, p_day: dayKey, p_service: svc.id || null, p_staff: store.pick.staffId || null, p_name: name, p_phone: phone }) });
+        res = await r.json();
+      } catch (err) {}
+      if (res === 'ok') await aiSay(T('Hotovo ⏳ Si na čakacom zozname. Keď sa termín uvoľní, ozveme sa ti.', 'Hotovo ⏳ Ste na čakacom zozname. Keď sa termín uvoľní, ozveme sa vám.'));
+      else if (res === 'limit') await aiSay(T('Na čakacom zozname už si viackrát – ozveme sa ti.', 'Na čakacom zozname už ste viackrát – ozveme sa vám.'));
+      else { form.classList.remove('picked'); form.querySelector('.ferr').textContent = 'Nepodarilo sa uložiť, skúste znova.'; }
+    });
   }
 
   // časy z odpovede AI → okienka na ťuknutie

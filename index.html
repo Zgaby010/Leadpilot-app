@@ -115,6 +115,15 @@ textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12p
 .bar2{display:flex;gap:8px;flex-wrap:wrap}
 form.inline{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 form.inline input{padding:8px 10px;font-size:15px;min-width:0;flex:1}
+.topacts{margin-top:14px}
+.pill.warn{border-color:#e0a34a;color:#e0a34a}
+.blockrow{background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,255,255,.025) 10px 20px)}
+.blockrow .time,.blockrow b{color:var(--mut)}
+.alertcard{border-color:#e0a34a}
+select{width:100%}
+label.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px}
+label.check input{width:22px;height:22px;accent-color:var(--acc)}
+.card select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#141414;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
 @media(prefers-reduced-motion:no-preference){.fade{animation:f .22s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
 </style>
@@ -219,14 +228,19 @@ async function loadAll() {
   const to = new Date(Date.now() + 60 * 864e5).toISOString();
   const [staff, services, bookings] = await Promise.all([
     sb.from('staff').select('id,name,role,color,active,photo_url,bio').order('id'),
-    sb.from('services').select('id,name,price_from,duration_minutes').order('id'),
-    sb.from('bookings').select('id,start_at,end_at,status,note,vehicle,service_id,staff_id,customer_id,customers(id,name,contact_phone,phone)').gte('start_at', from).lte('start_at', to).order('start_at'),
+    sb.from('services').select('id,name,price_from,duration_minutes,buffer_minutes').order('id'),
+    sb.from('bookings').select('id,start_at,end_at,status,note,vehicle,source,service_id,staff_id,customer_id,customers(id,name,contact_phone,phone,notes,blocked)').gte('start_at', from).lte('start_at', to).order('start_at'),
   ]);
   for (const r of [staff, services, bookings]) if (r.error) throw r.error;
-  st.staff = staff.data; st.services = services.data; st.bookings = bookings.data;
+  st.staff = staff.data; st.services = services.data; st.bookings = bookings.data.filter(b => !(b.status === 'cancelled' && !b.service_id));
+  const [wl, cs] = await Promise.all([
+    sb.from('waitlist').select('id,staff_id,service_id,day,name,phone,status,created_at').in('status', ['waiting', 'contacted']).gte('day', dayKey(Date.now())).order('day'),
+    sb.from('customers').select('id,name,contact_phone,phone,notes,blocked').order('id', { ascending: false }).limit(1500),
+  ]);
+  st.waitlist = wl.error ? [] : wl.data; st.customers = cs.error ? [] : cs.data;
   if (isOwner()) {
     const [biz, faq] = await Promise.all([
-      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo').eq('id', st.biz.id).single(),
+      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval').eq('id', st.biz.id).single(),
       sb.from('knowledge_base').select('id,question,answer').order('id'),
     ]);
     if (!biz.error) st.bizFull = biz.data;
@@ -251,7 +265,7 @@ async function start() {
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.12-c'); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.12-d'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
@@ -259,15 +273,30 @@ async function refresh(quiet) {
 const svc = id => st.services.find(s => s.id === id) || {};
 const person = id => st.staff.find(s => s.id === id) || {};
 const price = b => Number(svc(b.service_id).price_from) || 0;
-const counts = b => b.status !== 'cancelled' && b.status !== 'no_show';
-const STATUS = { completed: ['hotovo', 'ok'], no_show: ['neprišiel', 'bad'], cancelled: ['zrušená', 'bad'], pending: ['čaká', ''], confirmed: ['', ''] };
+const counts = b => b.status !== 'cancelled' && b.status !== 'no_show' && b.status !== 'blocked';
+const phoneKey = p => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 9 ? d.slice(-9) : null; };
+function pragueDate(dayKeyStr, minutes) {
+  const [y, mo, d] = dayKeyStr.split('-').map(Number);
+  const utc = Date.UTC(y, mo - 1, d, Math.floor(minutes / 60), minutes % 60);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(utc)).map(x => [x.type, x.value]));
+  return new Date(utc - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - utc));
+}
+const addDays = (k, n) => dayKey(new Date(k + 'T12:00:00Z').getTime() + n * 864e5);
+const actionBar = () => `<div class="bar2 topacts"><button class="btn acc" data-act="new-booking">+ Nová rezervácia</button><button class="btn" data-act="new-block">🚫 Blokovať čas</button></div>`;
+const STATUS = { completed: ['hotovo', 'ok'], no_show: ['neprišiel', 'bad'], cancelled: ['zrušená', 'bad'], pending: ['čaká na potvrdenie', 'warn'], confirmed: ['', ''] };
 
 function bookingRow(b, showBarber) {
-  const c = b.customers || {}, tel = c.contact_phone || (c.phone && !String(c.phone).startsWith('chat-') ? c.phone : '');
+  const p0 = person(b.staff_id);
+  if (b.status === 'blocked') return `<div class="row fade blockrow">
+    <div class="time">${esc(fmtTime(b.start_at))}<small>do ${esc(fmtTime(b.end_at))}</small></div>
+    <div class="what"><b>🚫 Blokované</b><div class="note">${esc(b.note || 'nedostupné')}</div>${showBarber && p0.name ? `<div class="barber"><span class="dot" style="background:${esc(p0.color || 'var(--acc)')}"></span>${esc(p0.name)}</div>` : ''}</div>
+    <div class="acts"><button class="btn sm" data-act="unblock-slot" data-id="${b.id}">Odblokovať</button></div></div>`;
+  const c = b.customers || {}, tel = c.contact_phone || (c.phone && !/^(chat|app|demo)-/.test(String(c.phone)) ? c.phone : '');
   const past = new Date(b.end_at) < Date.now();
   const [lbl, cls] = STATUS[b.status] || ['', ''];
   let acts = lbl ? `<span class="pill ${cls}">${lbl}</span>` : '';
-  if (b.status === 'confirmed' || b.status === 'pending') {
+  if (b.status === 'pending') acts = `<button class="btn sm acc" data-act="approve" data-id="${b.id}">Potvrdiť</button><button class="btn sm red" data-act="reject" data-id="${b.id}">Odmietnuť</button>`;
+  else if (b.status === 'confirmed') {
     if (st.confirm === b.id) acts = `<button class="btn sm red" data-act="cancelled" data-id="${b.id}">Áno, zrušiť</button><button class="btn sm" data-act="noconfirm">Nie</button>`;
     else if (new Date(b.start_at) <= Date.now() + 30 * 60e3)
       acts = `<button class="btn sm acc" data-act="completed" data-id="${b.id}">Hotovo</button><button class="btn sm" data-act="no_show" data-id="${b.id}">Neprišiel</button>`;
@@ -279,6 +308,7 @@ function bookingRow(b, showBarber) {
     <div class="what"><b>${esc(svc(b.service_id).name || 'Služba')}</b>
       <div class="note">${esc(c.name || 'Zákazník')}${tel ? ` · <a href="${esc(telHref(tel))}">${esc(tel)}</a>` : ''} · ${esc(eur(price(b)))}</div>
       ${b.vehicle ? `<div class="note">🚗 ${esc(b.vehicle)}</div>` : ''}
+      ${c.notes ? `<div class="note">📝 ${esc(c.notes)}</div>` : ''}${c.blocked ? '<span class="pill bad">zablokovaný</span>' : ''}${b.status === 'pending' ? '<span class="pill warn">čaká na potvrdenie</span>' : ''}
       ${showBarber && p.name ? `<div class="barber"><span class="dot" style="background:${esc(p.color || 'var(--acc)')}"></span>${esc(p.name)}</div>` : ''}</div>
     <div class="acts">${acts}</div></div>`;
 }
@@ -290,7 +320,14 @@ function viewDnes() {
   const active = list.filter(counts);
   const next = st.bookings.find(b => counts(b) && b.status !== 'completed' && new Date(b.start_at) > Date.now());
   const done = list.filter(b => b.status === 'completed').reduce((s, b) => s + price(b), 0);
-  let html = pushCard() + `<div class="kpis fade">
+  const pend = st.bookings.filter(b => b.status === 'pending' && new Date(b.end_at) > Date.now());
+  const wl = (st.waitlist || []).filter(w => w.day <= addDays(today, 7));
+  let html = pushCard() + actionBar()
+    + (pend.length ? `<div class="card fade alertcard"><b>🕐 ${pend.length} ${pend.length === 1 ? 'rezervácia čaká' : 'rezervácie čakajú'} na potvrdenie</b>${pend.map(b => bookingRow(b, isOwner())).join('')}</div>` : '')
+    + (wl.length ? `<div class="card fade"><b>⏳ Čakací zoznam</b><div class="note">Keď sa uvoľní termín, zavolaj im.</div>${wl.map(w => `<div class="row"><div class="time" style="font-size:18px">${esc(fmtD(w.day + 'T12:00:00'))}<small>${esc(fmtWd(w.day + 'T12:00:00'))}</small></div>
+        <div class="what"><b>${esc(w.name)}</b><div class="note"><a href="${esc(telHref(w.phone))}">${esc(w.phone)}</a>${w.service_id ? ' · ' + esc(svc(w.service_id).name || '') : ''}${w.staff_id ? ' · ' + esc(person(w.staff_id).name || '') : ''}</div></div>
+        <div class="acts">${w.status === 'contacted' ? '<span class="pill">kontaktovaný</span>' : `<button class="btn sm" data-act="wl-contacted" data-id="${w.id}">Volal som</button>`}<button class="btn sm" data-act="wl-done" data-id="${w.id}">Vybavené</button></div></div>`).join('')}</div>` : '')
+    + `<div class="kpis fade">
     <div class="kpi"><b>${active.length}</b><span>${isOwner() ? 'rezervácií dnes (celý tím)' : 'tvojich rezervácií dnes'}</span></div>
     <div class="kpi"><b>${esc(eur(active.reduce((s, b) => s + price(b), 0)))}</b><span>plánovaná tržba dnes</span></div>
     <div class="kpi"><b>${esc(eur(done))}</b><span>už hotové dnes</span></div>
@@ -315,7 +352,7 @@ function viewKalendar() {
     return `<button data-day="${k}" aria-pressed="${k === st.day}"><small>${esc(fmtWd(d))}</small><b>${d.getDate()}</b><small>${n || '·'}</small></button>`; }).join('')}</div>`;
   const chips = isOwner() ? `<div class="chips"><button class="chip" data-filter="all" aria-pressed="${st.filter === 'all'}">Všetci</button>${st.staff.filter(s => s.active).map(s => `<button class="chip" data-filter="${s.id}" aria-pressed="${st.filter === s.id}"><span class="dot" style="background:${esc(s.color || 'var(--acc)')}"></span>${esc(s.name)}</button>`).join('')}</div>` : '';
   const list = st.bookings.filter(b => dayKey(b.start_at) === st.day && (st.filter === 'all' || b.staff_id === st.filter));
-  return strip + chips + `<h2>${esc(cap(fmtDay(st.day + 'T12:00:00')))}</h2>` + (list.length ? list.map(b => bookingRow(b, isOwner())).join('') : '<div class="empty">Na tento deň nič.</div>');
+  return actionBar() + strip + chips + `<h2>${esc(cap(fmtDay(st.day + 'T12:00:00')))}</h2>` + (list.length ? list.map(b => bookingRow(b, isOwner())).join('') : '<div class="empty">Na tento deň nič.</div>');
 }
 
 function periodRange() {
@@ -324,9 +361,9 @@ function periodRange() {
   if (st.period === 'week') { const d = new Date(today + 'T12:00:00'); const dow = (d.getDay() + 6) % 7; const a = new Date(d - dow * 864e5), b = new Date(+a + 6 * 864e5); return [dayKey(a), dayKey(b)]; }
   return [today.slice(0, 8) + '01', today.slice(0, 8) + '31'];
 }
-function bars(rows) {
+function bars(rows, f = eur) {
   const max = Math.max(1, ...rows.map(r => r.v));
-  return `<div class="bars">${rows.map(r => `<div class="bar"><span>${r.dot ? `<span class="dot" style="background:${esc(r.dot)}"></span> ` : ''}${esc(r.k)}</span><div class="track"><div class="fill" style="width:${(r.v / max * 100).toFixed(1)}%;${r.dot ? 'background:' + esc(r.dot) : ''}"></div></div><b>${esc(eur(r.v))}</b></div>`).join('')}</div>`;
+  return `<div class="bars">${rows.map(r => `<div class="bar"><span>${r.dot ? `<span class="dot" style="background:${esc(r.dot)}"></span> ` : ''}${esc(r.k)}</span><div class="track"><div class="fill" style="width:${(r.v / max * 100).toFixed(1)}%;${r.dot ? 'background:' + esc(r.dot) : ''}"></div></div><b>${esc(f(r.v))}</b></div>`).join('')}</div>`;
 }
 function viewTrzba() {
   const [a, z] = periodRange();
@@ -346,6 +383,26 @@ function viewTrzba() {
   const all = [...real, ...plan];
   if (isOwner()) html += `<h2>Podľa ${staffWord() === 'barber' ? 'barbera' : 'technika'}</h2>` + bars(st.staff.filter(s => s.active).map(s => ({ k: s.name, v: sum(all.filter(b => b.staff_id === s.id)), dot: s.color })).sort((x, y) => y.v - x.v));
   html += `<h2>Podľa služby</h2>` + bars(st.services.map(s => ({ k: s.name, v: sum(all.filter(b => b.service_id === s.id)) })).filter(r => r.v > 0).sort((x, y) => y.v - x.v));
+  // štatistiky
+  const act = inP.filter(counts);
+  const firstSeen = new Map();
+  st.bookings.filter(counts).forEach(b => { if (!b.customer_id) return; const k = dayKey(b.start_at); if (!firstSeen.has(b.customer_id) || k < firstSeen.get(b.customer_id)) firstSeen.set(b.customer_id, k); });
+  const custs = [...new Set(act.map(b => b.customer_id).filter(Boolean))];
+  const newC = custs.filter(id => { const f = firstSeen.get(id); return f >= a && f <= z; }).length;
+  const doneN = inP.filter(b => b.status === 'completed').length, nsN = lost.length;
+  const online = act.filter(b => b.source !== 'app').length;
+  const avg = act.length ? sum(act) / act.length : 0;
+  html += `<h2>Štatistiky</h2><div class="kpis fade">
+    <div class="kpi"><b>${esc(eur(avg))}</b><span>priemer na zákazníka</span></div>
+    <div class="kpi"><b>${custs.length}</b><span>zákazníkov · z toho ${newC} nových</span></div>
+    <div class="kpi"><b>${doneN + nsN ? Math.round(nsN / (doneN + nsN) * 100) : 0} %</b><span>neprišlo (no-show)</span></div>
+    <div class="kpi"><b>${act.length ? Math.round(online / act.length * 100) : 0} %</b><span>rezervácií online / cez AI</span></div>
+  </div>`;
+  const WD = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+  const wdCount = WD.map((k, i) => ({ k, v: act.filter(b => (new Date(new Date(b.start_at).toLocaleString('en-US', { timeZone: TZ })).getDay() + 6) % 7 === i).length }));
+  html += `<h2>Najvyťaženejšie dni</h2>` + bars(wdCount.filter(r => r.v > 0), n => n + '×');
+  const hrs = {}; act.forEach(b => { const h = Number(fmtTime(b.start_at).slice(0, 2)); hrs[h] = (hrs[h] || 0) + 1; });
+  html += `<h2>Najvyťaženejšie hodiny</h2>` + bars(Object.keys(hrs).map(Number).sort((x, y) => x - y).map(h => ({ k: h + ':00', v: hrs[h] })), n => n + '×');
   return html;
 }
 
@@ -357,6 +414,9 @@ function viewZakaznici() {
     return `<div style="margin-top:14px"><button class="btn sm" data-act="back">← Späť</button></div>
       <h2>${esc(c.name || 'Zákazník')}</h2>
       <div class="note">${tel ? `<a href="${esc(telHref(tel))}">📞 ${esc(tel)}</a>` : 'telefón nevieme'}</div>
+      ${(() => { const full = (st.customers || []).find(x => x.id === st.cust) || c; return `<form class="card" data-form="note" data-id="${st.cust}" style="margin-top:12px"><label>📝 Poznámka (vidíš len ty a tím)<textarea name="notes" rows="2" placeholder="napr. fade 2 mm, kávu bez cukru">${esc(full.notes || '')}</textarea></label><button class="btn sm acc">Uložiť poznámku</button></form>
+      ${isOwner() ? (full.blocked ? `<div class="card"><b>🚫 Zákazník je zablokovaný</b><div class="note">Z jeho čísla sa nedá rezervovať online.</div><button class="btn sm" data-act="unblock-cust" data-id="${st.cust}">Odblokovať</button></div>`
+        : `<div class="bar2" style="margin-top:10px"><button class="btn sm red" data-act="block-cust" data-id="${st.cust}">🚫 Zablokovať zákazníka</button></div>`) : ''}`; })()}
       <h2>Návštevy</h2>${own.length ? own.map(b => bookingRow(b, true)).join('') : '<div class="empty">Žiadne návštevy v posledných týždňoch.</div>'}
       <h2>Konverzácia s AI</h2><div class="chat">${st.msgs == null ? '<div class="empty">Načítavam…</div>' : st.msgs.length ? st.msgs.map(m => `<div class="msg ${m.role === 'user' ? 'user' : ''}">${esc(m.content)}<small>${m.role === 'user' ? 'zákazník' : 'AI'} · ${esc(fmtD(m.created_at))} ${esc(fmtTime(m.created_at))}</small></div>`).join('') : '<div class="empty">Tento zákazník s AI nepísal.</div>'}</div>`;
   }
@@ -364,7 +424,7 @@ function viewZakaznici() {
   st.bookings.forEach(b => { const c = b.customers; if (!c) return; const e = map.get(c.id) || { c, n: 0, last: null, sum: 0 }; if (counts(b)) { e.n++; e.sum += price(b); } if (!e.last || new Date(b.start_at) > new Date(e.last)) e.last = b.start_at; map.set(c.id, e); });
   const list = [...map.values()].sort((x, y) => new Date(y.last) - new Date(x.last));
   return `<h2>Zákazníci (${list.length})</h2>` + (list.length ? list.map(e => `<div class="cust fade" data-cust="${e.c.id}" role="button" tabindex="0">
-    <div><b>${esc(e.c.name || 'Zákazník')}</b><div class="note">${e.n}× · ${esc(eur(e.sum))} · ${new Date(e.last) > Date.now() ? 'príde ' : 'naposledy '}${esc(fmtD(e.last))}</div></div><span class="note">›</span></div>`).join('') : '<div class="empty">Zatiaľ žiadni zákazníci.</div>');
+    <div><b>${esc(e.c.name || 'Zákazník')}</b>${e.c.blocked ? ' <span class="pill bad">zablokovaný</span>' : ''}<div class="note">${e.n}× · ${esc(eur(e.sum))} · ${new Date(e.last) > Date.now() ? 'príde ' : 'naposledy '}${esc(fmtD(e.last))}</div></div><span class="note">›</span></div>`).join('') : '<div class="empty">Zatiaľ žiadni zákazníci.</div>');
 }
 
 const COLORS = ['#3b82f6', '#10b981', '#e4002b', '#a855f7', '#f97316', '#06b6d4', '#eab308', '#ec4899'];
@@ -411,6 +471,7 @@ function viewFirma() {
     <label>Tón komunikácie<input name="communication_tone" value="${esc(b.communication_tone)}" placeholder="napr. priateľský, tykanie"></label>
     <label>Telegram ID na upozornenia<input name="telegram_chat_id" value="${esc(b.telegram_chat_id)}" inputmode="numeric"></label>
     <label>Farba firmy<input name="brand_color" type="color" value="${esc(b.brand_color || '#c8a24a')}" style="height:48px;padding:4px"></label>
+    <label class="check"><input type="checkbox" name="require_approval" ${b.require_approval ? 'checked' : ''}> Rezervácie z chatu potvrdzujem ručne (prídu ako „čaká na potvrdenie“)</label>
     <button class="btn acc">Uložiť</button>
   </form>
 
@@ -419,6 +480,7 @@ function viewFirma() {
     <label>Názov<input name="name" value="${esc(s.name)}" required></label>
     <div class="two"><label>Cena od (€)<input name="price_from" type="number" min="0" step="1" value="${esc(s.price_from)}" required></label>
     <label>Trvanie (min)<input name="duration_minutes" type="number" min="5" step="5" value="${esc(s.duration_minutes)}" required></label></div>
+    <label>Prestávka po službe (min) – upratanie, príprava<input name="buffer_minutes" type="number" min="0" step="5" value="${esc(s.buffer_minutes || 0)}"></label>
     <div class="bar2"><button class="btn sm acc">Uložiť</button><button type="button" class="btn sm red" data-act="del-svc" data-id="${s.id}">Zmazať</button></div>
   </form>`).join('')}
   <form class="card" data-form="svc-new">
@@ -443,8 +505,41 @@ const TABS_STAFF = [['dnes', '☀️', 'Dnes'], ['kalendar', '📅', 'Kalendár'
 function renderTabs() {
   $('#tabs').innerHTML = (isOwner() ? TABS_OWNER : TABS_STAFF).map(([k, i, l]) => `<button data-tab="${k}" aria-pressed="${st.tab === k}"><span aria-hidden="true">${i}</span>${l}</button>`).join('');
 }
+function viewForm() {
+  const f = st.form, staffSel = isOwner() ? st.staff.filter(x => x.active) : st.staff.filter(x => x.id === st.me.id);
+  const dflt = f.day || (st.tab === 'kalendar' ? st.day : dayKey(Date.now()));
+  const nowM = Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30, tm = `${String(Math.min(23, Math.floor(nowM / 60))).padStart(2, '0')}:${String(nowM % 60).padStart(2, '0')}`;
+  const repeat = `<div class="two"><label>Opakovať<select name="repeat"><option value="0">Nie</option><option value="7">Každý týždeň</option><option value="14">Každé 2 týždne</option><option value="28">Každé 4 týždne</option></select></label>
+      <label>Koľkokrát<input name="times" type="number" min="2" max="26" value="4"></label></div>`;
+  if (f.type === 'booking') return `<div style="margin-top:14px"><button class="btn sm" data-act="form-cancel">← Späť</button></div><h2>Nová rezervácia</h2>
+    <form class="card" data-form="booking">
+      <datalist id="custlist">${(st.customers || []).filter(c => c.name).slice(0, 400).map(c => `<option value="${esc(c.name)}">${esc(c.contact_phone || '')}</option>`).join('')}</datalist>
+      <div class="two"><label>Meno zákazníka<input name="name" list="custlist" required autocomplete="off"></label>
+      <label>Telefón<input name="phone" type="tel" inputmode="tel" placeholder="+420 …"></label></div>
+      <label>Služba<select name="service" required>${st.services.map(x => `<option value="${x.id}">${esc(x.name)} · ${esc(x.duration_minutes)} min · ${esc(eur(x.price_from))}</option>`).join('')}</select></label>
+      ${staffSel.length > 1 ? `<label>${staffWord() === 'barber' ? 'Barber' : 'Kto'}<select name="staff">${staffSel.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="staff" value="${staffSel[0] ? staffSel[0].id : 0}">`}
+      <div class="two"><label>Dátum<input name="day" type="date" value="${dflt}" required></label><label>Čas<input name="time" type="time" step="900" value="${tm}" required></label></div>
+      ${repeat}
+      <label>Poznámka k termínu<input name="note" placeholder="nepovinné"></label>
+      <button class="btn acc">Uložiť rezerváciu</button>
+      <p class="note">Ručne zapísané rezervácie neposielajú notifikáciu – vieš o nich.</p>
+    </form>`;
+  return `<div style="margin-top:14px"><button class="btn sm" data-act="form-cancel">← Späť</button></div><h2>Blokovať čas</h2>
+    <form class="card" data-form="block">
+      ${isOwner() && staffSel.length > 1 ? `<label>Pre koho<select name="staff"><option value="all">Celá firma (všetci)</option>${staffSel.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="staff" value="${staffSel[0] ? staffSel[0].id : 0}">`}
+      <div class="two"><label>Od dňa<input name="day" type="date" value="${dflt}" required></label><label>Do dňa (vrátane)<input name="day2" type="date" value="${dflt}"></label></div>
+      <label class="check"><input type="checkbox" name="allday" checked> Celý deň</label>
+      <div class="two"><label>Od<input name="from" type="time" step="900" value="12:00"></label><label>Do<input name="to" type="time" step="900" value="13:00"></label></div>
+      ${repeat}
+      <label>Dôvod<input name="note" placeholder="napr. dovolenka, obed, lekár"></label>
+      <button class="btn acc">Zablokovať</button>
+      <p class="note">V blokovanom čase sa nedá rezervovať – v chate ani cez AI.</p>
+    </form>`;
+}
+
 function render() {
   renderTabs();
+  if (st.form) { $('#view').innerHTML = viewForm(); return; }
   const v = { dnes: viewDnes, kalendar: viewKalendar, trzba: viewTrzba, zakaznici: viewZakaznici, tim: viewTim, firma: viewFirma }[st.tab] || viewDnes;
   $('#view').innerHTML = v();
 }
@@ -461,13 +556,13 @@ async function setBookingStatus(id, status) {
   st.busy = false; st.confirm = null;
   if (error) { toast('Nepodarilo sa uložiť'); return; }
   const b = st.bookings.find(x => x.id === id); if (b) b.status = status;
-  toast(status === 'completed' ? 'Označené ako hotové ✓' : status === 'no_show' ? 'Označené: neprišiel' : 'Rezervácia zrušená');
+  toast(status === 'completed' ? 'Označené ako hotové ✓' : status === 'no_show' ? 'Označené: neprišiel' : status === 'confirmed' ? 'Potvrdené ✓' : 'Rezervácia zrušená');
   render();
 }
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-cust]'); if (!t || t.closest('#loginView')) return;
-  if (t.dataset.tab) { st.tab = t.dataset.tab; st.cust = null; st.confirm = null; render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.tab) { st.tab = t.dataset.tab; st.cust = null; st.confirm = null; st.form = null; render(); window.scrollTo(0, 0); return; }
   if (t.dataset.day) { st.day = t.dataset.day; render(); return; }
   if (t.dataset.filter) { st.filter = t.dataset.filter === 'all' ? 'all' : Number(t.dataset.filter); render(); return; }
   if (t.dataset.period) { st.period = t.dataset.period; render(); return; }
@@ -496,15 +591,22 @@ document.addEventListener('submit', async e => {
     } else if (kind === 'password') {
       const { error } = await sb.rpc('lp_set_staff_password', { p_staff_id: id, p_password: v.password });
       ok = await rpcErr(error, 'Heslo zmenené ✓'); if (ok) { st.pwFor = null; alertCopy(`Nové heslo: ${v.password}`); }
+    } else if (kind === 'booking') {
+      ok = await saveBooking(v);
+    } else if (kind === 'block') {
+      ok = await saveBlock(v);
+    } else if (kind === 'note') {
+      const { error } = await sb.rpc('lp_set_customer_note', { p_customer: id, p_note: v.notes || '' });
+      ok = await rpcErr(error, 'Poznámka uložená ✓');
     } else if (kind === 'bio') {
       const { error } = await sb.from('staff').update({ bio: v.bio || null }).eq('id', id);
       ok = await rpcErr(error, 'Popis uložený ✓'); if (ok) st.bioFor = null;
     } else if (kind === 'biz') {
-      const { error } = await sb.from('businesses').update({ ...v, telegram_chat_id: v.telegram_chat_id || null }).eq('id', st.biz.id);
+      const { error } = await sb.from('businesses').update({ ...v, telegram_chat_id: v.telegram_chat_id || null, require_approval: !!v.require_approval }).eq('id', st.biz.id);
       ok = await rpcErr(error, 'Uložené ✓');
       if (ok) { st.biz.name = v.name; $('#bizName').textContent = v.name; document.documentElement.style.setProperty('--acc', v.brand_color); }
     } else if (kind === 'svc') {
-      const { error } = await sb.from('services').update({ name: v.name, price_from: Number(v.price_from), duration_minutes: Number(v.duration_minutes) }).eq('id', id);
+      const { error } = await sb.from('services').update({ name: v.name, price_from: Number(v.price_from), duration_minutes: Number(v.duration_minutes), buffer_minutes: Number(v.buffer_minutes || 0) }).eq('id', id);
       ok = await rpcErr(error, 'Služba uložená ✓');
     } else if (kind === 'svc-new') {
       const { error } = await sb.from('services').insert({ business_id: st.biz.id, name: v.name, price_from: Number(v.price_from), duration_minutes: Number(v.duration_minutes) });
@@ -539,6 +641,23 @@ async function extraAction(act, id) {
     return true;
   }
   if (act === 'push-on') { enablePush(); return true; }
+  if (act === 'new-booking') { st.form = { type: 'booking' }; render(); window.scrollTo(0, 0); return true; }
+  if (act === 'new-block') { st.form = { type: 'block' }; render(); window.scrollTo(0, 0); return true; }
+  if (act === 'form-cancel') { st.form = null; render(); return true; }
+  if (act === 'approve' || act === 'reject') { await setBookingStatus(id, act === 'approve' ? 'confirmed' : 'cancelled'); return true; }
+  if (act === 'unblock-slot') {
+    const { error } = await sb.from('bookings').update({ status: 'cancelled' }).eq('id', id);
+    if (await rpcErr(error, 'Odblokované ✓')) await refresh(true); return true;
+  }
+  if (act === 'wl-contacted' || act === 'wl-done') {
+    const { error } = await sb.from('waitlist').update({ status: act === 'wl-done' ? 'done' : 'contacted' }).eq('id', id);
+    if (await rpcErr(error, act === 'wl-done' ? 'Vybavené ✓' : 'Označené ✓')) await refresh(true); return true;
+  }
+  if (act === 'block-cust' || act === 'unblock-cust') {
+    if (act === 'block-cust' && !confirm('Zablokovať zákazníka? Zrušia sa jeho budúce termíny a online si už nezarezervuje.')) return true;
+    const { data, error } = await sb.rpc('lp_block_customer', { p_customer: id, p_block: act === 'block-cust' });
+    if (await rpcErr(error, act === 'block-cust' ? `Zablokovaný ✓${data ? ' – zrušené termíny: ' + data : ''}` : 'Odblokovaný ✓')) await refresh(true); return true;
+  }
   if (act === 'demo-refresh') {
     toast('Generujem demo…');
     const { error } = await sb.rpc('lp_demo_refresh_mine');
@@ -598,6 +717,52 @@ function pushCard() {
     ${isIOS && !isStandalone() ? '' : '<button class="btn acc" data-act="push-on">Zapnúť upozornenia</button>'}</div>`;
 }
 
+// ---------- ručná rezervácia a blokovanie ----------
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+async function findOrCreateCustomer(name, phone) {
+  const key = phoneKey(phone);
+  let c = key ? (st.customers || []).find(x => phoneKey(x.contact_phone || x.phone) === key) : null;
+  if (!c && !key) c = (st.customers || []).find(x => (x.name || '').trim().toLowerCase() === name.trim().toLowerCase());
+  if (c) return c.id;
+  const { data, error } = await sb.from('customers').insert({ business_id: st.biz.id, name: name.trim(), contact_phone: phone || null, phone: phone ? phone.trim() : 'app-' + Date.now() }).select('id').single();
+  if (error) throw error;
+  return data.id;
+}
+async function saveBooking(v) {
+  try {
+    const sv = st.services.find(x => x.id === Number(v.service)); if (!sv) throw new Error('Vyber službu');
+    const cid = await findOrCreateCustomer(v.name, v.phone);
+    const n = Number(v.repeat) ? Math.min(26, Math.max(2, Number(v.times) || 2)) : 1, step = Number(v.repeat) || 0;
+    let okN = 0; const skipped = [];
+    for (let i = 0; i < n; i++) {
+      const k = addDays(v.day, i * step), startD = pragueDate(k, toMin(v.time));
+      const row = { business_id: st.biz.id, customer_id: cid, service_id: sv.id, staff_id: Number(v.staff) || null, start_at: startD.toISOString(), end_at: new Date(+startD + sv.duration_minutes * 60000).toISOString(), status: 'confirmed', note: v.note || null };
+      const { error } = await sb.from('bookings').insert(row);
+      if (error) skipped.push(fmtD(k + 'T12:00:00')); else okN++;
+    }
+    if (!okN) { toast('Termín je obsadený alebo blokovaný – vyber iný čas'); return false; }
+    toast(okN === 1 ? 'Rezervácia uložená ✓' : `Uložených ${okN} rezervácií ✓` + (skipped.length ? ` (obsadené: ${skipped.join(', ')})` : ''));
+    st.form = null; st.day = v.day; return true;
+  } catch (e) { toast('Nepodarilo sa uložiť: ' + (e.message || e)); return false; }
+}
+async function saveBlock(v) {
+  const staffIds = v.staff === 'all' ? st.staff.filter(x => x.active).map(x => x.id) : [Number(v.staff) || null];
+  const lastDay = v.day2 && v.day2 >= v.day ? v.day2 : v.day;
+  const days = []; for (let k = v.day; k <= lastDay && days.length < 62; k = addDays(k, 1)) days.push(k);
+  const n = Number(v.repeat) ? Math.min(26, Math.max(2, Number(v.times) || 2)) : 1, step = Number(v.repeat) || 0;
+  const [fm, tm] = v.allday ? [0, 24 * 60 - 1] : [toMin(v.from), toMin(v.to)];
+  if (tm <= fm) { toast('Čas „do“ musí byť po čase „od“'); return false; }
+  let okN = 0, bad = 0;
+  for (let r = 0; r < n; r++) for (const k0 of days) for (const sid of staffIds) {
+    const k = addDays(k0, r * step);
+    const { error } = await sb.from('bookings').insert({ business_id: st.biz.id, staff_id: sid, start_at: pragueDate(k, fm).toISOString(), end_at: pragueDate(k, tm).toISOString(), status: 'blocked', note: v.note || 'blokované' });
+    if (error) bad++; else okN++;
+  }
+  if (!okN) { toast('Nepodarilo sa – v tom čase už sú rezervácie'); return false; }
+  toast(`Zablokované ✓` + (bad ? ` (${bad}× kolízia s existujúcou rezerváciou – tie ostali)` : ''));
+  st.form = null; st.day = v.day; return true;
+}
+
 // fotka barbera: zmenšiť na 400 px a nahrať do úložiska
 document.addEventListener('change', async e => {
   const inp = e.target.closest('input[data-photo]'); if (!inp || !inp.files[0]) return;
@@ -620,6 +785,11 @@ document.addEventListener('change', async e => {
   inp.value = '';
 });
 
+document.addEventListener('change', e => {
+  const n = e.target.closest('form[data-form=booking] input[name=name]'); if (!n) return;
+  const c = (st.customers || []).find(x => (x.name || '') === n.value); const ph = n.form.phone;
+  if (c && ph && !ph.value) ph.value = c.contact_phone || (c.phone && !/^(chat|app|demo)-/.test(c.phone) ? c.phone : '');
+});
 document.addEventListener('keydown', e => { const t = e.target.closest('[data-cust]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCustomer(Number(t.dataset.cust)); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && st.me && !st.busy) refresh(true); });
 
