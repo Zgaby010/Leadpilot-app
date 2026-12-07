@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Môj účet</title>
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="ucet.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -155,6 +156,13 @@ h2 small{font:400 13px/1 Archivo;color:var(--mut)}
 
 .contact{display:grid;gap:8px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
 .contact a{color:var(--ink)}
+.pushc{margin-top:14px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.pushc .ic{font-size:26px}
+.pushc b{display:block}
+.pushc span{font-size:13px;color:var(--mut)}
+.pushc .cta{min-height:40px;padding:8px 14px;font-size:14px}
+.pushc.on{grid-template-columns:auto minmax(0,1fr) auto;background:transparent}
+.pushc .lnk{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline}
 .hint{margin-top:18px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--mut);display:flex;gap:12px;align-items:flex-start}
 .hint b{color:var(--ink)}
 .hint button{margin-left:auto;background:none;border:0;color:var(--mut);font-size:18px;padding:0 2px}
@@ -317,6 +325,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       <button class="tile" data-tab="historia"><span class="ic">🕘</span><b>Moja história</b><span>${c.visits} ${plural(c.visits, 'návšteva', 'návštevy', 'návštev')}</span></button>
       <button class="tile" data-tab="galeria"><span class="ic">📸</span><b>${isBarber() ? 'Moje strihy' : 'Fotky auta'}</b><span>${photos.length ? photos.length + ' ' + plural(photos.length, 'fotka', 'fotky', 'fotiek') : 'pribudnú po návšteve'}</span></button>
     </div>`;
+    h += pushCard();
     h += offersBlock();
     if (L() && L().ref_bonus > 0) h += referBlock();
     if (D.upcoming.length > 1) h += `<h2>Ďalšie termíny</h2>` + D.upcoming.slice(1).map(x => nextCard(x, false)).join('');
@@ -328,6 +337,51 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       ${b.phone ? `<div>📞 <a href="tel:${esc(String(b.phone).replace(/[^\d+]/g, ''))}">${esc(b.phone)}</a></div>` : ''}
       <div>${T('Tento odkaz je len tvoj – neposielaj ho ďalej.', 'Tento odkaz je len váš – neposielajte ho ďalej.')}</div></div>`;
     return h;
+  }
+
+  // ---------- upozornenia do mobilu ----------
+  const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const pushKey = () => 'lp-acc-push-' + (D ? D.business.id : '');
+  let pushBusy = false;
+  function pushCard() {
+    const what = isBarber() ? T('potvrdenie termínu, body po strihu, fotky a nové akcie', 'potvrdenie termínu, body po strihu, fotky a nové akcie') : 'potvrdenie termínu, body po návšteve, fotky auta a nové akcie';
+    if (!pushSupported()) {
+      if (isIOS() && !isStandalone()) return `<div class="pushc"><span class="ic">🔔</span><div><b>${T('Chceš upozornenia?', 'Chcete upozornenia?')}</b><span>${T('Najprv si daj appku na plochu (Zdieľať → Pridať na plochu), potom ich tu zapneš.', 'Najprv si dajte appku na plochu (Zdieľať → Pridať na plochu), potom ich tu zapnete.')}</span></div><span></span></div>`;
+      return '';
+    }
+    let on = false; try { on = localStorage.getItem(pushKey()) === '1' && Notification.permission === 'granted'; } catch (e) {}
+    if (on) return `<div class="pushc on"><span class="ic">🔔</span><div><b>Upozornenia zapnuté</b><span>${what}</span></div><button class="lnk" data-act="push-off">Vypnúť</button></div>`;
+    if (Notification.permission === 'denied') return `<div class="pushc"><span class="ic">🔕</span><div><b>Upozornenia sú zablokované</b><span>${T('Povoľ ich v nastaveniach telefónu pre túto appku.', 'Povoľte ich v nastaveniach telefónu pre túto appku.')}</span></div><span></span></div>`;
+    return `<div class="pushc"><span class="ic">🔔</span><div><b>${T('Zapni si upozornenia', 'Zapnite si upozornenia')}</b><span>${what}</span></div><button class="cta" data-act="push-on" ${pushBusy ? 'disabled' : ''}>${pushBusy ? '…' : 'Zapnúť'}</button></div>`;
+  }
+  const b64u8 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+  async function pushOn() {
+    pushBusy = true; render();
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js');
+      await navigator.serviceWorker.ready;
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { toast(T('Upozornenia si nepovolil.', 'Upozornenia ste nepovolili.')); return; }
+      const { key } = await call({ action: 'vapid' });
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u8(key) });
+      const r = await call({ action: 'push', sub: sub.toJSON(), on: true });
+      if (!r.ok) throw new Error('save');
+      try { localStorage.setItem(pushKey(), '1'); } catch (e) {}
+      toast('Upozornenia zapnuté 🔔');
+    } catch (e) { toast('Nepodarilo sa zapnúť upozornenia.'); }
+    finally { pushBusy = false; render(); }
+  }
+  async function pushOff() {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg && await reg.pushManager.getSubscription();
+      if (sub) { await call({ action: 'push', sub: sub.toJSON(), on: false }); await sub.unsubscribe(); }
+    } catch (e) {}
+    try { localStorage.removeItem(pushKey()); } catch (e) {}
+    toast('Upozornenia vypnuté'); render();
   }
 
   function viewOdmeny() {
@@ -464,6 +518,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     if (act === 'cancel-no') { confirmId = null; render(); return; }
     if (act === 'redeem') { redeem(id); return; }
     if (act === 'share-ref') { shareRef(); return; }
+    if (act === 'push-on') { pushOn(); return; }
+    if (act === 'push-off') { pushOff(); return; }
     if (act === 'unredeem') {
       if (!confirm(T('Zrušiť kupón? Body sa ti vrátia.', 'Zrušiť kupón? Body sa vám vrátia.'))) return;
       try { const r = await call({ action: 'unredeem', voucher: id }); toast(r.ok ? 'Kupón zrušený, body sú späť ✓' : 'Kupón už bol použitý.'); } catch (er) { toast('Nepodarilo sa spojiť.'); }
@@ -499,6 +555,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   }
   if (q.get('t')) history.replaceState(null, '', location.pathname + '?t=' + token + location.hash);
   load();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { if (ev.data === 'refresh' && D && !confirmId) load(true); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !confirmId && !document.querySelector('.sheet')) load(true); });
 })();
 </script>

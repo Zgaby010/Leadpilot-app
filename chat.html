@@ -21,6 +21,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 
+.aitag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;white-space:nowrap}
 header{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 16px;border-bottom:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--acc) 22%, transparent) 0%, transparent 55%), var(--paper)}
 .top{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}
 .logo{width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:italic 700 26px/1 Fraunces;flex:none;overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--acc)}
@@ -126,7 +127,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     <div class="logo" id="logo">✂</div>
     <div style="flex:1">
       <h1 id="bizName">&nbsp;</h1>
-      <div class="meta"><span class="live"><i></i>Rezervácia 24/7</span><span id="addr"></span></div>
+      <div class="meta"><span class="live"><i></i>Rezervácia 24/7</span><span class="aitag" title="Odpovedá umelá inteligencia">🤖 AI asistent</span><span id="addr"></span></div>
     </div>
   </div>
 </header>
@@ -522,7 +523,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     if (!ok) { bubble('err', 'Nepodarilo sa načítať údaje firmy.', false); return; }
     const hasStaff = info.staff.length > 0;
     await aiSay(T(`Čau! ${isBarber() ? '💈 ' : ''}Vitaj v ${info.name}.`, `Dobrý deň, vitajte v ${info.name}.`), 450);
-    await aiSay(T('Termín ti zarezervujem za pár ťuknutí.', 'Termín vám zarezervujem za pár ťuknutí.'), 550);
+    await aiSay(T('Som AI asistent 🤖 – termín ti zarezervujem za pár ťuknutí. Keď budeš chcieť človeka, napíš „chcem hovoriť s človekom“.', 'Som AI asistent 🤖 – termín vám zarezervujem za pár ťuknutí. Ak budete chcieť hovoriť s človekom, napíšte to.'), 550);
     if (store.ref) await aiSay(T('🎁 Prišiel si na odporúčanie kamaráta – po prvej návšteve dostanete obaja bonusové body.', '🎁 Prišli ste na odporúčanie – po prvej návšteve dostanete vy aj váš známy bonusové body.'), 500);
     $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
     if (info.staff.length > 1) stepBarber();
