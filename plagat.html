@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plagát s QR kódom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+/* Tlačové materiály pre podnik: A4 plagát k pokladni + hárok nálepok na zrkadlo. Tlač čiernobielo aj farebne. */
+:root{--acc:#c8a24a;--ink:#14120f;--paper:#fbf8f2}
+*{box-sizing:border-box}
+html,body{margin:0;background:#2a2722;font:15px/1.4 Archivo,system-ui,sans-serif;color:var(--ink)}
+.bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px;background:#1b1916;color:#f4efe6}
+.bar button,.bar a{border:0;border-radius:12px;padding:11px 16px;font:700 15px Archivo;cursor:pointer;text-decoration:none}
+.bar .p{background:var(--acc);color:#16130e}
+.bar .g{background:#2f2b25;color:#f4efe6}
+.bar span{font-size:13px;color:#a39b8d;width:100%;text-align:center}
+.page{width:210mm;height:297mm;margin:16px auto;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+/* plagát */
+.poster{padding:18mm 16mm 12mm;display:flex;flex-direction:column;align-items:center;text-align:center;height:297mm}
+.poster::before{content:"";position:absolute;left:0;right:0;top:0;height:9mm;background:var(--acc)}
+.logo{width:28mm;height:28mm;border-radius:50%;background:var(--acc);color:#16130e;display:grid;place-items:center;font:italic 800 15mm/1 Fraunces;overflow:hidden;margin-top:2mm}
+.logo img{width:100%;height:100%;object-fit:cover}
+.name{font:600 6mm/1.2 Archivo;letter-spacing:.18em;text-transform:uppercase;margin-top:7mm;color:#5a5348}
+h1{font:800 17mm/.95 Fraunces;letter-spacing:-.02em;margin:4mm 0 0}
+h1 em{font-style:italic;color:var(--acc)}
+.lead{font-size:5mm;margin-top:5mm;color:#3d3830;max-width:150mm}
+.qrbox{margin-top:8mm;padding:6mm;border-radius:8mm;background:#fff;border:1.2mm solid var(--ink);position:relative}
+.qrbox svg,.qrbox img{display:block;width:80mm;height:80mm}
+.qrbox .tag{position:absolute;left:50%;bottom:-5mm;transform:translateX(-50%);background:var(--ink);color:#fff;font:800 4.4mm/1 Archivo;letter-spacing:.12em;text-transform:uppercase;padding:2.4mm 5mm;border-radius:99px;white-space:nowrap}
+.how{display:flex;gap:6mm;width:100%;margin-top:12mm;font-size:4.4mm;color:#3d3830}
+.how div{flex:1;display:grid;gap:1.5mm;justify-items:center}
+.how b{width:10mm;height:10mm;border-radius:50%;background:var(--acc);color:#16130e;display:grid;place-items:center;font:800 5mm/1 Fraunces}
+.perks{margin-top:auto;padding-top:6mm;display:flex;gap:4mm;flex-wrap:wrap;justify-content:center;font-size:4.2mm}
+.perks span{border:.4mm solid #cfc6b6;border-radius:99px;padding:2mm 4mm}
+.foot{margin-top:6mm;font-size:3.2mm;color:#8a8273}
+/* nálepky */
+.sheet{padding:8mm 10mm;display:grid;grid-template-columns:repeat(2,84mm);grid-template-rows:auto repeat(3,84mm);gap:6mm 10mm;justify-content:center;align-content:start}
+.st{border:.3mm dashed #b9b0a0;border-radius:6mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5mm;background:#fff;text-align:center;padding:5mm}
+.st .t{font:800 6.5mm/1 Fraunces}
+.st .t em{font-style:italic;color:var(--acc)}
+.st svg,.st img{width:50mm;height:50mm}
+.st .s{font-size:3.4mm;color:#5a5348}
+.sheet-title{grid-column:1/-1;font:700 3.6mm Archivo;color:#8a8273;text-align:center}
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff}
+  .bar{display:none}
+  .page{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  .page:last-child{page-break-after:auto;break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media screen and (max-width:860px){ .page{zoom:.45} }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="p" onclick="window.print()">🖨️ Vytlačiť / uložiť ako PDF</button>
+  <a class="g" id="openApp" href="#" target="_blank" rel="noopener">Otvoriť stránku zákazníka</a>
+  <span>Strana 1: plagát A4 k pokladni · Strana 2: 6 nálepok na zrkadlo (84 × 84 mm)</span>
+</div>
+<div id="out"></div>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://cxgjwxajmnbvmojefxqz.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
+  const BIZ = parseInt(new URLSearchParams(location.search).get('b') || '0', 10);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const initials = n => String(n || '?').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+  const url = new URL('app.html?b=' + BIZ, location.href).href;
+  document.getElementById('openApp').href = url;
+  const qr = () => { try { const q = qrcode(0, 'H'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); } catch (e) { return '<div style="padding:20mm">QR sa nenačítal – obnov stránku</div>'; } };
+
+  (async () => {
+    let info = null;
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_info', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ }) });
+      info = await r.json();
+    } catch (e) {}
+    if (!info || !info.name) { document.getElementById('out').innerHTML = '<p style="color:#fff;text-align:center;padding:40px">Firma sa nenašla.</p>'; return; }
+    if (info.brand_color) document.documentElement.style.setProperty('--acc', info.brand_color);
+    document.title = 'Plagát – ' + info.name;
+    const ty = /tyk/i.test(info.tone || '');
+    const T = (a, b) => (ty ? a : b);
+    const barber = info.business_type === 'barbershop';
+    const logo = info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(initials(info.name).slice(0, 1));
+    const code = qr();
+    const head = barber ? `${T('Rezervuj si', 'Rezervujte si')} <em>strih</em> 24/7` : `${T('Objednaj', 'Objednajte')} <em>auto</em> 24/7`;
+    const sticker = `<div class="st"><div class="t">${barber ? T('Ďalší strih?', 'Ďalší strih?') : T('Ďalšie umytie?', 'Ďalšie umytie?')}<br><em>${T('Naskenuj', 'Naskenujte')}</em></div>${code}<div class="s">${esc(info.name)} · rezervácia 24/7</div></div>`;
+    document.getElementById('out').innerHTML = `
+      <section class="page poster">
+        <div class="logo">${logo}</div>
+        <div class="name">${esc(info.name)}</div>
+        <h1>${head}</h1>
+        <div class="lead">${T('Naskenuj kód mobilom – vyber si termín a daj si našu appku na plochu. Bez volania, bez registrácie.', 'Naskenujte kód mobilom – vyberte si termín a dajte si našu appku na plochu. Bez volania, bez registrácie.')}</div>
+        <div class="qrbox">${code}<div class="tag">📱 ${T('Naskenuj ma', 'Naskenujte ma')}</div></div>
+        <div class="how">
+          <div><b>1</b>${T('Namier foťák na kód', 'Namierte foťák na kód')}</div>
+          <div><b>2</b>${T('Vyber si termín', 'Vyberte si termín')}</div>
+          <div><b>3</b>${T('Daj si appku na plochu', 'Dajte si appku na plochu')}</div>
+        </div>
+        <div class="perks"><span>🗓️ ${T('voľné termíny hneď', 'voľné termíny hneď')}</span><span>${barber ? '✂️ fotky tvojich strihov' : '🚗 fotky auta pred a po'}</span><span>🎁 body a odmeny</span><span>🔔 upozornenia na termín a akcie</span></div>
+        <div class="foot">${esc(info.address || '')}${info.phone ? ' · ' + esc(info.phone) : ''}</div>
+      </section>
+      <section class="page sheet">
+        <div class="sheet-title">Nálepky na zrkadlo / pult – vystrihni po čiarkovanej čiare</div>
+        ${sticker.repeat(6)}
+      </section>`;
+  })();
+})();
+</script>
+</body>
+</html>
