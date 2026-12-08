@@ -21,6 +21,9 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 
+.back{flex:none;width:40px;height:40px;margin-left:-6px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--ink);display:grid;place-items:center;padding:0}
+.back svg{width:22px;height:22px}
+.again{display:grid;gap:8px;width:100%;max-width:320px;margin:4px auto 0}
 .aitag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;white-space:nowrap}
 header{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 16px;border-bottom:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--acc) 22%, transparent) 0%, transparent 55%), var(--paper)}
 .top{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}
@@ -124,6 +127,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 <body>
 <header>
   <div class="top">
+    <button type="button" class="back" id="back" aria-label="Späť do appky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="logo" id="logo">✂</div>
     <div style="flex:1">
       <h1 id="bizName">&nbsp;</h1>
@@ -414,7 +418,9 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       <p class="addr">${esc(info.address || '')}</p>
       <div class="cal"><a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Pridať do kalendára</a><a class="cta ghost" href="${esc(google)}" target="_blank" rel="noopener">Google kalendár</a></div>
       <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>
-      <div class="acc-slot"></div>`, 'done in');
+      <div class="acc-slot"></div>
+      <div class="again"><button type="button" class="cta ghost js-home">← ${T('Späť do appky', 'Späť do appky')}</button></div>`, 'done in');
+    store.doneAt = Date.now(); save();
     accountLink();
   }
 
@@ -519,7 +525,15 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   async function start(fresh) {
     feed.innerHTML = '';
     const ok = await loadInfo();
-    if (!fresh && store.log.length) { store.log.forEach(m => bubble(m.role, m.text, false)); return; }
+    if (!fresh && store.log.length) {
+      // po rezervácii (do 12 h) ukáž rozhovor + možnosť novej rezervácie; rozrobený alebo starý rozhovor začni nanovo
+      if (store.doneAt && Date.now() - store.doneAt < 12 * 3600e3) {
+        store.log.forEach(m => bubble(m.role, m.text, false));
+        if (ok) block(`<div class="again"><button type="button" class="cta js-new">➕ ${T('Nová rezervácia', 'Nová rezervácia')}</button><button type="button" class="cta ghost js-home">← ${T('Späť do appky', 'Späť do appky')}</button></div>`, 'in');
+        return;
+      }
+      store = { session: newSession(), log: [], pick: {}, ...(store.contact ? { contact: store.contact } : {}), ...(store.ref ? { ref: store.ref } : {}) }; save();
+    }
     if (!ok) { bubble('err', 'Nepodarilo sa načítať údaje firmy.', false); return; }
     const hasStaff = info.staff.length > 0;
     await aiSay(T(`Čau! ${isBarber() ? '💈 ' : ''}Vitaj v ${info.name}.`, `Dobrý deň, vitajte v ${info.name}.`), 450);
@@ -531,7 +545,16 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   }
 
   $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#text').value; $('#text').value = ''; ask(v); });
-  $('#reset').addEventListener('click', () => { if (busy) return; store = { session: newSession(), log: [], pick: {} }; save(); start(true); });
+  const restart = () => { if (busy) return; store = { session: newSession(), log: [], pick: {}, ...(store.contact ? { contact: store.contact } : {}), ...(store.ref ? { ref: store.ref } : {}) }; save(); start(true); };
+  $('#reset').addEventListener('click', restart);
+  // späť do appky barbershopu / účtu zákazníka (v appke z plochy nie je tlačidlo Späť prehliadača)
+  function goHome() {
+    let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin && !/chat\.html/.test(document.referrer); } catch (e) {}
+    if (same && history.length > 1) { history.back(); setTimeout(() => { location.href = 'app.html?b=' + BIZ; }, 600); return; }
+    location.href = 'app.html?b=' + BIZ;
+  }
+  $('#back').addEventListener('click', goHome);
+  feed.addEventListener('click', e => { if (e.target.closest('.js-home')) goHome(); else if (e.target.closest('.js-new')) restart(); });
   start(false);
 })();
 </script>
