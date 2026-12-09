@@ -1,0 +1,14 @@
+# Plánovač LeadPilot: večer pripomienky termínov na zajtra, v noci obnovenie demo dát.
+# Volá edge funkciu „tick“ (Supabase). Čas je v UTC (Praha = UTC+1, v lete +2).
+name: LeadPilot plánovač
+on:
+  schedule:
+    - cron: '5,35 16-20 * * *'   # večer – pripomienky (funkcia pustí len od 17:00 Praha)
+    - cron: '20 1,2 * * *'       # v noci – demo dáta (funkcia pustí len 1:00–5:00 Praha)
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS -X POST https://cxgjwxajmnbvmojefxqz.supabase.co/functions/v1/tick
