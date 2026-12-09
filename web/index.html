@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeadPilot – AI recepcia a appky pre vašu prevádzku</title>
+<meta name="description" content="LeadPilot odpíše zákazníkom aj o polnoci, zapíše rezerváciu a vy všetko vidíte v appke vo farbách vašej firmy. Pre barbershopy, detailing, salóny a ďalšie prevádzky na Slovensku a v Česku.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="LeadPilot – AI recepcia a appky pre vašu prevádzku">
+<meta property="og:description" content="Je 22:47. Zákazník chce termín. LeadPilot mu odpíše a zapíše ho za vás.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#ffffff; --mist:#f3f5f8; --ink:#16181d; --muted:#5b6270; --line:#e3e6ec;
+  --cobalt:#2b3cff; --cobalt-soft:#eceeff; --mint:#0fae78; --mint-soft:#e3f7ef; --gold:#f2a516;
+  --r-lg:28px; --r-md:18px; --r-sm:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-optical-sizing:auto;font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.025em;line-height:1.02}
+h2{font-size:clamp(34px,5vw,60px);font-variation-settings:"wdth" 85;max-width:15ch}
+h3{font-size:22px;letter-spacing:-.01em;line-height:1.2}
+p{margin:0}
+.sub{color:var(--muted);font-size:clamp(17px,1.6vw,20px);max-width:56ch;margin-top:18px}
+section{padding:110px 0}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:6px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:999px;font:inherit;font-size:17px;font-weight:650;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
+.btn.primary{background:var(--cobalt);color:#fff;box-shadow:0 8px 24px -10px rgba(43,60,255,.7)}
+.btn.primary:hover{background:#1f2ee6;transform:translateY(-1px)}
+.btn.ghost{background:var(--white);color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.sm{min-height:42px;padding:0 18px;font-size:15px}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.nav.scrolled{border-bottom-color:var(--line)}
+header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px;letter-spacing:-.02em;text-decoration:none}
+.brand svg{width:30px;height:30px}
+nav.links{display:flex;gap:26px;font-size:16px;color:var(--muted)}
+nav.links a{text-decoration:none}
+nav.links a:hover{color:var(--ink)}
+@media(max-width:860px){nav.links{display:none}}
+
+/* hero */
+.hero{padding:56px 0 90px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:48px;align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr;gap:40px}}
+.hero h1{font-size:clamp(44px,7.4vw,96px);font-variation-settings:"wdth" 80;letter-spacing:-.04em;line-height:.95}
+.hero h1 .t{display:block}
+.hero h1 .clock{font-variant-numeric:tabular-nums;color:var(--cobalt)}
+.hero h1 .quiet{color:#9aa1ad}
+.hero .sub{margin-top:26px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero .fit{margin-top:22px;font-size:15px;color:var(--muted)}
+
+/* phone */
+.stage{position:relative;display:flex;justify-content:center}
+.stage::before{content:"";position:absolute;inset:8% -10% 0;background:radial-gradient(closest-side,rgba(43,60,255,.13),transparent);z-index:0}
+.phone{position:relative;z-index:1;width:min(340px,86vw);aspect-ratio:9/18.6;background:#0d0f14;border-radius:52px;padding:12px;box-shadow:0 40px 80px -30px rgba(22,24,29,.45),0 0 0 1px #2a2d35 inset}
+.screen{position:relative;height:100%;border-radius:41px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 6px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:28px;border-radius:20px;background:#0d0f14;z-index:3}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.chead .av{width:36px;height:36px;border-radius:50%;background:#16181d;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.chead b{display:block;font-size:15px;line-height:1.2}
+.chead small{font-size:12px;color:var(--mint);font-weight:600}
+.msgs{flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;justify-content:flex-end;background:#fafbfc}
+.m{max-width:82%;padding:9px 13px;border-radius:18px;font-size:14.5px;line-height:1.35;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .35s,transform .35s}
+.m.show{opacity:1;transform:none}
+.m.me{align-self:flex-end;background:var(--cobalt);color:#fff;border-bottom-right-radius:6px}
+.m.ai{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.ok{background:var(--mint-soft);border-color:#bfe9d8}
+.m .slots{display:flex;gap:6px;margin-top:8px}
+.m .slots span{border:1.5px solid var(--cobalt);color:var(--cobalt);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px}
+.m .slots span.pick{background:var(--cobalt);color:#fff}
+.typing{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:11px 14px;display:none;gap:4px}
+.typing.show{display:flex}
+.typing i{width:7px;height:7px;border-radius:50%;background:#aab0bb;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.cinput{margin:10px 12px 14px;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:14px;color:#9aa1ad}
+.notif{position:absolute;left:10px;right:10px;top:46px;z-index:4;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:12px 14px;box-shadow:0 16px 40px -12px rgba(0,0,0,.35);display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;transform:translateY(-140%);opacity:0;transition:transform .55s cubic-bezier(.2,.9,.2,1.1),opacity .3s}
+.notif.show{transform:none;opacity:1}
+.notif .ic{width:38px;height:38px;border-radius:10px;background:var(--cobalt);display:grid;place-items:center;color:#fff;font-size:18px}
+.notif b{font-size:14px;display:block}
+.notif span{font-size:13px;color:var(--muted);line-height:1.3;display:block}
+.replay{position:absolute;z-index:2;bottom:-46px;left:50%;transform:translateX(-50%);background:none;border:0;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* calculator */
+.calc{background:var(--mist)}
+.calc .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:44px}
+@media(max-width:860px){.calc .grid{grid-template-columns:1fr;gap:32px}}
+.sliders{display:grid;gap:30px}
+.sl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:17px;margin-bottom:12px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--cobalt);font-weight:750}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--cobalt) var(--p,30%),#d9dde6 var(--p,30%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--cobalt);box-shadow:0 4px 10px rgba(43,60,255,.3);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--cobalt);cursor:pointer}
+.result{background:var(--white);border-radius:var(--r-lg);padding:40px 36px;border:1px solid var(--line)}
+.result .big{font-size:clamp(60px,9vw,112px);font-weight:800;letter-spacing:-.05em;line-height:.9;font-variation-settings:"wdth" 78;font-variant-numeric:tabular-nums}
+.result .unit{font-size:20px;color:var(--muted);margin-top:10px}
+.result .line2{margin-top:26px;padding-top:22px;border-top:1px dashed var(--line);font-size:17px}
+.result .line2 b{color:var(--mint)}
+.small{font-size:14px;color:var(--muted);margin-top:14px}
+
+/* segments */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+.tabs button{font:inherit;font-size:16px;font-weight:600;padding:11px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;margin-top:36px;align-items:start}
+@media(max-width:860px){.seg{grid-template-columns:1fr;gap:28px}}
+.seg h3{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em}
+.seg p.lead{color:var(--muted);margin-top:14px;max-width:52ch}
+.checks{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px}
+.checks li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start}
+.checks li::before{content:"";width:22px;height:22px;margin-top:2px;border-radius:50%;background:var(--mint-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230fae78' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.trybox{border:1.5px solid var(--line);border-radius:var(--r-lg);padding:28px}
+.trybox h4{margin:0 0 6px;font-size:19px}
+.trybox p{color:var(--muted);font-size:16px}
+.trylinks{display:grid;gap:10px;margin-top:18px}
+.trylinks a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r-sm);background:var(--mist);text-decoration:none;font-weight:600;font-size:16px;transition:background .2s}
+.trylinks a:hover{background:var(--cobalt-soft)}
+.trylinks a small{font-weight:500;color:var(--muted);font-size:14px}
+.soon{display:inline-block;font-size:13px;font-weight:700;color:#8a5a00;background:#fff3d6;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
+
+/* apps */
+.apps{background:var(--mist)}
+.appgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:54px;border-top:1.5px solid var(--ink)}
+@media(max-width:860px){.appgrid{grid-template-columns:1fr}}
+.app{padding:34px 30px 10px 0}
+.app+.app{padding-left:30px;border-left:1px solid var(--line)}
+@media(max-width:860px){.app+.app{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+.app .who{font-size:15px;color:var(--muted)}
+.app h3{font-size:30px;margin-top:6px}
+.app ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:11px;font-size:16.5px;color:var(--ink)}
+.app li{padding-left:22px;position:relative}
+.app li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--cobalt)}
+.app:nth-child(2) li::before{background:var(--mint)}
+.app:nth-child(3) li::before{background:var(--gold)}
+
+/* brand playground */
+.play .grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:64px;align-items:center;margin-top:20px}
+@media(max-width:860px){.play .grid{grid-template-columns:1fr;gap:40px;justify-items:center}}
+.controls{display:grid;gap:26px;margin-top:34px;max-width:460px}
+.field label{display:block;font-weight:600;font-size:16px;margin-bottom:8px}
+.field input[type=text],.field input[type=tel],.field input[type=email],.field select,.field textarea{width:100%;font:inherit;font-size:17px;padding:14px 16px;border-radius:var(--r-sm);border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--cobalt)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--ink)}
+.swatches label.custom{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line);display:grid;place-items:center;cursor:pointer;background:conic-gradient(#f43,#fb0,#4c4,#2bf,#63f,#f3c,#f43);position:relative;overflow:hidden}
+.swatches label.custom input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.mini{width:300px;border-radius:44px;background:#0d0f14;padding:11px;box-shadow:0 40px 70px -30px rgba(22,24,29,.4)}
+.mini .scr{border-radius:34px;overflow:hidden;background:#f6f7f9;height:560px;display:flex;flex-direction:column}
+.mini .top{background:var(--b,#2b3cff);color:#fff;padding:44px 20px 22px;transition:background .3s}
+.mini .logo{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:18px}
+.mini .fname{font-size:22px;font-weight:750;margin-top:12px;letter-spacing:-.02em;line-height:1.1;word-break:break-word}
+.mini .hi{font-size:14px;opacity:.85;margin-top:4px}
+.mini .body{padding:16px;display:grid;gap:12px}
+.mini .card{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 0 var(--line)}
+.mini .card small{display:block;color:var(--muted);font-size:12.5px}
+.mini .card b{font-size:16px}
+.mini .pts{display:flex;justify-content:space-between;align-items:end}
+.mini .bar{height:8px;border-radius:999px;background:#eceff3;margin-top:10px;overflow:hidden}
+.mini .bar i{display:block;height:100%;width:72%;background:var(--b,#2b3cff);transition:background .3s}
+.mini .book{background:var(--b,#2b3cff);color:#fff;border-radius:16px;padding:15px;text-align:center;font-weight:700;transition:background .3s}
+.mini .tabbar{margin-top:auto;display:flex;justify-content:space-around;padding:12px 8px 18px;background:#fff;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.mini .tabbar span{display:grid;justify-items:center;gap:2px}
+.mini .tabbar span.on{color:var(--b,#2b3cff);font-weight:700}
+
+/* features */
+.feat{background:var(--mist)}
+.fcols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;margin-top:50px}
+@media(max-width:860px){.fcols{grid-template-columns:1fr}}
+.fcols h3{font-size:19px;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mint);display:inline-block}
+.dot.amber{background:var(--gold)}
+.flist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+@media(max-width:560px){.flist{grid-template-columns:1fr}}
+.flist div{background:#fff;padding:18px 20px}
+.flist b{display:block;font-size:16.5px}
+.flist span{display:block;color:var(--muted);font-size:15px;margin-top:3px;line-height:1.4}
+.flist.soonl{grid-template-columns:1fr}
+.flist.soonl div{background:#fffdf7}
+
+/* compare */
+.cmp{width:100%;border-collapse:collapse;margin-top:44px;font-size:17px}
+.cmp th,.cmp td{padding:18px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-size:15px;color:var(--muted);font-weight:600}
+.cmp thead th.lp{color:var(--cobalt)}
+.cmp td.lp{background:var(--cobalt-soft);font-weight:600}
+.cmp tbody th{font-weight:600;width:38%}
+.cmp td.no{color:var(--muted)}
+@media(max-width:640px){.cmp{font-size:15px}.cmp th,.cmp td{padding:14px 10px}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:54px;counter-reset:s}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}}
+.step{border-top:2px solid var(--ink);padding-top:18px}
+.step .n{font-size:15px;font-weight:700;color:var(--cobalt);font-variant-numeric:tabular-nums}
+.step h3{margin-top:8px}
+.step p{color:var(--muted);font-size:16px;margin-top:8px}
+
+/* idea */
+.idea{padding:0 0 110px}
+.ideabox{border-radius:36px;background:var(--cobalt);color:#fff;padding:clamp(36px,6vw,72px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;position:relative;overflow:hidden}
+@media(max-width:860px){.ideabox{grid-template-columns:1fr}}
+.ideabox h2{color:#fff}
+.ideabox p{color:#dfe2ff;margin-top:16px;font-size:19px;max-width:44ch}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 16px;font-size:16px}
+.chips span.you{background:#fff;color:var(--cobalt);font-weight:700}
+
+/* contact */
+.contact .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+@media(max-width:860px){.contact .grid{grid-template-columns:1fr;gap:36px}}
+.pilot{margin-top:28px;border-left:3px solid var(--mint);padding:4px 0 4px 18px}
+.pilot b{display:block;font-size:18px}
+.pilot span{color:var(--muted);font-size:16px}
+.direct{display:grid;gap:10px;margin-top:32px}
+.direct a{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:600;padding:12px 0;border-bottom:1px solid var(--line)}
+.direct a span{width:40px;height:40px;border-radius:12px;background:var(--mist);display:grid;place-items:center;font-size:18px}
+form.lead{border:1.5px solid var(--line);border-radius:var(--r-lg);padding:30px;display:grid;gap:18px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.field textarea{min-height:110px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+.msg{font-size:15px;min-height:1.2em}
+.msg.err{color:#d6312f}
+.done{text-align:center;padding:40px 10px}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--mint-soft);display:grid;place-items:center;margin:0 auto 16px;font-size:30px}
+
+footer{border-top:1px solid var(--line);padding:40px 0 60px;font-size:15px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
+footer .brand{font-size:18px;color:var(--ink)}
+footer p{margin-top:8px;max-width:46ch}
+footer .fl{display:grid;gap:6px;text-align:right}
+@media(max-width:640px){footer .fl{text-align:left}}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="LeadPilot – na začiatok">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2b3cff"/><path d="M8 17.5 24 9l-5.2 15-3.4-5.6z" fill="#fff"/><path d="M15.4 18.4 24 9" stroke="#2b3cff" stroke-width="1.6"/></svg>
+      LeadPilot
+    </a>
+    <nav class="links" aria-label="Hlavné menu">
+      <a href="#obory">Pre koho</a>
+      <a href="#appky">Appky</a>
+      <a href="#funkcie">Funkcie</a>
+      <a href="#postup">Ako to prebieha</a>
+    </nav>
+    <a class="btn primary sm" href="#kontakt">Chcem ukážku</a>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1><span class="t">Je <span class="clock">22:47</span>.</span><span class="t">Zákazník chce termín.</span><span class="t quiet">Vy už máte voľno.</span></h1>
+      <p class="sub">LeadPilot mu odpíše za vás, nájde voľný čas a zapíše rezerváciu. Ráno v mobile uvidíte, kto prišiel, kto sa objednal a koľko ste zarobili.</p>
+      <div class="ctas">
+        <a class="btn primary" href="../chat.html?b=3" target="_blank" rel="noopener">Vyskúšať si rezerváciu</a>
+        <a class="btn ghost" href="#kontakt">Chcem to pre svoju firmu</a>
+      </div>
+      <p class="fit">Pre barbershopy, detailing, salóny a ďalšie prevádzky na Slovensku a v Česku.</p>
+    </div>
+    <div class="stage" aria-label="Ukážka: zákazník si večer cez chat zarezervuje strih a majiteľovi príde upozornenie">
+      <div class="phone">
+        <div class="screen">
+          <div class="island" aria-hidden="true"></div>
+          <div class="sbar" aria-hidden="true"><span id="pclock">22:47</span><span>●●● 5G</span></div>
+          <div class="notif" id="notif" role="status">
+            <div class="ic" aria-hidden="true">🔔</div>
+            <div><b>Nová rezervácia</b><span>Adam, strih u Filipa, zajtra 10:00</span></div>
+          </div>
+          <div class="chead">
+            <div class="av" aria-hidden="true">OS</div>
+            <div><b>Ostrý Strih</b><small>AI asistent odpovedá hneď</small></div>
+          </div>
+          <div class="msgs" id="msgs">
+            <div class="m me">Ahoj, máte zajtra niečo na strih?</div>
+            <div class="m ai">Ahoj! Zajtra má Filip voľno. Ktorý čas ti sedí?<div class="slots"><span id="s1">10:00</span><span>15:30</span><span>17:00</span></div></div>
+            <div class="m me">10:00 👍</div>
+            <div class="m ai ok">Hotovo ✓ Strih u Filipa, zajtra o 10:00. Termín nájdeš aj vo svojej appke.</div>
+            <div class="typing" id="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div class="cinput" aria-hidden="true">Napíš správu…</div>
+        </div>
+        <button class="replay" id="replay" type="button">Prehrať znova</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="calc" id="straty">
+  <div class="wrap">
+    <h2>Koľko vás stoja neodpísané správy?</h2>
+    <p class="sub">Zákazník, ktorému neodpíšete do pár minút, si nájde iného. Nastavte si čísla podľa seba.</p>
+    <div class="grid">
+      <div class="sliders">
+        <div class="sl">
+          <label for="r1">Správy a telefonáty mimo otváracích hodín za týždeň <output id="o1">12</output></label>
+          <input type="range" id="r1" min="0" max="60" value="12">
+        </div>
+        <div class="sl">
+          <label for="r2">Koľko z nich by sa objednalo <output id="o2">40 %</output></label>
+          <input type="range" id="r2" min="5" max="90" step="5" value="40">
+        </div>
+        <div class="sl">
+          <label for="r3">Priemerná cena služby <output id="o3">25 €</output></label>
+          <input type="range" id="r3" min="10" max="300" step="5" value="25">
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="big" id="lost">516 €</div>
+        <div class="unit">mesačne môže odísť ku konkurencii</div>
+        <div class="line2">Keby LeadPilot zachránil len štvrtinu z toho, je to <b id="saved">129 €</b> mesačne navyše.</div>
+        <p class="small">Je to len odhad z čísel, ktoré ste zadali.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="obory">
+  <div class="wrap">
+    <h2>Nastavené presne pre váš obor</h2>
+    <p class="sub">Jeden systém, ale každá prevádzka ho dostane po svojom: vaše služby, vaši ľudia, vaše hodiny a váš tón.</p>
+    <div class="tabs" role="tablist" aria-label="Obor">
+      <button role="tab" aria-selected="true" aria-controls="seg" data-seg="barber">Barbershop</button>
+      <button role="tab" aria-selected="false" aria-controls="seg" data-seg="detail">Detailing a autoservis</button>
+      <button role="tab" aria-selected="false" aria-controls="seg" data-seg="beauty">Kozmetika a salóny</button>
+      <button role="tab" aria-selected="false" aria-controls="seg" data-seg="events">Výjazdy, kurzy, akcie</button>
+    </div>
+    <div class="seg" id="seg" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="apps" id="appky">
+  <div class="wrap">
+    <h2>Jeden systém, tri appky</h2>
+    <p class="sub">Každý má v mobile to svoje. Netreba nič sťahovať z App Store, appka sa pridá na plochu jedným ťuknutím.</p>
+    <div class="appgrid">
+      <div class="app">
+        <div class="who">Pre majiteľa</div>
+        <h3>Šéf</h3>
+        <ul>
+          <li>Kalendár celého tímu na jednom mieste</li>
+          <li>Tržba po dňoch a po zamestnancoch</li>
+          <li>Zákazníci, história a poznámky</li>
+          <li>Upozornenie pri každej novej rezervácii</li>
+          <li>Štatistiky: noví zákazníci, kto neprišiel, najrušnejšie hodiny</li>
+          <li>Odmeny, akcie a nastavenia firmy</li>
+        </ul>
+      </div>
+      <div class="app">
+        <div class="who">Pre zamestnancov</div>
+        <h3>Tím</h3>
+        <ul>
+          <li>Vlastný kalendár a vlastní zákazníci</li>
+          <li>Vlastná tržba za deň aj mesiac</li>
+          <li>Fotka a poznámka k návšteve</li>
+          <li>Uplatnenie zákazníckeho kupónu</li>
+          <li>Blokovanie času, keď nie je v práci</li>
+        </ul>
+      </div>
+      <div class="app">
+        <div class="who">Pre vašich zákazníkov</div>
+        <h3>Zákazník</h3>
+        <ul>
+          <li>Rezervácia kedykoľvek, bez registrácie</li>
+          <li>Najbližší termín a zrušenie</li>
+          <li>História návštev a fotky</li>
+          <li>Vernostné body, odmeny a kupóny</li>
+          <li>Akcie a odkaz „priveď kamaráta“</li>
+          <li>Upozornenia priamo do mobilu</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="play" id="farby">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <h2>Appka s vaším menom a vo vašich farbách</h2>
+        <p class="sub">Vaši zákazníci neuvidia LeadPilot, uvidia vašu firmu. Vyskúšajte si, ako by to vyzeralo.</p>
+        <div class="controls">
+          <div class="field">
+            <label for="fname">Názov vašej firmy</label>
+            <input type="text" id="fname" maxlength="32" placeholder="napr. Barber Snina" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label id="clabel">Farba</label>
+            <div class="swatches" role="group" aria-labelledby="clabel">
+              <button type="button" style="background:#2b3cff" data-c="#2b3cff" aria-label="Modrá" aria-pressed="true"></button>
+              <button type="button" style="background:#16181d" data-c="#16181d" aria-label="Čierna" aria-pressed="false"></button>
+              <button type="button" style="background:#0f8a5f" data-c="#0f8a5f" aria-label="Zelená" aria-pressed="false"></button>
+              <button type="button" style="background:#c2185b" data-c="#c2185b" aria-label="Malinová" aria-pressed="false"></button>
+              <button type="button" style="background:#b8860b" data-c="#b8860b" aria-label="Zlatá" aria-pressed="false"></button>
+              <button type="button" style="background:#e4572e" data-c="#e4572e" aria-label="Oranžová" aria-pressed="false"></button>
+              <label class="custom" title="Vlastná farba"><input type="color" id="cpick" value="#7a3cff" aria-label="Vlastná farba"></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mini" aria-label="Náhľad appky pre zákazníkov">
+        <div class="scr" id="mini">
+          <div class="top">
+            <div class="logo" id="mlogo">BS</div>
+            <div class="fname" id="mname">Barber Snina</div>
+            <div class="hi">Ahoj, Adam 👋</div>
+          </div>
+          <div class="body">
+            <div class="card"><div class="pts"><div><small>Tvoje body</small><b>135 b</b></div><small>ešte 15 b do odmeny</small></div><div class="bar"><i></i></div></div>
+            <div class="card"><small>Najbližší termín</small><b>Štvrtok 16:30, strih</b></div>
+            <div class="book">Rezervovať termín</div>
+          </div>
+          <div class="tabbar" aria-hidden="true"><span class="on">🏠<em style="font-style:normal">Domov</em></span><span>🕘<em style="font-style:normal">História</em></span><span>📸<em style="font-style:normal">Fotky</em></span><span>🎁<em style="font-style:normal">Odmeny</em></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="feat" id="funkcie">
+  <div class="wrap">
+    <h2>Čo všetko to vie</h2>
+    <p class="sub">Vľavo je to, čo funguje už dnes a môžete si to vyskúšať. Vpravo to, na čom pracujeme.</p>
+    <div class="fcols">
+      <div>
+        <h3><span class="dot"></span>Funguje už dnes</h3>
+        <div class="flist">
+          <div><b>AI asistent 24/7</b><span>Odpovie na ceny, hodiny a otázky. Vždy sa predstaví ako AI.</span></div>
+          <div><b>Rezervácia za pár ťuknutí</b><span>Služba, človek, deň a čas. Bez registrácie a bez hesla.</span></div>
+          <div><b>Nikdy dvaja na jeden čas</b><span>Systém skontroluje voľno skôr, ako termín zapíše.</span></div>
+          <div><b>Upozornenia do mobilu</b><span>Vám, zamestnancovi aj zákazníkovi. Aj cez Telegram.</span></div>
+          <div><b>Vernostný program</b><span>Body za návštevy, odmeny a kupóny s kódom.</span></div>
+          <div><b>Priveď kamaráta</b><span>Po prvej návšteve kamaráta dostanú bonus obaja.</span></div>
+          <div><b>Akcie pre zákazníkov</b><span>Pošlete ponuku všetkým priamo do ich appky.</span></div>
+          <div><b>Fotky a poznámky</b><span>Čo sa robilo minule, vidí zamestnanec aj zákazník.</span></div>
+          <div><b>Čakací zoznam a schvaľovanie</b><span>Keď je plno, zákazník sa zapíše. Termíny môžete aj potvrdzovať.</span></div>
+          <div><b>Opakované termíny a blokovanie času</b><span>Stály zákazník na mesiace dopredu, dovolenka jedným ťuknutím.</span></div>
+          <div><b>Ochrana pred zneužitím</b><span>Limit termínov na číslo, poplach pri podozrivom nápore, blokovanie.</span></div>
+          <div><b>QR plagát a nálepky</b><span>Vytlačíte, nalepíte k pokladni a zákazníci sa objednávajú sami.</span></div>
+        </div>
+      </div>
+      <div>
+        <h3><span class="dot amber"></span>Pripravujeme</h3>
+        <div class="flist soonl">
+          <div><b>WhatsApp a Instagram</b><span>Odpovede tam, kde vám zákazníci píšu najčastejšie.</span></div>
+          <div><b>SMS a e-mailové pripomienky</b><span>Deň pred termínom, aby nikto nezabudol.</span></div>
+          <div><b>Zálohy kartou</b><span>Pri vybraných službách proti tým, čo neprídu.</span></div>
+          <div><b>Žiadosť o Google recenziu</b><span>Po návšteve, keď je zákazník najspokojnejší.</span></div>
+          <div><b>Ranný prehľad dňa</b><span>Ráno v mobile, kto dnes príde a aká bola včerajšia tržba.</span></div>
+          <div><b>AI na telefóne</b><span>Zdvihne hovor, keď vy nemôžete.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="porovnanie">
+  <div class="wrap">
+    <h2>V čom je LeadPilot iný</h2>
+    <p class="sub">Bežné rezervačné systémy sú dobrý kalendár. LeadPilot je kalendár, recepčná a vaša vlastná appka v jednom.</p>
+    <div style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th scope="col"></th><th scope="col">Bežný rezervačný systém</th><th scope="col" class="lp">LeadPilot</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Online rezervácia 24/7</th><td>Áno</td><td class="lp">Áno</td></tr>
+          <tr><th scope="row">Odpovedá zákazníkom na otázky</th><td class="no">Zákazník si musí nájsť odpoveď sám</td><td class="lp">AI asistent odpovie hneď</td></tr>
+          <tr><th scope="row">Appka pre vašich zákazníkov</th><td class="no">Zvyčajne spoločná appka s inými firmami</td><td class="lp">Vaša appka s vaším menom, bodmi a fotkami</td></tr>
+          <tr><th scope="row">Nastavenie</th><td class="no">Väčšinou si nastavíte sami</td><td class="lp">Nastavíme za vás</td></tr>
+          <tr><th scope="row">Funkcia, ktorú potrebujete len vy</th><td class="no">Čakáte, či ju niekedy pridajú</td><td class="lp">Dorobíme ju</td></tr>
+          <tr><th scope="row">S kým to riešite</th><td class="no">Zákaznícka podpora firmy</td><td class="lp">Priamo s človekom, ktorý systém postavil</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="postup" style="padding-top:0">
+  <div class="wrap">
+    <h2>Ako to prebieha</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Krátky hovor</h3><p>Pätnásť minút o tom, ako u vás fungujú objednávky a čo vás najviac zdržuje.</p></div>
+      <div class="step"><div class="n">2</div><h3>Ukážka s vaším cenníkom</h3><p>Pripravíme demo s vašimi službami a ľuďmi. Vyskúšate si ho ako zákazník.</p></div>
+      <div class="step"><div class="n">3</div><h3>Nastavíme všetko za vás</h3><p>Služby, ceny, hodiny, tím, farby, odmeny a QR plagát na tlač.</p></div>
+      <div class="step"><div class="n">4</div><h3>Spustíme a doladíme</h3><p>Prvé týždne sledujeme, ako to ide, a upravíme, čo treba.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="idea">
+  <div class="wrap">
+    <div class="ideabox">
+      <div>
+        <h2>Máte vlastný nápad? Postavíme ho.</h2>
+        <p>LeadPilot nie je hotová krabica. Keď vám niečo chýba, povedzte nám to a dorobíme to pre vašu prevádzku.</p>
+      </div>
+      <div class="chips" aria-label="Príklady">
+        <span>Predaj produktov</span><span>Darčekové poukazy</span><span>Permanentky</span><span>Pripomienka „čas na strih“</span><span>Narodeninový darček</span><span>Fotky pred a po</span><span>Firemní klienti</span><span>Viac pobočiek</span><span class="you">Váš nápad</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="kontakt" style="padding-top:0">
+  <div class="wrap grid">
+    <div>
+      <h2>Chcete ukážku pre svoju firmu?</h2>
+      <p class="sub">Napíšte nám pár slov. Ozveme sa zvyčajne do 24 hodín a pripravíme ukážku s vašimi službami.</p>
+      <div class="pilot"><b>Hľadáme prvé firmy</b><span>Prvé prevádzky dostanú zvýhodnené podmienky výmenou za spätnú väzbu.</span></div>
+      <div class="direct">
+        <a href="tel:+421915801717"><span aria-hidden="true">📞</span>+421 915 801 717</a>
+        <a href="https://wa.me/421915801717" target="_blank" rel="noopener"><span aria-hidden="true">💬</span>Napísať na WhatsApp</a>
+        <a href="mailto:a.zgabur@icloud.com"><span aria-hidden="true">✉️</span>a.zgabur@icloud.com</a>
+      </div>
+    </div>
+    <form class="lead" id="lead" novalidate>
+      <div id="fields" style="display:grid;gap:18px">
+        <div class="row2">
+          <div class="field"><label for="l_name">Meno</label><input type="text" id="l_name" name="name" autocomplete="name" maxlength="80" required></div>
+          <div class="field"><label for="l_biz">Firma</label><input type="text" id="l_biz" name="business" autocomplete="organization" maxlength="100"></div>
+        </div>
+        <div class="field"><label for="l_seg">Obor</label>
+          <select id="l_seg" name="segment">
+            <option value="barber">Barbershop</option>
+            <option value="detailing">Detailing alebo autoservis</option>
+            <option value="beauty">Kozmetika alebo salón</option>
+            <option value="events">Výjazdy, kurzy alebo akcie</option>
+            <option value="ine">Iné</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="l_tel">Telefón</label><input type="tel" id="l_tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+421"></div>
+          <div class="field"><label for="l_mail">E-mail</label><input type="email" id="l_mail" name="email" autocomplete="email"></div>
+        </div>
+        <div class="field"><label for="l_msg">Čo by ste potrebovali? <span style="font-weight:400;color:var(--muted)">(nepovinné)</span></label><textarea id="l_msg" name="message" maxlength="800" placeholder="Koľko vás je, ako sa teraz zákazníci objednávajú…"></textarea></div>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn primary" type="submit" id="send">Poslať a dohodnúť ukážku</button>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+        <p class="small" style="margin:0">Kontakt použijeme len na to, aby sme sa vám ozvali.</p>
+      </div>
+      <div class="done" id="done" hidden>
+        <div class="ok" aria-hidden="true">✓</div>
+        <h3>Ďakujeme, správa je odoslaná</h3>
+        <p class="sub" style="margin:10px auto 0">Ozveme sa čo najskôr. Medzitým si môžete vyskúšať <a href="../chat.html?b=3" target="_blank" rel="noopener">rezerváciu v demo barbershope</a>.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top">LeadPilot</a>
+      <p>AI recepcia, rezervácie a appky pre prevádzky na Slovensku a v Česku. Databáza beží v EÚ a chat sa zákazníkom vždy predstaví ako AI.</p>
+    </div>
+    <div class="fl">
+      <a href="tel:+421915801717">+421 915 801 717</a>
+      <a href="mailto:a.zgabur@icloud.com">a.zgabur@icloud.com</a>
+      <a href="../demo.html">Všetky ukážky</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // nav border
+  const nav = $('#nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // hero chat
+  const msgs = $$('#msgs .m'), typing = $('#typing'), notif = $('#notif'), s1 = $('#s1'), pclock = $('#pclock');
+  let timers = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    msgs.forEach(m => m.classList.remove('show')); typing.classList.remove('show'); notif.classList.remove('show'); s1.classList.remove('pick'); pclock.textContent = '22:47';
+    if (reduce) { msgs.forEach(m => m.classList.add('show')); s1.classList.add('pick'); notif.classList.add('show'); return; }
+    at(500, () => msgs[0].classList.add('show'));
+    at(1200, () => typing.classList.add('show'));
+    at(2500, () => { typing.classList.remove('show'); msgs[1].classList.add('show'); });
+    at(3900, () => s1.classList.add('pick'));
+    at(4300, () => msgs[2].classList.add('show'));
+    at(4900, () => typing.classList.add('show'));
+    at(5900, () => { typing.classList.remove('show'); msgs[3].classList.add('show'); pclock.textContent = '22:48'; });
+    at(6900, () => notif.classList.add('show'));
+  }
+  const heroObs = new IntersectionObserver(es => { if (es[0].isIntersecting) { play(); heroObs.disconnect(); } }, { threshold: .25 });
+  heroObs.observe($('.phone'));
+  $('#replay').addEventListener('click', play);
+
+  // calculator
+  const r1 = $('#r1'), r2 = $('#r2'), r3 = $('#r3');
+  const fmt = n => Math.round(n).toLocaleString('sk-SK') + ' €';
+  function calc() {
+    [r1, r2, r3].forEach(r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'));
+    $('#o1').textContent = r1.value; $('#o2').textContent = r2.value + ' %'; $('#o3').textContent = r3.value + ' €';
+    const lost = r1.value * 4.3 * (r2.value / 100) * r3.value;
+    $('#lost').textContent = fmt(lost); $('#saved').textContent = fmt(lost / 4);
+  }
+  [r1, r2, r3].forEach(r => r.addEventListener('input', calc)); calc();
+
+  // segments
+  const SEG = {
+    barber: { h: 'Barbershop so šéfom a tímom', p: 'Zákazník si vyberie barbera aj čas, šéf vidí celý tím a každý barber svoje termíny a tržbu.',
+      l: ['Výber barbera alebo „ktokoľvek voľný“', 'Tržba po barberoch a štatistiky tímu', 'Fotky strihov v histórii zákazníka', 'Body, odmeny a „priveď kamaráta“', 'QR plagát k pokladni a nálepky na zrkadlo'],
+      t: [['Rezervácia ako zákazník', 'chat demo barbershopu', '../chat.html?b=3'], ['Appka šéfa', 'prihlási sa ako Marek', '../?demo=marek'], ['Appka barbera', 'prihlási sa ako Filip', '../?demo=filip'], ['Appka zákazníka', 'body, odmeny a história', '../ucet.html?t=4ca63161608952430e8aa999fc5749e4']] },
+    detail: { h: 'Detailing a autoservis', p: 'Rezervácia sa pýta, aké auto príde, a systém nepustí dve autá na jeden čas. Ideálne, keď robíte sám a máte ruky v pene.',
+      l: ['Otázka na auto pri rezervácii', 'Prestávka medzi službami na prípravu', 'Fotky auta a poznámka k zákazníkovi', 'Opakované termíny pre stálych klientov', 'Upozornenie do mobilu pri každej objednávke'],
+      t: [['Objednávka ako zákazník', 'chat demo detailingu', '../chat.html?b=4'], ['Appka majiteľa', 'prihlási sa ako Jakub', '../?demo=jakub'], ['Appka zákazníka', 'história áut a fotky', '../ucet.html?t=a82d12b9221074f7ada4344e2053b165']] },
+    beauty: { h: 'Kozmetika, nechty a salóny', p: 'Dlhšie služby, stále klientky a poznámky, na ktoré sa nesmie zabudnúť. Všetko na jednom mieste.',
+      l: ['Rôzna dĺžka služieb a prestávky medzi nimi', 'Poznámky ku klientke (alergie, obľúbené farby)', 'Fotky výsledku v appke klientky', 'Akcie a odmeny pre stále klientky', 'Rezervácia z Instagramu cez odkaz'],
+      t: null },
+    events: { h: 'Výjazdy, kurzy a akcie', p: 'Nerezervuje sa čas, ale miesto na akcii s obmedzenou kapacitou. Systém postráži, aby sa nepredalo viac miest, ako máte.',
+      l: ['Termíny akcií a voľné miesta', 'Údaje účastníkov podľa toho, čo potrebujete', 'Čakací zoznam, keď je plno', 'Zoznam účastníkov na tlač alebo export', 'Hromadná správa všetkým prihláseným'],
+      t: null, soon: true }
+  };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function seg(k) {
+    const d = SEG[k];
+    $$('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.seg === k)));
+    const tryHtml = d.t
+      ? `<div class="trybox"><h4>Vyskúšajte si to naživo</h4><p>Ukážková firma s vymyslenými údajmi. Pokojne si zarezervujte termín.</p><div class="trylinks">${d.t.map(([a, b, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${esc(a)}<br><small>${esc(b)}</small></span><span aria-hidden="true">↗</span></a>`).join('')}</div></div>`
+      : `<div class="trybox"><h4>${d.soon ? 'Pripravujeme' : 'Ukážku pripravíme pre vás'}</h4><p>${d.soon ? 'Systém pre akcie s kapacitou práve staviame. Ak organizujete výjazdy alebo kurzy, ozvite sa a postavíme ho s vami.' : 'Pošlite nám cenník a za pár dní si vyskúšate ukážku s vašimi službami.'}</p><div class="trylinks"><a href="#kontakt"><span>Chcem ukážku<br><small>napíšte nám pár slov</small></span><span aria-hidden="true">↓</span></a></div></div>`;
+    $('#seg').innerHTML = `<div><h3>${esc(d.h)}${d.soon ? '<span class="soon">pripravujeme</span>' : ''}</h3><p class="lead">${esc(d.p)}</p><ul class="checks">${d.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${tryHtml}`;
+  }
+  $$('.tabs button').forEach(b => b.addEventListener('click', () => seg(b.dataset.seg)));
+  $('.tabs').addEventListener('keydown', e => {
+    if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    const bs = $$('.tabs button'), i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true');
+    const n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.focus(); seg(n.dataset.seg);
+  });
+  seg('barber');
+
+  // brand playground
+  const mini = $('#mini'), fname = $('#fname');
+  function initials(s) { const w = s.trim().split(/\s+/).filter(Boolean); return ((w[0] || 'B')[0] + (w[1] ? w[1][0] : (w[0] || 'S')[1] || '')).toUpperCase(); }
+  function setName() { const v = fname.value.trim() || 'Barber Snina'; $('#mname').textContent = v; $('#mlogo').textContent = initials(v); }
+  fname.addEventListener('input', setName);
+  function setColor(c, btn) { mini.style.setProperty('--b', c); $$('.swatches button').forEach(b => b.setAttribute('aria-pressed', String(b === btn))); }
+  $$('.swatches button').forEach(b => b.addEventListener('click', () => setColor(b.dataset.c, b)));
+  $('#cpick').addEventListener('input', e => setColor(e.target.value, null));
+
+  // lead form
+  const URL_ = 'https://cxgjwxajmnbvmojefxqz.supabase.co/rest/v1/rpc/lp_web_signup';
+  const KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
+  const f = $('#lead'), msg = $('#msg'), btn = $('#send');
+  const ERR = { name: 'Doplňte prosím meno.', contact: 'Nechajte nám telefón alebo e-mail, aby sme sa vám vedeli ozvať.', email: 'E-mail nemá správny tvar.', phone: 'Telefónne číslo nemá správny tvar.', busy: 'Práve je tu veľa správ. Skúste to o chvíľu alebo nám zavolajte.' };
+  const fail = t => { msg.className = 'msg err'; msg.textContent = t; };
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (f.elements.website.value) return;
+    const v = k => (f.elements[k].value || '').trim();
+    const body = { p_name: v('name'), p_business: v('business'), p_segment: v('segment'), p_phone: v('phone'), p_email: v('email'), p_message: v('message'), p_source: new URLSearchParams(location.search).get('ref') || 'web' };
+    if (body.p_name.length < 2) { fail(ERR.name); f.elements.name.focus(); return; }
+    if (!body.p_phone && !body.p_email) { fail(ERR.contact); f.elements.phone.focus(); return; }
+    btn.disabled = true; btn.textContent = 'Posielam…'; msg.textContent = '';
+    try {
+      const r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await r.json();
+      if (!r.ok) throw new Error(res.message || r.status);
+      if (res === 'ok' || res === 'dup') { $('#fields').hidden = true; $('#done').hidden = false; return; }
+      fail(ERR[res] || 'Správu sa nepodarilo odoslať. Zavolajte nám prosím na +421 915 801 717.');
+    } catch (err) { fail('Správu sa nepodarilo odoslať. Skontrolujte pripojenie alebo nám napíšte na WhatsApp.'); }
+    btn.disabled = false; btn.textContent = 'Poslať a dohodnúť ukážku';
+  });
+})();
+</script>
+</body>
+</html>
