@@ -24,6 +24,7 @@ button{cursor:pointer}
 .back{flex:none;width:40px;height:40px;margin-left:-6px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--ink);display:grid;place-items:center;padding:0}
 .back svg{width:22px;height:22px}
 .again{display:grid;gap:8px;width:100%;max-width:320px;margin:4px auto 0}
+.embed header{padding:14px 14px 12px}.embed .logo{width:44px;height:44px;font-size:20px}.embed #addr{display:none}
 .aitag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;white-space:nowrap}
 header{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 16px;border-bottom:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--acc) 22%, transparent) 0%, transparent 55%), var(--paper)}
 .top{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}
@@ -154,6 +155,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   const TZ = 'Europe/Prague';
   const BIZ = parseInt(new URLSearchParams(location.search).get('b') || '3', 10);
   const KEY = 'lp-chat2-' + BIZ;
+  const EMBED = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window; // bublina na webe klienta
   const $ = s => document.querySelector(s);
   const feed = $('#feed');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -419,7 +421,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       <div class="cal"><a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Pridať do kalendára</a><a class="cta ghost" href="${esc(google)}" target="_blank" rel="noopener">Google kalendár</a></div>
       <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>
       <div class="acc-slot"></div>
-      <div class="again"><button type="button" class="cta ghost js-home">← ${T('Späť do appky', 'Späť do appky')}</button></div>`, 'done in');
+      <div class="again"><button type="button" class="cta ghost js-home">${EMBED ? '✕ Zavrieť' : '← ' + T('Späť do appky', 'Späť do appky')}</button></div>`, 'done in');
     store.doneAt = Date.now(); save();
     accountLink();
   }
@@ -437,7 +439,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     }
     if (tok && tok !== 'ask' && /^[a-f0-9]{32,}$/.test(tok)) {
       try { const a = JSON.parse(localStorage.getItem('lp-accounts') || '{}'); a[BIZ] = tok; localStorage.setItem('lp-accounts', JSON.stringify(a)); } catch (e) {}
-      slot.innerHTML = `<a class="cta ghost acclink" href="ucet.html?t=${tok}">👤 ${T('Tvoj účet – termíny a história', 'Váš účet – termíny a história')} →</a>`;
+      slot.innerHTML = `<a class="cta ghost acclink" href="ucet.html?t=${tok}"${EMBED ? ' target="_blank" rel="noopener"' : ''}>👤 ${T('Tvoj účet – termíny a história', 'Váš účet – termíny a história')} →</a>`;
     } else if (tok === 'ask') {
       slot.innerHTML = `<p class="small">👤 ${T('Odkaz na svoj účet s históriou a fotkami dostaneš pri návšteve.', 'Odkaz na svoj účet s históriou a fotkami dostanete pri návšteve.')}</p>`;
     }
@@ -529,7 +531,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       // po rezervácii (do 12 h) ukáž rozhovor + možnosť novej rezervácie; rozrobený alebo starý rozhovor začni nanovo
       if (store.doneAt && Date.now() - store.doneAt < 12 * 3600e3) {
         store.log.forEach(m => bubble(m.role, m.text, false));
-        if (ok) block(`<div class="again"><button type="button" class="cta js-new">➕ ${T('Nová rezervácia', 'Nová rezervácia')}</button><button type="button" class="cta ghost js-home">← ${T('Späť do appky', 'Späť do appky')}</button></div>`, 'in');
+        if (ok) block(`<div class="again"><button type="button" class="cta js-new">➕ ${T('Nová rezervácia', 'Nová rezervácia')}</button><button type="button" class="cta ghost js-home">${EMBED ? '✕ Zavrieť' : '← ' + T('Späť do appky', 'Späť do appky')}</button></div>`, 'in');
         return;
       }
       store = { session: newSession(), log: [], pick: {}, ...(store.contact ? { contact: store.contact } : {}), ...(store.ref ? { ref: store.ref } : {}) }; save();
@@ -549,11 +551,17 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   $('#reset').addEventListener('click', restart);
   // späť do appky barbershopu / účtu zákazníka (v appke z plochy nie je tlačidlo Späť prehliadača)
   function goHome() {
+    if (EMBED) { window.parent.postMessage({ lp: 'close' }, '*'); return; }
     let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin && !/chat\.html/.test(document.referrer); } catch (e) {}
     if (same && history.length > 1) { history.back(); setTimeout(() => { location.href = 'app.html?b=' + BIZ; }, 600); return; }
     location.href = 'app.html?b=' + BIZ;
   }
   $('#back').addEventListener('click', goHome);
+  if (EMBED) {
+    document.documentElement.classList.add('embed');
+    $('#back').setAttribute('aria-label', 'Zavrieť');
+    $('#back').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  }
   feed.addEventListener('click', e => { if (e.target.closest('.js-home')) goHome(); else if (e.target.closest('.js-new')) restart(); });
   start(false);
 })();
