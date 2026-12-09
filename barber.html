@@ -110,6 +110,35 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .pscen .t{font:italic 600 16px Fraunces;color:var(--mut)}
 .pscen ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
 .pscen .res{margin-top:14px;font:700 19px/1.3 Fraunces}
+/* cenník */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+.plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 22px;display:flex;flex-direction:column;gap:14px}
+.plan.top{border-color:var(--acc);background:linear-gradient(170deg,rgba(200,162,74,.14),var(--card) 55%);box-shadow:0 0 0 1px var(--acc) inset}
+.plan .badge{position:absolute;top:-12px;left:22px;background:var(--acc);color:#16130e;font:800 12px/1 Archivo;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:7px 11px}
+.plan .nm{font:700 28px/1 Fraunces}
+.plan .for{color:var(--mut);font-size:14px;margin-top:4px}
+.plan .say{font:italic 600 16px/1.35 Fraunces;color:var(--acc2)}
+.plan .pr{display:flex;align-items:baseline;gap:6px}
+.plan .pr b{font:700 46px/1 Fraunces;letter-spacing:-.02em}
+.plan .pr span{color:var(--mut);font-size:15px}
+.plan .setup{font-size:14px;color:var(--mut);padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.plan .setup b{color:var(--ink)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px}
+.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
+.plan li::before{content:"✓";color:var(--acc);font-weight:800}
+.plan li.inc{color:var(--mut)}
+.plan li.inc::before{content:"＋"}
+.plan li em{font-style:normal;font-size:12px;font-weight:700;color:#16130e;background:var(--acc2);border-radius:6px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.plan .pick{margin-top:auto;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:700}
+.plan.top .pick{background:var(--acc);color:#16130e;border-color:var(--acc)}
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:900px){.extras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.extras{grid-template-columns:1fr}}
+.extra{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:15px;color:var(--mut)}
+.extra b{display:block;color:var(--ink);font:700 18px/1.25 Fraunces;margin-bottom:4px}
+.extra.pilot{border-style:dashed;border-color:var(--acc);background:linear-gradient(160deg,rgba(200,162,74,.12),rgba(200,162,74,.02))}
+.pnote{margin-top:14px;color:var(--mut);font-size:14px}
 footer{color:var(--mut);font-size:13px;padding:22px 0 40px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){.rv{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}.rv.on{opacity:1;transform:none}}
 </style>
@@ -124,6 +153,7 @@ footer{color:var(--mut);font-size:13px;padding:22px 0 40px;display:flex;justify-
   <div class="ctas">
     <a class="cta" href="#skus">Vyskúšajte to →</a>
     <a class="cta ghost" href="#kolko">Koľko vám uteká?</a>
+    <a class="cta ghost" href="#cennik">Cenník</a>
   </div>
 </header>
 
@@ -237,7 +267,74 @@ Strih + brada · zajtra 10:00 · ✂ Filip
   </div>
 </section>
 
-<section class="final rv">
+<section id="cennik" class="rv">
+  <h2>Tri balíky. <em>Tri rôzne problémy.</em></h2>
+  <p class="sub">Štart zachráni rezervácie, ktoré vám dnes utekajú. Profi zariadi, aby sa zákazníci vracali a vy ste mali prehľad o tíme. Premium vám aktívne plní kalendár.</p>
+  <div class="plans">
+    <div class="plan">
+      <div><div class="nm">Štart</div><div class="for">pre barbera, ktorý strihá sám</div></div>
+      <div class="say">„Nikto mi už neutečie, aj keď nedvíham.“</div>
+      <div><div class="pr"><b>69 €</b><span>/ mesiac</span></div><div class="setup">+ nastavenie <b>199 €</b> jednorazovo</div></div>
+      <ul>
+        <li>AI recepcia 24/7 – odpovie aj zarezervuje</li>
+        <li>Appka pre majiteľa: kalendár, zákazníci, štatistiky</li>
+        <li>Upozornenie do mobilu pri každej rezervácii</li>
+        <li>QR kód, plagát a nálepky na tlač</li>
+        <li>Rezervačné tlačidlo na váš web</li>
+        <li>Pripomienka zákazníkovi deň pred termínom</li>
+        <li>Účet zákazníka: termíny, zrušenie, história</li>
+        <li>Blokovanie času, čakací zoznam, schvaľovanie</li>
+        <li>Ochrana pred zneužitím</li>
+      </ul>
+      <a class="pick" href="#kontakt">Chcem Štart</a>
+    </div>
+    <div class="plan top">
+      <span class="badge">Najčastejšia voľba</span>
+      <div><div class="nm">Profi</div><div class="for">pre barbershop s tímom 2–5 ľudí</div></div>
+      <div class="say">„Zákazníci sa vracajú a vidím, kto koľko robí.“</div>
+      <div><div class="pr"><b>149 €</b><span>/ mesiac</span></div><div class="setup">+ nastavenie <b>349 €</b> jednorazovo</div></div>
+      <ul>
+        <li class="inc">Všetko zo Štartu</li>
+        <li>Appka pre každého barbera</li>
+        <li>Mesačný prehľad: tržba, noví a vracajúci sa zákazníci, najlepší barber</li>
+        <li>Appka pre zákazníkov vo vašich farbách</li>
+        <li>Fotky strihov a porovnanie pred / po</li>
+        <li>Upozornenia zákazníkom (potvrdenie, presun, body, akcie)</li>
+        <li>Vernostný program: body, odmeny, kupóny</li>
+        <li>Priveď kamaráta, narodeninový bonus, 2× body vo vybrané dni</li>
+      </ul>
+      <a class="pick" href="#kontakt">Chcem Profi</a>
+    </div>
+    <div class="plan">
+      <div><div class="nm">Premium</div><div class="for">pre barbershop, ktorý chce rásť</div></div>
+      <div class="say">„Systém mi sám zháňa zákazníkov a plní kalendár.“</div>
+      <div><div class="pr"><b>279 €</b><span>/ mesiac</span></div><div class="setup">+ nastavenie <b>690 €</b> jednorazovo</div></div>
+      <ul>
+        <li class="inc">Všetko z Profi</li>
+        <li>Last-minute voľné termíny – keď niekto zruší, stálym zákazníkom príde akcia</li>
+        <li>„Chýbaš nám“ – zákazníkom, ktorí dlho neprišli</li>
+        <li>Hromadné kampane jedným ťuknutím</li>
+        <li>Žiadosť o Google recenziu po návšteve</li>
+        <li>SMS a e-mailové pripomienky (300 SMS v cene)</li>
+        <li>Report v peniazoch – koľko vám LeadPilot zarobil</li>
+        <li>Vlastná adresa, napr. rezervacie.vasbarbershop.sk</li>
+        <li>Osobný manažér – raz mesačne doladíme systém</li>
+        <li><span>WhatsApp a Instagram <em>čoskoro</em></span></li>
+        <li><span>Zálohy kartou pri rezervácii <em>čoskoro</em></span></li>
+      </ul>
+      <a class="pick" href="#kontakt">Chcem Premium</a>
+    </div>
+  </div>
+  <div class="extras">
+    <div class="extra pilot"><b>Prvé barbershopy</b>Nastavenie zadarmo a prvé 3 mesiace za polovicu – výmenou za vašu spätnú väzbu.</div>
+    <div class="extra"><b>Ročná platba</b>Zaplatíte 10 mesiacov, 2 máte zadarmo.</div>
+    <div class="extra"><b>Väčší tím</b>Každý ďalší barber nad 5 ľudí +15 € mesačne.</div>
+    <div class="extra"><b>Vernostný program k Štartu</b>+29 € mesačne.</div>
+  </div>
+  <p class="pnote">Ceny sú bez DPH.</p>
+</section>
+
+<section id="kontakt" class="final rv">
   <h2>Chcete to pre svoj barbershop?</h2>
   <p class="sub">Nastavím to s vaším cenníkom, barbermi a hodinami – a uvidíte to v akcii na vlastných zákazníkoch.</p>
   <a class="cta" href="chat.html?b=3">Najprv si to vyskúšam →</a>
@@ -257,7 +354,7 @@ Strih + brada · zajtra 10:00 · ✂ Filip
     const m = a * 4.3 * (b / 100) * c;
     $('#out').textContent = eur(m);
     $('#yr').textContent = 'to je asi ' + eur(m * 12) + ' za rok';
-    const save = Math.max(1, Math.ceil(100 / c));
+    const save = Math.max(1, Math.ceil(149 / c));
     $('#pay').innerHTML = `Stačí zachrániť <b>${save === 1 ? '1 strih' : save + (save < 5 ? ' strihy' : ' strihov')} mesačne</b> a LeadPilot sa vám zaplatí.`;
   }
   ['#c1', '#c2', '#c3'].forEach(id => $(id).addEventListener('input', calc));
