@@ -242,7 +242,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     await wait(200);
     bubble('q', T('Čo si dáš?', 'O akú službu máte záujem?'), false);
     const el = block(info.services.map(s => `<button class="svc" data-id="${s.id}">
-        <span><b>${esc(s.name)}</b><small>${esc(s.duration_minutes)} min</small></span><span class="price">${esc(eur(s.price_from))}</span></button>`).join(''), 'svcs');
+        <span><b>${esc(s.name)}</b><small>${esc(s.duration_minutes)} min${s.avail ? ' · ' + esc(availText(s.avail)) : ''}</small></span><span class="price">${esc(eur(s.price_from))}</span></button>`).join(''), 'svcs');
     el.addEventListener('click', async e => {
       const b = e.target.closest('.svc'); if (!b || el.classList.contains('picked')) return;
       const s = info.services.find(x => String(x.id) === b.dataset.id);
@@ -266,6 +266,13 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     if (!Object.keys(out).length) [1, 2, 3, 4, 5].forEach(d => out[d] = [9 * 60, 18 * 60]);
     return out;
   }
+  // služba len v určitých dňoch / časoch (nastavuje šéf): {days:[1..7 (po..ne)], from:'08:00', to:'12:00'}
+  const curSvc = () => info.services.find(x => x.name === store.pick.service) || {};
+  const DN = ['', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+  const hm2m = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const availDayOk = (a, wd) => !a || !(a.days || []).length || a.days.includes(wd === 0 ? 7 : wd);
+  const availTimeOk = (a, m) => { if (!a) return true; const f = hm2m(a.from), t = hm2m(a.to); return (f == null || m >= f) && (t == null || m <= t); };
+  const availText = a => { if (!a) return ''; const d = (a.days || []).length ? a.days.map(i => DN[i]).join(', ') : ''; const t = a.from && a.to ? a.from + '–' + a.to : a.from ? 'od ' + a.from : a.to ? 'do ' + a.to : ''; return 'len ' + [d, t].filter(Boolean).join(' · '); };
   function closedDays() { const o = parseHours(); return [0, 1, 2, 3, 4, 5, 6].filter(d => !o[d]); }
   function pragueDate(dayKey, minutes) {
     const [y, mo, d] = dayKey.split('-').map(Number);
@@ -282,8 +289,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     for (let i = 0; i < 10; i++) days.push(new Date(Date.now() + i * 864e5));
     const el = block(days.map((d, i) => {
       const label = i === 0 ? 'dnes' : i === 1 ? 'zajtra' : fmt(d, { weekday: 'short' });
-      const off = closed.includes(weekday(d));
-      return `<button class="day" data-i="${i}" ${off ? 'disabled title="zatvorené"' : ''}><small>${esc(label)}</small><b>${esc(fmt(d, { day: 'numeric' }))}</b><small>${off ? 'zatv.' : esc(fmt(d, { month: 'short' }))}</small></button>`;
+      const off = closed.includes(weekday(d)), na = !off && !availDayOk(curSvc().avail, weekday(d));
+      return `<button class="day" data-i="${i}" ${off || na ? `disabled title="${off ? 'zatvorené' : 'služba v tento deň nie je'}"` : ''}><small>${esc(label)}</small><b>${esc(fmt(d, { day: 'numeric' }))}</b><small>${off ? 'zatv.' : na ? '—' : esc(fmt(d, { month: 'short' }))}</small></button>`;
     }).join(''), 'days');
     el.addEventListener('click', async e => {
       const b = e.target.closest('.day'); if (!b || b.disabled || el.classList.contains('picked')) return;
@@ -316,6 +323,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       for (let m = Math.ceil(hours[0] / 30) * 30; m + dur <= hours[1]; m += 30) {
         const st0 = pragueDate(dayKey, m), en0 = new Date(+st0 + dur * 60000);
         if (+st0 < Date.now() + 30 * 60000) continue;
+        if (!availTimeOk(svc.avail, m)) continue;
         const free = staffIds.some(sid => !busyList.some(b => (sid === null || b.staff_id === sid) && new Date(b.start) < en0 && new Date(b.end) > st0));
         if (free) slots.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
       }
@@ -398,6 +406,10 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
         again(); form.querySelector('.ferr').textContent = T(`Už máš ${res.max} budúce termíny. Keď jeden prebehne, môžeš si dať ďalší – alebo nám zavolaj.`, `Už máte ${res.max} budúce termíny. Keď jeden prebehne, môžete si dať ďalší – alebo nám zavolajte.`);
       } else if (res && res.reason === 'blocked') {
         again(); form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.');
+      } else if (res && res.reason === 'avail') {
+        again(); form.classList.add('picked');
+        await aiSay(T('Túto službu v tento čas nerobíme 😕 Vyber si prosím iný termín.', 'Túto službu v tento čas neposkytujeme. Vyberte si prosím iný termín.'));
+        stepDay();
       } else if (res && res.reason === 'time') {
         again(); form.querySelector('.ferr').textContent = T('Tento čas už prešiel – vyber si prosím iný.', 'Tento čas už prešiel – vyberte si prosím iný.');
       } else {

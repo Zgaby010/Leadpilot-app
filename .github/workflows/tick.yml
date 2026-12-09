@@ -1,8 +1,9 @@
-# Plánovač LeadPilot: večer pripomienky termínov na zajtra, v noci obnovenie demo dát.
+# Plánovač LeadPilot: ráno narodeniny, večer pripomienky termínov na zajtra, v noci obnovenie demo dát.
 # Volá edge funkciu „tick“ (Supabase). Čas je v UTC (Praha = UTC+1, v lete +2).
 name: LeadPilot plánovač
 on:
   schedule:
+    - cron: '10 7,8 * * *'       # ráno – narodeniny (funkcia pustí od 8:00 Praha)
     - cron: '5,35 16-20 * * *'   # večer – pripomienky (funkcia pustí len od 17:00 Praha)
     - cron: '20 1,2 * * *'       # v noci – demo dáta (funkcia pustí len 1:00–5:00 Praha)
   workflow_dispatch:

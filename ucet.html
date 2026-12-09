@@ -148,6 +148,19 @@ h2 small{font:400 13px/1 Archivo;color:var(--mut)}
 .vcard .code{font-size:34px}
 .vcard p{margin:0;font-size:13px;color:var(--mut)}
 .vcard .x{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline}
+.loy .dbl{position:relative;z-index:1;margin-top:8px;display:inline-block;font-size:12px;font-weight:800;background:rgba(0,0,0,.16);border-radius:99px;padding:4px 10px}
+.bday{margin-top:14px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card));border-radius:20px;padding:16px;display:grid;gap:10px}
+.bday b{font:700 18px/1.2 Fraunces}.bday p{margin:0;color:var(--mut);font-size:14px}
+.bday .row{display:flex;gap:8px}.bday input{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);font:inherit;color-scheme:dark}
+.bday .row .cta{width:auto;padding:12px 18px}
+.ba{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:12px;margin-bottom:14px}
+.ba .t{font-size:13px;color:var(--mut);margin:0 2px 8px}.ba .t b{color:var(--ink)}
+.ba .pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ba button{position:relative;border:0;padding:0;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--card2)}
+.ba img{width:100%;height:100%;object-fit:cover;display:block}
+.kind{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.66);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;text-transform:uppercase;letter-spacing:.06em}
+.kind.after{background:var(--acc);color:var(--accInk)}
+.thumbs button{position:relative}
 .used{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mut);padding:10px 2px;border-bottom:1px solid var(--line)}
 .refer{margin-top:14px;border-radius:22px;padding:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 18%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));display:grid;gap:10px}
 .refer b{font:700 20px/1.15 Fraunces}
@@ -248,6 +261,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   const chatUrl = (extra = {}) => 'chat.html?' + new URLSearchParams({ b: D.business.id, ...(D.customer.name ? { n: D.customer.name } : {}), ...(D.customer.phone ? { p: D.customer.phone } : {}), ...extra });
   const avatar = (name, photo, color) => `<span class="av" style="background:${esc(color || '#555')}">${photo ? `<img src="${esc(photo)}" alt="">` : esc(initials(name))}</span>`;
   const L = () => D.loyalty;
+  const KIND = { before: 'Pred', after: 'Po' };
+  const DAY_IN = ['', 'v pondelok', 'v utorok', 'v stredu', 'vo štvrtok', 'v piatok', 'v sobotu', 'v nedeľu'];
+  const todayDow = () => { const d = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', weekday: 'short' }).format(new Date()); return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(d) + 1; };
+  const dblDays = () => ((L() && L().double_days) || []).map(Number).filter(n => n >= 1 && n <= 7).sort();
+  const dblText = () => { const d = dblDays(); if (!d.length) return ''; const t = d.map(n => DAY_IN[n]); return (t.length > 1 ? t.slice(0, -1).join(', ') + ' a ' + t[t.length - 1] : t[0]); };
+  const visitPts = v => Math.floor((v.price || 0) * (L() ? L().per_eur : 0)) * (v.mult || 1);
   const nextReward = () => { const l = L(); if (!l) return null; return (l.rewards || []).find(r => r.points > l.balance) || null; };
   const affordable = () => { const l = L(); return l ? (l.rewards || []).filter(r => r.points <= l.balance) : []; };
   const activeVouchers = () => (L()?.vouchers || []).filter(v => v.status === 'active');
@@ -287,6 +306,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       <div class="big">${l.balance}<small>${plural(l.balance, 'bod', 'body', 'bodov')}</small></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="goal">${goal}</div>
+      ${dblDays().length ? `<div class="dbl">🔥 ${dblDays().includes(todayDow()) ? 'Dnes 2× body!' : cap(dblText()) + ' 2× body'}</div>` : ''}
     </${link ? 'a' : 'div'}>`;
   }
 
@@ -299,6 +319,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     if (!(D.offers || []).length) return '';
     return `<h2>${T('Pre teba', 'Pre vás')} <small>${D.offers.length} ${plural(D.offers.length, 'akcia', 'akcie', 'akcií')}</small></h2>
       <div class="offers">${D.offers.map(o => `<article class="offer"><span class="tag">Akcia</span><b>${esc(o.title)}</b>${o.body ? `<p>${esc(o.body)}</p>` : ''}${o.valid_until ? `<small>platí do ${esc(fmt(o.valid_until + 'T12:00:00Z', { day: 'numeric', month: 'numeric' }))}</small>` : ''}</article>`).join('')}</div>`;
+  }
+
+  function bdayCard() {
+    const l = L(); if (!l || !(l.birthday_bonus > 0) || D.customer.birthday) return '';
+    return `<div class="bday"><b>🎂 ${T('Kedy máš narodeniny?', 'Kedy máte narodeniny?')}</b>
+      <p>${T('Na narodeniny od nás dostaneš', 'Na narodeniny od nás dostanete')} <b style="font:inherit;color:var(--acc)">+${l.birthday_bonus} ${plural(l.birthday_bonus, 'bod', 'body', 'bodov')}</b> ${T('ako darček.', 'ako darček.')}</p>
+      <div class="row"><input type="date" max="${new Date(Date.now() - 5 * 365 * 864e5).toISOString().slice(0, 10)}" min="1920-01-01" aria-label="Dátum narodenia"><button class="cta" data-act="bday-save">Uložiť</button></div></div>`;
   }
 
   function referBlock() {
@@ -326,6 +353,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       <button class="tile" data-tab="galeria"><span class="ic">📸</span><b>${isBarber() ? 'Moje strihy' : 'Fotky auta'}</b><span>${photos.length ? photos.length + ' ' + plural(photos.length, 'fotka', 'fotky', 'fotiek') : 'pribudnú po návšteve'}</span></button>
     </div>`;
     h += pushCard();
+    h += bdayCard();
     h += offersBlock();
     if (L() && L().ref_bonus > 0) h += referBlock();
     if (D.upcoming.length > 1) h += `<h2>Ďalšie termíny</h2>` + D.upcoming.slice(1).map(x => nextCard(x, false)).join('');
@@ -400,9 +428,12 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     h += `<h2>Ako získať body</h2><div class="how">
       <div><span class="ic">${isBarber() ? '✂️' : '🧽'}</span><span>Za každú návštevu: <b>${Number(l.per_eur) === 1 ? '1 € = 1 bod' : '1 € = ' + l.per_eur + ' b'}</b></span></div>
       ${l.ref_bonus > 0 ? `<div><span class="ic">👯</span><span>${T('Priveď kamaráta', 'Priveďte kamaráta')}: <b>+${l.ref_bonus} b</b> ${T('pre teba aj preňho', 'pre vás aj preňho')}</span></div>` : ''}
+      ${dblDays().length ? `<div><span class="ic">🔥</span><span>${cap(dblText())}: <b>2× body</b> za návštevu</span></div>` : ''}
+      ${l.birthday_bonus > 0 ? `<div><span class="ic">🎂</span><span>Na narodeniny: <b>+${l.birthday_bonus} b</b> ${D.customer.birthday ? '(' + esc(fmt(D.customer.birthday + 'T12:00:00Z', { day: 'numeric', month: 'numeric' })) + ')' : `– <a href="#" data-act="bday-ask" style="color:var(--acc)">${T('zadaj dátum', 'zadajte dátum')}</a>`}</span></div>` : ''}
       ${(D.offers || []).length ? `<div><span class="ic">🔥</span><span>${T('Sleduj akcie na Domove – občas dávame body navyše', 'Sledujte akcie na Domove – občas dávame body navyše')}</span></div>` : ''}
     </div>`;
     if (l.ref_bonus > 0) h += referBlock();
+    if ((l.bonuses || []).length) h += `<h2>Bonusy navyše</h2>` + l.bonuses.map(x => `<div class="used"><span>${x.points > 0 ? '+' : ''}${x.points} b · ${esc(x.reason || 'bonus')}</span><span>${esc(fmt(x.at, { day: 'numeric', month: 'numeric', year: 'numeric' }))}</span></div>`).join('');
     const used = (l.vouchers || []).filter(v => v.status === 'used');
     if (used.length) h += `<h2>Použité kupóny</h2>` + used.map(v => `<div class="used"><span>✓ ${esc(v.name)}</span><span>${v.used_at ? esc(fmt(v.used_at, { day: 'numeric', month: 'numeric', year: 'numeric' })) : ''}</span></div>`).join('');
     h += `<p class="more" style="margin-top:20px">Získané spolu: ${pts(l.earned)} · minuté: ${pts(l.spent)}</p>`;
@@ -416,10 +447,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       const idx = photos.findIndex(p => (v.photos || [])[0] === p.u);
       return `<article class="visit">
         <div class="d">${esc(cap(fmt(v.start, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })))}</div>
-        <div class="s"><b>${esc(v.service || 'Návšteva')}</b>${v.price ? `<span>${esc(eur(v.price))}${L() ? ` · +${Math.floor(v.price * L().per_eur)} b` : ''}</span>` : ''}</div>
+        <div class="s"><b>${esc(v.service || 'Návšteva')}</b>${v.price ? `<span>${esc(eur(v.price))}${L() ? ` · +${visitPts(v)} b${(v.mult || 1) > 1 ? ' 🔥' : ''}` : ''}</span>` : ''}</div>
         ${v.staff ? `<div class="by">${isBarber() ? '✂️' : '🧽'} ${esc(v.staff)}${v.vehicle ? ' · 🚗 ' + esc(v.vehicle) : ''}</div>` : ''}
         ${v.note ? `<div class="quote"><small>${v.staff ? esc(v.staff) + ' si zapísal' : 'Poznámka'}</small>${esc(v.note)}</div>` : ''}
-        ${(v.photos || []).length ? `<div class="thumbs">${v.photos.map((u, i) => `<button data-photo="${idx + i}" aria-label="Zväčšiť fotku"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        ${(v.photos || []).length ? `<div class="thumbs">${v.photos.map((u, i) => `<button data-photo="${idx + i}" aria-label="Zväčšiť fotku"><img src="${esc(u)}" alt="" loading="lazy">${(v.kinds || [])[i] ? `<span class="kind ${v.kinds[i]}">${KIND[v.kinds[i]]}</span>` : ''}</button>`).join('')}</div>` : ''}
         <a class="again" href="${esc(chatUrl())}">↻ Chcem znova</a>
       </article>`;
     }).join('') : `<div class="empty"><span class="ic">🕘</span>Zatiaľ tu nič nie je – po prvej návšteve sa tu objaví.</div>`;
@@ -428,8 +459,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 
   function viewGaleria() {
     let h = `<h1>${isBarber() ? 'Moje strihy' : 'Fotky auta'}</h1><p class="sub">${photos.length ? photos.length + ' ' + plural(photos.length, 'fotka', 'fotky', 'fotiek') + ' · ' + T('ťukni pre zväčšenie', 'ťuknite pre zväčšenie') : ''}</p><div style="margin-top:16px">`;
+    const pairs = D.history.filter(v => (v.kinds || []).includes('before') && (v.kinds || []).includes('after'));
+    h += pairs.map(v => {
+      const bi = v.kinds.indexOf('before'), ai = v.kinds.indexOf('after');
+      const gi = u => photos.findIndex(p => p.u === u);
+      return `<div class="ba"><div class="t"><b>${esc(v.service || 'Návšteva')}</b> · ${esc(fmt(v.start, { day: 'numeric', month: 'long', year: 'numeric' }))}</div><div class="pair">
+        <button data-photo="${gi(v.photos[bi])}" aria-label="Fotka pred"><img src="${esc(v.photos[bi])}" alt="" loading="lazy"><span class="kind before">Pred</span></button>
+        <button data-photo="${gi(v.photos[ai])}" aria-label="Fotka po"><img src="${esc(v.photos[ai])}" alt="" loading="lazy"><span class="kind after">Po</span></button></div></div>`;
+    }).join('');
     h += photos.length
-      ? `<div class="gallery">${photos.map((p, i) => `<button data-photo="${i}" aria-label="Zväčšiť fotku"><img src="${esc(p.u)}" alt="" loading="lazy">${p.short ? `<small>${esc(p.short)}</small>` : ''}</button>`).join('')}</div>
+      ? `<div class="gallery">${photos.map((p, i) => `<button data-photo="${i}" aria-label="Zväčšiť fotku"><img src="${esc(p.u)}" alt="" loading="lazy">${p.k ? `<span class="kind ${p.k}">${KIND[p.k]}</span>` : ''}${p.short ? `<small>${esc(p.short)}</small>` : ''}</button>`).join('')}</div>
          ${isBarber() ? `<p class="more" style="margin-top:14px">${T('Tip: nabudúce ukáž barberovi fotku – „presne takto“.', 'Tip: nabudúce ukážte barberovi fotku – „presne takto“.')}</p>` : ''}`
       : `<div class="empty"><span class="ic">📸</span>${isBarber() ? T('Po strihu ti sem barber pridá fotku – nabudúce mu stačí ukázať „ako minule“.', 'Po strihu vám sem barber pridá fotku – nabudúce stačí ukázať „ako minule“.') : T('Po návšteve ti sem pridáme fotky auta – pred a po.', 'Po návšteve vám sem pridáme fotky auta – pred a po.')}</div>`;
     return h + '</div>';
@@ -440,7 +479,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     document.title = b.name || 'Môj účet';
     if (b.brand_color) document.documentElement.style.setProperty('--acc', b.brand_color);
     photos = [];
-    D.history.forEach(h => (h.photos || []).forEach(u => photos.push({ u, cap: `${cap(fmt(h.start, { day: 'numeric', month: 'long', year: 'numeric' }))} · ${h.service || ''}`, short: fmt(h.start, { day: 'numeric', month: 'numeric' }) })));
+    D.history.forEach(h => (h.photos || []).forEach((u, i) => { const k = (h.kinds || [])[i]; photos.push({ u, k, cap: `${k ? KIND[k] + ' · ' : ''}${cap(fmt(h.start, { day: 'numeric', month: 'long', year: 'numeric' }))} · ${h.service || ''}`, short: fmt(h.start, { day: 'numeric', month: 'numeric' }) }); }));
     (D.loose_photos || []).forEach(u => photos.push({ u, cap: '', short: '' }));
     const v = { domov: viewDomov, historia: viewHistoria, galeria: viewGaleria, odmeny: viewOdmeny }[tab]();
     const tb = (k, ic, l) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ''}><span class="ic">${ic}</span>${l}</button>`;
@@ -520,6 +559,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     if (act === 'share-ref') { shareRef(); return; }
     if (act === 'push-on') { pushOn(); return; }
     if (act === 'push-off') { pushOff(); return; }
+    if (act === 'bday-ask') { e.preventDefault(); go('domov'); setTimeout(() => { const i = document.querySelector('.bday input'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus(); } }, 50); return; }
+    if (act === 'bday-save') {
+      const v = t.closest('.bday').querySelector('input').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast(T('Vyber dátum narodenia.', 'Vyberte dátum narodenia.')); return; }
+      t.disabled = true;
+      try { const r = await call({ action: 'birthday', date: v }); toast(r.ok ? T('Uložené 🎂 Na narodeniny ti prídu body.', 'Uložené 🎂 Na narodeniny vám prídu body.') : 'Dátum sa nepodarilo uložiť.'); } catch (er) { toast('Nepodarilo sa spojiť.'); }
+      await load(true); return;
+    }
     if (act === 'unredeem') {
       if (!confirm(T('Zrušiť kupón? Body sa ti vrátia.', 'Zrušiť kupón? Body sa vám vrátia.'))) return;
       try { const r = await call({ action: 'unredeem', voucher: id }); toast(r.ok ? 'Kupón zrušený, body sú späť ✓' : 'Kupón už bol použitý.'); } catch (er) { toast('Nepodarilo sa spojiť.'); }
