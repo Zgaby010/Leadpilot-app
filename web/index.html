@@ -249,6 +249,27 @@ footer .fl{display:grid;gap:6px;text-align:right}
 footer a{text-decoration:none}
 footer a:hover{color:var(--ink)}
 
+/* služby */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px}
+@media(max-width:900px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.svc{grid-template-columns:1fr}}
+.sv{position:relative;display:flex;flex-direction:column;gap:10px;text-decoration:none;border:1.5px solid var(--line);border-radius:var(--r-lg);padding:26px 24px;background:#fff;transition:border-color .2s,transform .15s,box-shadow .2s}
+a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18px 40px -24px rgba(43,60,255,.45)}
+.sv .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--mist)}
+.sv h3{font-size:24px;margin-top:6px}
+.sv p{color:var(--muted);font-size:16px;line-height:1.45}
+.sv .meta{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:650}
+.sv .meta .go{color:var(--cobalt)}
+.sv .meta .price{color:var(--muted);font-weight:500}
+.sv .tag{position:absolute;top:18px;right:18px;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--mint-soft);color:#08744f}
+.sv .tag.soon{background:#fff3d6;color:#8a5a00}
+.sv.dim{background:var(--mist);border-style:dashed}
+.svc-more{margin-top:22px;font-size:16px;color:var(--muted)}
+.svc-more a{color:var(--cobalt);font-weight:650;text-decoration:none}
+.trylinks a.more{background:var(--cobalt);color:#fff}
+.trylinks a.more small{color:#dfe2ff}
+.trylinks a.more:hover{background:#1f2ee6}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -261,6 +282,7 @@ footer a:hover{color:var(--ink)}
       LeadPilot
     </a>
     <nav class="links" aria-label="Hlavné menu">
+      <a href="#sluzby">Služby</a>
       <a href="#obory">Pre koho</a>
       <a href="#appky">Appky</a>
       <a href="#funkcie">Funkcie</a>
@@ -281,7 +303,7 @@ footer a:hover{color:var(--ink)}
         <a class="btn primary" href="../chat.html?b=3" target="_blank" rel="noopener">Vyskúšať si rezerváciu</a>
         <a class="btn ghost" href="#kontakt">Chcem to pre svoju firmu</a>
       </div>
-      <p class="fit">Pre barbershopy, detailing, salóny a ďalšie prevádzky na Slovensku a v Česku.</p>
+      <p class="fit">Pre barbershopy, detailing, salóny, chaty a ďalšie prevádzky na Slovensku a v Česku.</p>
     </div>
     <div class="stage" aria-label="Ukážka: zákazník si večer cez chat zarezervuje strih a majiteľovi príde upozornenie">
       <div class="phone">
@@ -308,6 +330,22 @@ footer a:hover{color:var(--ink)}
         <button class="replay" id="replay" type="button">Prehrať znova</button>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="sluzby" style="padding-top:20px">
+  <div class="wrap">
+    <h2>Čo pre vás vieme postaviť</h2>
+    <p class="sub">Vyberte si svoj obor. Ku každému je samostatná stránka – čo dostanete, kalkulačka, ukážka a cenník.</p>
+    <div class="svc">
+      <a class="sv" href="../barber.html"><span class="ico" aria-hidden="true">💈</span><h3>Barbershopy</h3><p>Zákazník si vyberie barbera aj čas, šéf vidí celý tím a tržbu. Vernostné body, fotky strihov, appka vo vašich farbách.</p><span class="meta"><span class="go">Prečítať si viac →</span><span class="price">od 69 € / mes</span></span></a>
+      <a class="sv" href="../detailing.html"><span class="ico" aria-hidden="true">🚗</span><h3>Detailing a autoservisy</h3><p>Objednávka sa spýta na auto, nepustí dve autá na jeden čas a vy máte ruky voľné na prácu.</p><span class="meta"><span class="go">Prečítať si viac →</span><span class="price">Ukážka naživo</span></span></a>
+      <a class="sv" href="../chaty.html"><span class="tag">nové</span><span class="ico" aria-hidden="true">🏡</span><h3>Chaty a chalupy</h3><p>Rezervácie bez provízie, záloha pri rezervácii, jeden kalendár s Bookingom aj Airbnb a appka chaty pre hosťa.</p><span class="meta"><span class="go">Prečítať si viac →</span><span class="price">od 49 € / mes</span></span></a>
+      <a class="sv" href="#kontakt"><span class="ico" aria-hidden="true">💅</span><h3>Kozmetika a salóny</h3><p>Dlhšie služby, stále klientky, poznámky a fotky výsledku. Ukážku pripravíme s vaším cenníkom.</p><span class="meta"><span class="go">Chcem ukážku →</span></span></a>
+      <div class="sv dim"><span class="tag soon">pripravujeme</span><span class="ico" aria-hidden="true">🏕️</span><h3>Výjazdy, kurzy a akcie</h3><p>Rezervácia miesta na akcii s kapacitou, údaje účastníkov a čakací zoznam.</p><span class="meta"><a class="go" href="#kontakt" style="text-decoration:none">Ozvite sa →</a></span></div>
+      <a class="sv" href="#kontakt"><span class="ico" aria-hidden="true">✨</span><h3>Niečo iné?</h3><p>Fitness, fyzio, jazyková škola či čokoľvek s rezerváciami. Povedzte, ako to u vás funguje, a postavíme to.</p><span class="meta"><span class="go">Napíšte nám →</span></span></a>
+    </div>
+    <p class="svc-more">Chcete si všetko rovno vyskúšať? <a href="../demo.html">Všetky živé ukážky →</a></p>
   </div>
 </section>
 
@@ -348,6 +386,7 @@ footer a:hover{color:var(--ink)}
       <button role="tab" aria-selected="true" aria-controls="seg" data-seg="barber">Barbershop</button>
       <button role="tab" aria-selected="false" aria-controls="seg" data-seg="detail">Detailing a autoservis</button>
       <button role="tab" aria-selected="false" aria-controls="seg" data-seg="beauty">Kozmetika a salóny</button>
+      <button role="tab" aria-selected="false" aria-controls="seg" data-seg="chaty">Chaty a chalupy</button>
       <button role="tab" aria-selected="false" aria-controls="seg" data-seg="events">Výjazdy, kurzy, akcie</button>
     </div>
     <div class="seg" id="seg" role="tabpanel" aria-live="polite"></div>
@@ -548,6 +587,7 @@ footer a:hover{color:var(--ink)}
             <option value="barber">Barbershop</option>
             <option value="detailing">Detailing alebo autoservis</option>
             <option value="beauty">Kozmetika alebo salón</option>
+            <option value="chaty">Chata, chalupa alebo apartmán</option>
             <option value="events">Výjazdy, kurzy alebo akcie</option>
             <option value="ine">Iné</option>
           </select>
@@ -630,15 +670,18 @@ footer a:hover{color:var(--ink)}
 
   // segments
   const SEG = {
-    barber: { h: 'Barbershop so šéfom a tímom', p: 'Zákazník si vyberie barbera aj čas, šéf vidí celý tím a každý barber svoje termíny a tržbu.',
+    barber: { more: '../barber.html', h: 'Barbershop so šéfom a tímom', p: 'Zákazník si vyberie barbera aj čas, šéf vidí celý tím a každý barber svoje termíny a tržbu.',
       l: ['Výber barbera alebo „ktokoľvek voľný“', 'Tržba po barberoch a štatistiky tímu', 'Fotky strihov v histórii zákazníka', 'Body, odmeny a „priveď kamaráta“', 'QR plagát k pokladni a nálepky na zrkadlo'],
       t: [['Rezervácia ako zákazník', 'chat demo barbershopu', '../chat.html?b=3'], ['Appka šéfa', 'prihlási sa ako Marek', '../?demo=marek'], ['Appka barbera', 'prihlási sa ako Filip', '../?demo=filip'], ['Appka zákazníka', 'body, odmeny a história', '../ucet.html?t=4ca63161608952430e8aa999fc5749e4']] },
-    detail: { h: 'Detailing a autoservis', p: 'Rezervácia sa pýta, aké auto príde, a systém nepustí dve autá na jeden čas. Ideálne, keď robíte sám a máte ruky v pene.',
+    detail: { more: '../detailing.html', h: 'Detailing a autoservis', p: 'Rezervácia sa pýta, aké auto príde, a systém nepustí dve autá na jeden čas. Ideálne, keď robíte sám a máte ruky v pene.',
       l: ['Otázka na auto pri rezervácii', 'Prestávka medzi službami na prípravu', 'Fotky auta a poznámka k zákazníkovi', 'Opakované termíny pre stálych klientov', 'Upozornenie do mobilu pri každej objednávke'],
       t: [['Objednávka ako zákazník', 'chat demo detailingu', '../chat.html?b=4'], ['Appka majiteľa', 'prihlási sa ako Jakub', '../?demo=jakub'], ['Appka zákazníka', 'história áut a fotky', '../ucet.html?t=a82d12b9221074f7ada4344e2053b165']] },
     beauty: { h: 'Kozmetika, nechty a salóny', p: 'Dlhšie služby, stále klientky a poznámky, na ktoré sa nesmie zabudnúť. Všetko na jednom mieste.',
       l: ['Rôzna dĺžka služieb a prestávky medzi nimi', 'Poznámky ku klientke (alergie, obľúbené farby)', 'Fotky výsledku v appke klientky', 'Akcie a odmeny pre stále klientky', 'Rezervácia z Instagramu cez odkaz'],
       t: null },
+    chaty: { more: '../chaty.html', h: 'Chaty a chalupy', p: 'Hostia si rezervujú noci priamo u vás, bez provízie portálu. Kalendár sa zosúladí s Bookingom aj Airbnb a hosť dostane všetko potrebné do mobilu.',
+      l: ['AI odpovie na voľné termíny, ceny aj psa o polnoci', 'Záloha kartou pri rezervácii', 'Jeden kalendár s Bookingom a Airbnb', 'Appka chaty pre hosťa: cesta, kód, Wi-Fi, pravidlá', 'Správa upratovačke po každom odchode'],
+      t: null, newer: true },
     events: { h: 'Výjazdy, kurzy a akcie', p: 'Nerezervuje sa čas, ale miesto na akcii s obmedzenou kapacitou. Systém postráži, aby sa nepredalo viac miest, ako máte.',
       l: ['Termíny akcií a voľné miesta', 'Údaje účastníkov podľa toho, čo potrebujete', 'Čakací zoznam, keď je plno', 'Zoznam účastníkov na tlač alebo export', 'Hromadná správa všetkým prihláseným'],
       t: null, soon: true }
@@ -647,8 +690,11 @@ footer a:hover{color:var(--ink)}
   function seg(k) {
     const d = SEG[k];
     $$('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.seg === k)));
-    const tryHtml = d.t
-      ? `<div class="trybox"><h4>Vyskúšajte si to naživo</h4><p>Ukážková firma s vymyslenými údajmi. Pokojne si zarezervujte termín.</p><div class="trylinks">${d.t.map(([a, b, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${esc(a)}<br><small>${esc(b)}</small></span><span aria-hidden="true">↗</span></a>`).join('')}</div></div>`
+    const more = d.more ? `<a class="more" href="${d.more}"><span>Prečítať si všetko<br><small>čo dostanete, kalkulačka a cenník</small></span><span aria-hidden="true">→</span></a>` : '';
+    const tryHtml = d.newer
+      ? `<div class="trybox"><h4>Hľadáme prvých majiteľov</h4><p>Systém pre chaty nastavujeme prvým majiteľom za pilotnú cenu. Pozrite si, čo všetko dostanete.</p><div class="trylinks">${more}<a href="#kontakt"><span>Chcem to pre svoju chatu<br><small>napíšte nám pár slov</small></span><span aria-hidden="true">↓</span></a></div></div>`
+      : d.t
+      ? `<div class="trybox"><h4>Vyskúšajte si to naživo</h4><p>Ukážková firma s vymyslenými údajmi. Pokojne si zarezervujte termín.</p><div class="trylinks">${more}${d.t.map(([a, b, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${esc(a)}<br><small>${esc(b)}</small></span><span aria-hidden="true">↗</span></a>`).join('')}</div></div>`
       : `<div class="trybox"><h4>${d.soon ? 'Pripravujeme' : 'Ukážku pripravíme pre vás'}</h4><p>${d.soon ? 'Systém pre akcie s kapacitou práve staviame. Ak organizujete výjazdy alebo kurzy, ozvite sa a postavíme ho s vami.' : 'Pošlite nám cenník a za pár dní si vyskúšate ukážku s vašimi službami.'}</p><div class="trylinks"><a href="#kontakt"><span>Chcem ukážku<br><small>napíšte nám pár slov</small></span><span aria-hidden="true">↓</span></a></div></div>`;
     $('#seg').innerHTML = `<div><h3>${esc(d.h)}${d.soon ? '<span class="soon">pripravujeme</span>' : ''}</h3><p class="lead">${esc(d.p)}</p><ul class="checks">${d.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${tryHtml}`;
   }
