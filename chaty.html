@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeadPilot pre chaty a chalupy</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1310">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sused, ktorý tiež prenajíma chatu a vie, koľko berie Booking. Pokojne, konkrétne, v peniazoch.
+   IDEA: „Vaša chata. Vaše rezervácie. Bez provízie.“
+   COLOUR: večerný les, teplé svetlo z okna chaty. */
+:root{--bg:#0d1310;--card:#151c18;--card2:#1c2520;--ink:#f1efe7;--mut:#9da89f;--line:#26312b;--acc:#e0a25a;--acc2:#f3c98f;--warn:#ff8a5c;--ok:#7fc8a0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(5vw,18px)}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:800 13px/1 Archivo;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(224,162,90,.25)}
+.hero{padding:calc(env(safe-area-inset-top,0px) + 34px) 0 56px;border:0;background:radial-gradient(70% 60% at 85% 10%, rgba(224,162,90,.15), transparent 65%)}
+.pilot{display:inline-block;margin-top:18px;border:1px dashed var(--acc);color:var(--acc2);border-radius:999px;padding:7px 14px;font-size:14px}
+h1{font:700 clamp(40px,8vw,76px)/.98 Fraunces;letter-spacing:-.025em;margin:20px 0 18px;text-wrap:balance;max-width:15ch}
+h1 em{font-style:italic;color:var(--acc2)}
+.lead{font-size:clamp(18px,2.4vw,22px);color:var(--mut);max-width:54ch;margin:0}
+.lead b{color:var(--ink);font-weight:600}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;text-decoration:none;background:var(--acc);color:#1a1207;font-weight:800;border-radius:16px;padding:17px 22px;font-size:17px}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+h2{font:700 clamp(30px,5vw,46px)/1.05 Fraunces;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2 em{font-style:italic;color:var(--acc2)}
+.sub{color:var(--mut);max-width:58ch;margin:0 0 26px}
+
+.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.pain{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.pain .t{font:italic 600 15px Fraunces;color:var(--warn)}
+.pain b{display:block;font:700 21px/1.2 Fraunces;margin:6px 0 6px}
+.pain p{margin:0;color:var(--mut);font-size:15px}
+
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:18px;align-items:stretch}
+@media(max-width:760px){.calc{grid-template-columns:1fr}}
+.sliders{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:22px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--mut)}
+.sl label b{color:var(--ink);font:700 20px/1 Fraunces;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.result{border-radius:22px;padding:24px;display:grid;align-content:center;gap:6px;background:linear-gradient(160deg,rgba(255,138,92,.16),rgba(255,138,92,.04));border:1px solid rgba(255,138,92,.35)}
+.result small{color:var(--mut);font-size:14px}
+.result .big{font:700 clamp(46px,8vw,72px)/1 Fraunces;color:var(--warn);letter-spacing:-.02em}
+.result .yr{font-size:15px;color:var(--ink)}
+.result .pay{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(255,138,92,.35);font-size:15px;color:var(--mut)}
+.result .pay b{color:var(--ok)}
+
+.day{display:grid;gap:10px}
+.ev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+@media(max-width:520px){.ev{grid-template-columns:1fr;gap:6px}}
+.ev time{font:700 20px/1.15 Fraunces;color:var(--acc2)}
+.ev b{display:block;font-size:17px}
+.ev p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.ev .tg{display:inline-block;margin-top:8px;background:#2a2116;border:1px solid #4d3b25;border-radius:12px;padding:8px 12px;font-size:14px;color:#f3e3c8;white-space:pre-line}
+
+.gets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.get{border-top:2px solid var(--acc);padding-top:12px}
+.get b{display:block;font:700 19px/1.25 Fraunces;margin-bottom:4px}
+.get p{margin:0;color:var(--mut);font-size:15px}
+.ggrp{margin-top:26px}
+.ggrp:first-of-type{margin-top:0}
+.ggrp h3{margin:0 0 12px;font-size:13px;font-weight:700;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.vs{grid-template-columns:1fr}}
+.vs>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.vs .us{border-color:var(--acc);background:linear-gradient(170deg,rgba(224,162,90,.12),var(--card) 60%)}
+.vs h3{margin:0 0 12px;font:700 22px/1.2 Fraunces}
+.vs ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px}
+.vs li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;color:var(--mut)}
+.vs .them li::before{content:"–";color:var(--warn);font-weight:800}
+.vs .us li{color:var(--ink)}
+.vs .us li::before{content:"✓";color:var(--acc);font-weight:800}
+
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+@media(max-width:900px){.plans{grid-template-columns:1fr}}
+.plan{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px 22px;display:flex;flex-direction:column;gap:14px}
+.plan.top{border-color:var(--acc);background:linear-gradient(170deg,rgba(224,162,90,.14),var(--card) 55%);box-shadow:0 0 0 1px var(--acc) inset}
+.plan .badge{position:absolute;top:-12px;left:22px;background:var(--acc);color:#1a1207;font:800 12px/1 Archivo;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:7px 11px}
+.plan .nm{font:700 28px/1 Fraunces}
+.plan .for{color:var(--mut);font-size:14px;margin-top:4px}
+.plan .say{font:italic 600 16px/1.35 Fraunces;color:var(--acc2)}
+.plan .pr{display:flex;align-items:baseline;gap:6px}
+.plan .pr b{font:700 46px/1 Fraunces;letter-spacing:-.02em}
+.plan .pr span{color:var(--mut);font-size:15px}
+.plan .setup{font-size:14px;color:var(--mut);padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.plan .setup b{color:var(--ink)}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:15px}
+.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
+.plan li::before{content:"✓";color:var(--acc);font-weight:800}
+.plan li.inc{color:var(--mut)}
+.plan li.inc::before{content:"＋"}
+.plan .pick{margin-top:auto;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:14px;font-weight:700}
+.plan.top .pick{background:var(--acc);color:#1a1207;border-color:var(--acc)}
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:900px){.extras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.extras{grid-template-columns:1fr}}
+.extra{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:15px;color:var(--mut)}
+.extra b{display:block;color:var(--ink);font:700 18px/1.25 Fraunces;margin-bottom:4px}
+.extra.pilot2{border-style:dashed;border-color:var(--acc);background:linear-gradient(160deg,rgba(224,162,90,.12),rgba(224,162,90,.02))}
+.pnote{margin-top:14px;color:var(--mut);font-size:14px}
+
+.final{text-align:center;padding:64px 0 80px}
+.final h2{margin:0 auto 12px}
+.final .sub{margin:0 auto}
+footer{color:var(--mut);font-size:13px;padding:22px 0 40px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.rv{opacity:0;transform:translateY(14px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}.rv.on{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="brand"><i></i>LeadPilot pre chaty a chalupy</div>
+  <span class="pilot">Hľadáme prvých majiteľov · pilotná cena</span>
+  <h1>Vaša chata. Vaše rezervácie. <em>Bez provízie.</em></h1>
+  <p class="lead">Z každého pobytu cez portál odchádza časť peňazí preč. LeadPilot <b>odpovedá hosťom za vás aj o polnoci, zoberie zálohu a zapíše rezerváciu</b> – kalendár sa sám zosúladí s Bookingom aj Airbnb a hosť dostane všetko, čo potrebuje, rovno do mobilu.</p>
+  <div class="ctas">
+    <a class="cta" href="#kolko">Koľko vás stoja provízie? →</a>
+    <a class="cta ghost" href="#cennik">Cenník</a>
+  </div>
+</header>
+
+<section class="rv">
+  <h2>Poznáte to?</h2>
+  <p class="sub">Prenajímať chatu je fajn – kým nezačnete riešiť správy, kalendáre a kľúče.</p>
+  <div class="pains">
+    <div class="pain"><span class="t">Piatok 23:40</span><b>„Je chata voľná na Silvestra?“</b><p>Kým ráno odpíšete, hosť si už rezervoval inú chatu.</p></div>
+    <div class="pain"><span class="t">Hneď po rezervácii</span><b>Dva kalendáre, jedna chata</b><p>Rezervácia z Bookingu, ďalšia na telefón – a strach z dvojitej rezervácie.</p></div>
+    <div class="pain"><span class="t">Deň príchodu</span><b>„Kde nájdeme kľúč?“</b><p>Tie isté otázky každý víkend: cesta, kód, Wi-Fi, kúrenie, odpad.</p></div>
+  </div>
+</section>
+
+<section id="kolko" class="rv">
+  <h2>Koľko odovzdáte <em>portálom</em>?</h2>
+  <p class="sub">Posuňte čísla podľa svojej chaty. Províziu nastavte podľa toho, koľko vám portály naozaj účtujú.</p>
+  <div class="calc">
+    <div class="sliders">
+      <div class="sl"><label for="c1">Obsadené noci za rok <b id="v1">120</b></label><input id="c1" type="range" min="10" max="300" step="5" value="120"></div>
+      <div class="sl"><label for="c2">Priemerná cena za noc <b id="v2">120 €</b></label><input id="c2" type="range" min="30" max="400" step="5" value="120"></div>
+      <div class="sl"><label for="c3">Koľko nocí príde cez portály <b id="v3">70 %</b></label><input id="c3" type="range" min="0" max="100" step="5" value="70"></div>
+      <div class="sl"><label for="c4">Provízia portálu <b id="v4">15 %</b></label><input id="c4" type="range" min="5" max="25" step="1" value="15"></div>
+    </div>
+    <div class="result" aria-live="polite">
+      <small>Portálom ročne odovzdáte približne</small>
+      <div class="big" id="out">1 512 €</div>
+      <div class="yr" id="yr"></div>
+      <div class="pay" id="pay"></div>
+    </div>
+  </div>
+</section>
+
+<section class="rv">
+  <h2>Jeden pobyt s LeadPilotom</h2>
+  <p class="sub">Vy riešite len to, čo naozaj musíte. Zvyšok beží sám.</p>
+  <div class="day">
+    <div class="ev"><time>Piatok 23:40</time><div><b>„Je voľno 14.–16. 2.? Môžeme ísť so psom?“</b><p>AI odpovie podľa vašich pravidiel, ukáže cenu za 2 noci, hosť zaplatí zálohu kartou a rezervácia je hotová.</p><span class="tg">🏡 Nová rezervácia · Chata Pod Lesom
+14.–16. 2. · 2 noci · 4 osoby + pes
+💳 Záloha 80 € zaplatená</span></div></div>
+    <div class="ev"><time>O minútu</time><div><b>Kalendár sa zablokuje všade</b><p>Termín sa sám zavrie aj na Bookingu a Airbnb. Žiadne dvojité rezervácie.</p></div></div>
+    <div class="ev"><time>3 dni pred</time><div><b>Hosť dostane „appku chaty“</b><p>Cesta s mapou, kód od schránky s kľúčom, Wi-Fi, pravidlá, kúrenie, tipy na okolie – bez jediného telefonátu.</p></div></div>
+    <div class="ev"><time>Nedeľa 10:00</time><div><b>Upratovačke pípne správa</b><p>„Chata Pod Lesom – upratať do 15:00, ďalší hostia prichádzajú o 16:00.“</p></div></div>
+    <div class="ev"><time>Pondelok</time><div><b>Poďakovanie a recenzia</b><p>Hosť dostane poďakovanie, prosbu o recenziu a pozvánku na ďalší pobyt – priamo u vás, nie cez portál.</p></div></div>
+    <div class="ev"><time>Koniec mesiaca</time><div><b>Prehľad v mobile</b><p>Obsadenosť, tržba, odkiaľ prišli hostia a koľko ste ušetrili na províziách.</p></div></div>
+  </div>
+</section>
+
+<section class="rv">
+  <h2>Čo všetko dostanete</h2>
+  <div class="ggrp">
+    <h3>Rezervácie</h3>
+    <div class="gets">
+      <div class="get"><b>AI recepcia 24/7</b><p>Odpovie na voľné termíny, ceny, psa, parkovanie aj saunu. Po slovensky, česky, po anglicky.</p></div>
+      <div class="get"><b>Kalendár na noci</b><p>Minimálny počet nocí, príchod a odchod v čase, ktorý určíte vy, rezervácie na mesiace dopredu.</p></div>
+      <div class="get"><b>Sezónne ceny</b><p>Iná cena cez víkend, leto, Vianoce a Silvester. Zľava pri dlhšom pobyte.</p></div>
+      <div class="get"><b>Záloha kartou</b><p>Hosť zaplatí zálohu hneď pri rezervácii. Nastavíte si koľko a dokedy sa vracia.</p></div>
+    </div>
+  </div>
+  <div class="ggrp">
+    <h3>Prepojenie</h3>
+    <div class="gets">
+      <div class="get"><b>Booking a Airbnb v jednom kalendári</b><p>Obsadené termíny sa vymieňajú automaticky, takže dvojitá rezervácia nehrozí.</p></div>
+      <div class="get"><b>Rezervácia z vášho webu a Instagramu</b><p>Tlačidlo „Rezervovať“ na váš web, odkaz do Instagramu a QR kód na leták.</p></div>
+      <div class="get"><b>Stáli hostia sa vracajú k vám</b><p>Kto už u vás bol, ďalší pobyt rezervuje priamo – bez provízie.</p></div>
+    </div>
+  </div>
+  <div class="ggrp">
+    <h3>Hostia</h3>
+    <div class="gets">
+      <div class="get"><b>Appka chaty pre hosťa</b><p>Bez sťahovania: rezervácia, cesta, kód, Wi-Fi, pravidlá, tipy na okolie a kontakt.</p></div>
+      <div class="get"><b>Automatické správy</b><p>Potvrdenie, pokyny pred príchodom, pripomienka odchodu a poďakovanie po pobyte.</p></div>
+      <div class="get"><b>Údaje hostí na jednom mieste</b><p>Mená, kontakty a počet osôb – podklad pre evidenciu hostí a miestny poplatok.</p></div>
+    </div>
+  </div>
+  <div class="ggrp">
+    <h3>Prevádzka</h3>
+    <div class="gets">
+      <div class="get"><b>Upratovanie</b><p>Upratovačka dostane správu po každom odchode – kedy a do kedy upratať.</p></div>
+      <div class="get"><b>Upozornenia do mobilu</b><p>Nová rezervácia, zaplatená záloha, zrušenie – hneď vo vašom mobile.</p></div>
+      <div class="get"><b>Prehľad a report</b><p>Obsadenosť, tržba a koľko ste ušetrili na províziách – každý mesiac.</p></div>
+      <div class="get"><b>Nastavíme to za vás</b><p>Ceny, pravidlá, fotky, odpovede pre hostí. Vy len pošlete, ako to u vás funguje.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="rv">
+  <h2>Portál vs. <em>vlastné rezervácie</em></h2>
+  <p class="sub">Portály vám prinesú nových hostí – nechajte si ich. LeadPilot zariadi, aby ďalšie pobyty išli už priamo k vám.</p>
+  <div class="vs">
+    <div class="them"><h3>Len cez portál</h3><ul>
+      <li>Provízia z každého pobytu</li>
+      <li>Kontakt na hosťa patrí portálu</li>
+      <li>Stály hosť znova platí províziu</li>
+      <li>Rovnaké otázky odpisujete ručne</li>
+      <li>Kalendáre si strážite sami</li>
+    </ul></div>
+    <div class="us"><h3>S LeadPilotom</h3><ul>
+      <li>Pevná mesačná cena, žiadna provízia z rezervácií</li>
+      <li>Hostia a ich kontakty sú vaše</li>
+      <li>Stáli hostia rezervujú priamo</li>
+      <li>AI odpovedá za vás 24/7</li>
+      <li>Jeden kalendár pre web, Booking aj Airbnb</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="cennik" class="rv">
+  <h2>Pevná cena. <em>Žiadne percentá.</em></h2>
+  <p class="sub">Platíte rovnako, či máte 20 alebo 200 nocí za rok. Čím viac priamych rezervácií, tým viac ušetríte.</p>
+  <div class="plans">
+    <div class="plan">
+      <div><div class="nm">Chata</div><div class="for">jedna chata alebo apartmán</div></div>
+      <div class="say">„Rezervácie si vybavím sám – bez provízie.“</div>
+      <div><div class="pr"><b>49 €</b><span>/ mesiac</span></div><div class="setup">+ nastavenie <b>249 €</b> jednorazovo</div></div>
+      <ul>
+        <li>AI recepcia 24/7</li>
+        <li>Kalendár na noci, minimálny pobyt</li>
+        <li>Prepojenie s Bookingom a Airbnb</li>
+        <li>Záloha kartou pri rezervácii</li>
+        <li>Potvrdenie hosťovi</li>
+        <li>Appka majiteľa s upozorneniami</li>
+        <li>Rezervačné tlačidlo na web a QR kód</li>
+      </ul>
+      <a class="pick" href="#kontakt">Chcem Chatu</a>
+    </div>
+    <div class="plan top">
+      <span class="badge">Najčastejšia voľba</span>
+      <div><div class="nm">Chata Plus</div><div class="for">pre majiteľa, ktorý nechce nič riešiť</div></div>
+      <div class="say">„Hostia majú všetko v mobile a ja mám pokoj.“</div>
+      <div><div class="pr"><b>79 €</b><span>/ mesiac</span></div><div class="setup">+ nastavenie <b>349 €</b> jednorazovo</div></div>
+      <ul>
+        <li class="inc">Všetko z balíka Chata</li>
+        <li>Appka chaty pre hosťa (cesta, kód, Wi-Fi, pravidlá)</li>
+        <li>Automatické správy pred príchodom a po odchode</li>
+        <li>Správa upratovačke po každom odchode</li>
+        <li>Sezónne ceny, víkendy, zľava za dlhší pobyt</li>
+        <li>Prosba o recenziu a pozvánka na ďalší pobyt</li>
+        <li>Mesačný prehľad: obsadenosť, tržba, ušetrené provízie</li>
+      </ul>
+      <a class="pick" href="#kontakt">Chcem Chatu Plus</a>
+    </div>
+    <div class="plan">
+      <div><div class="nm">Areál</div><div class="for">2–5 chát, apartmánov alebo izieb</div></div>
+      <div class="say">„Všetky objekty mám v jednom mobile.“</div>
+      <div><div class="pr"><b>129 €</b><span>/ mesiac</span></div><div class="setup">+ nastavenie <b>490 €</b> jednorazovo</div></div>
+      <ul>
+        <li class="inc">Všetko z balíka Chata Plus</li>
+        <li>Do 5 objektov v jednom systéme</li>
+        <li>Hosť si vyberie chatu podľa voľna a kapacity</li>
+        <li>Prístup pre upratovačku a správcu</li>
+        <li>Prehľad za každý objekt aj spolu</li>
+        <li>Osobné doladenie raz mesačne</li>
+      </ul>
+      <a class="pick" href="#kontakt">Chcem Areál</a>
+    </div>
+  </div>
+  <div class="extras">
+    <div class="extra pilot2"><b>Prví majitelia</b>Nastavenie zadarmo a prvé 3 mesiace za polovicu – výmenou za vašu spätnú väzbu.</div>
+    <div class="extra"><b>Ročná platba</b>Zaplatíte 10 mesiacov, 2 máte zadarmo.</div>
+    <div class="extra"><b>Viac ako 5 objektov</b>Cena dohodou.</div>
+    <div class="extra"><b>Platba kartou</b>Z prijatých záloh si platobná brána berie bežný poplatok, nie my.</div>
+  </div>
+  <p class="pnote">Ceny sú bez DPH.</p>
+</section>
+
+<section id="kontakt" class="final rv">
+  <h2>Chcete to pre svoju chatu?</h2>
+  <p class="sub">Pošlite mi, ako u vás funguje prenájom – ceny, pravidlá a kde dnes máte rezervácie. Nastavím vám to ako jednému z prvých majiteľov.</p>
+</section>
+
+<footer><span>LeadPilot · ukážka s vymyslenými dátami</span><span>Artur Zgabur</span></footer>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const eur = n => new Intl.NumberFormat('sk-SK', { maximumFractionDigits: 0 }).format(Math.round(n)) + ' €';
+  function calc() {
+    const nights = +$('#c1').value, price = +$('#c2').value, share = +$('#c3').value, fee = +$('#c4').value;
+    $('#v1').textContent = nights; $('#v2').textContent = eur(price); $('#v3').textContent = share + ' %'; $('#v4').textContent = fee + ' %';
+    const lost = nights * price * (share / 100) * (fee / 100);
+    $('#out').textContent = eur(lost);
+    $('#yr').textContent = 'to je asi ' + eur(lost / 12) + ' mesačne';
+    const saved = lost * 0.3, plan = 79 * 12;
+    $('#pay').innerHTML = saved > plan
+      ? `Keď len <b>30 % týchto pobytov</b> pôjde priamo k vám, ušetríte ~${eur(saved)} ročne – viac, ako stojí LeadPilot (${eur(plan)} ročne).`
+      : `Keď 30 % týchto pobytov pôjde priamo k vám, ušetríte ~${eur(saved)} ročne – a k tomu hodiny odpisovania správ.`;
+  }
+  ['#c1', '#c2', '#c3', '#c4'].forEach(id => $(id).addEventListener('input', calc));
+  calc();
+
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+  document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('on'));
+})();
+</script>
+</body>
+</html>
