@@ -40,6 +40,12 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}
 .field input,.field select,.field textarea{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--cobalt)}
 .err{color:var(--red);font-size:15px;min-height:1.2em}
+dialog.pw{border:0;border-radius:22px;padding:26px 24px;width:min(420px,calc(100vw - 32px));box-shadow:0 30px 80px -30px rgba(0,0,0,.45)}
+dialog.pw::backdrop{background:rgba(15,18,25,.45)}
+dialog.pw h2{margin:0 0 6px;font-size:22px}
+dialog.pw p.hint{margin:0 0 18px;color:var(--muted);font-size:15px}
+dialog.pw form{display:grid;gap:14px}
+dialog.pw .row{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
 .pwwrap{position:relative}
 .pwwrap input{padding-right:52px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;cursor:pointer;font-size:18px;border-radius:10px}
@@ -158,6 +164,7 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
       <h1>Vedúci</h1>
       <div class="r">
         <button class="iconbtn" id="refresh" type="button" aria-label="Obnoviť">↻</button>
+        <button class="btn ghost sm" id="pwopen" type="button" aria-label="Zmeniť heslo" style="white-space:nowrap">Heslo</button>
         <button class="btn ghost sm" id="logout" type="button">Odhlásiť</button>
       </div>
     </div>
@@ -166,6 +173,16 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
   <div class="powered" style="text-align:center;font-size:12px;opacity:.55;padding:0 0 calc(28px + env(safe-area-inset-bottom,0px));letter-spacing:.03em">Powered by <b>Azgard</b></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog class="pw" id="pwdlg" aria-labelledby="pwtitle">
+  <h2 id="pwtitle">Zmeniť heslo</h2>
+  <p class="hint">Aspoň 10 znakov. Po zmene ostaneš prihlásený.</p>
+  <form id="pwform" novalidate>
+    <div class="field"><label for="pw1">Nové heslo</label><input type="password" id="pw1" autocomplete="new-password" minlength="10" required></div>
+    <div class="field"><label for="pw2">Nové heslo ešte raz</label><input type="password" id="pw2" autocomplete="new-password" minlength="10" required></div>
+    <div class="err" id="pwerr" role="alert"></div>
+    <div class="row"><button class="btn ghost sm" type="button" id="pwcancel">Zrušiť</button><button class="btn primary sm" type="submit" id="pwsave">Uložiť heslo</button></div>
+  </form>
+</dialog>
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -222,6 +239,19 @@ $('#lform').addEventListener('submit', async e => {
 });
 $('#rem').checked = remembered();
 $('#eye').addEventListener('click', e => { const pw = $('#pw'), show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(show)); e.currentTarget.setAttribute('aria-label', show ? 'Skryť heslo' : 'Ukázať heslo'); });
+$('#pwopen').addEventListener('click', () => { $('#pwform').reset(); $('#pwerr').textContent = ''; $('#pwdlg').showModal(); $('#pw1').focus(); });
+$('#pwcancel').addEventListener('click', () => $('#pwdlg').close());
+$('#pwform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('#pw1').value, b = $('#pw2').value, err = $('#pwerr');
+  if (a.length < 10) return err.textContent = 'Heslo musí mať aspoň 10 znakov.';
+  if (a !== b) return err.textContent = 'Heslá sa nezhodujú.';
+  const btn = $('#pwsave'); btn.disabled = true; btn.textContent = 'Ukladám…';
+  const { error } = await sb.auth.updateUser({ password: a });
+  btn.disabled = false; btn.textContent = 'Uložiť heslo';
+  if (error) { err.textContent = /same|different/i.test(error.message) ? 'Nové heslo musí byť iné ako staré.' : /reauth|recent/i.test(error.message) ? 'Odhlás sa, prihlás sa znova a skús to hneď potom.' : 'Nepodarilo sa: ' + error.message; return; }
+  $('#pwdlg').close(); toast('Heslo zmenené');
+});
 $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); st.data = null; showLogin(); });
 $('#refresh').addEventListener('click', () => load(true));
 
