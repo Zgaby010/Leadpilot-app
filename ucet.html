@@ -171,6 +171,18 @@ h2 small{font:400 13px/1 Archivo;color:var(--mut)}
 .contact a{color:var(--ink)}
 .pushc{margin-top:14px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .pushc .ic{font-size:26px}
+.cons{margin-top:28px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 16px}
+.cons .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cons .r:first-of-type{border-top:0}
+.cons b{display:block;font-size:15.5px}
+.cons span{display:block;color:var(--muted);font-size:13.5px;line-height:1.4;margin-top:2px}
+.sw{position:relative;width:50px;height:30px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw i{position:absolute;inset:0;border-radius:999px;background:#d5d8de;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+i{background:var(--acc)}
+.sw input:checked+i::after{transform:translateX(20px)}
+.sw input:focus-visible+i{outline:3px solid var(--acc);outline-offset:2px}
 .pushc b{display:block}
 .pushc span{font-size:13px;color:var(--mut)}
 .pushc .cta{min-height:40px;padding:8px 14px;font-size:14px}
@@ -321,6 +333,32 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       <div class="offers">${D.offers.map(o => `<article class="offer"><span class="tag">Akcia</span><b>${esc(o.title)}</b>${o.body ? `<p>${esc(o.body)}</p>` : ''}${o.valid_until ? `<small>platí do ${esc(fmt(o.valid_until + 'T12:00:00Z', { day: 'numeric', month: 'numeric' }))}</small>` : ''}</article>`).join('')}</div>`;
   }
 
+  function consentBlock() {
+    const cs = (D.customer && D.customer.consents) || {};
+    const row = (k, t, s) => `<div class="r"><div><b>${t}</b><span>${s}</span></div><label class="sw"><input type="checkbox" data-consent="${k}" ${cs[k] === true ? 'checked' : ''} aria-label="${t}"><i></i></label></div>`;
+    return `<h2>${T('Tvoje súhlasy', 'Vaše súhlasy')}</h2><div class="cons">
+      ${row('photos', 'Fotky pred a po', T('Fotky výsledku uvidíš len ty a personál. Po vypnutí ich zmažeme.', 'Fotky výsledku uvidíte len vy a personál. Po vypnutí ich zmažeme.'))}
+      ${row('marketing', 'Akcie a ponuky', T('Upozornenia na akcie do appky. Kedykoľvek vypneš.', 'Upozornenia na akcie do appky. Kedykoľvek vypnete.'))}
+      ${L() ? row('loyalty', 'Vernostný program', T('Body za návštevy, odmeny a bonus k narodeninám.', 'Body za návštevy, odmeny a bonus k narodeninám.')) : ''}
+      <div class="r" style="grid-template-columns:1fr"><span><a href="ochrana.html?b=${D.business.id}" style="color:inherit">${T('Ako chránime tvoje údaje', 'Ako chránime vaše údaje')}</a></span></div>
+    </div>`;
+  }
+
+  document.addEventListener('change', async e => {
+    const inp = e.target.closest('input[data-consent]'); if (!inp) return;
+    const kind = inp.dataset.consent, on = inp.checked;
+    if (kind === 'photos' && !on && !confirm(T('Vypnúť fotky? Všetky tvoje fotky zmažeme.', 'Vypnúť fotky? Všetky vaše fotky zmažeme.'))) { inp.checked = true; return; }
+    inp.disabled = true;
+    try {
+      const r = await call({ action: 'consent', kind, on });
+      if (!r.ok) throw new Error('x');
+      D.customer.consents = { ...(D.customer.consents || {}), [kind]: on };
+      toast(on ? 'Súhlas uložený ✓' : 'Súhlas odvolaný ✓');
+      if (kind === 'photos' && !on) await load(true);
+    } catch (er) { inp.checked = !on; toast('Nepodarilo sa uložiť. Skús znova.'); }
+    inp.disabled = false;
+  });
+
   function bdayCard() {
     const l = L(); if (!l || !(l.birthday_bonus > 0) || D.customer.birthday) return '';
     return `<div class="bday"><b>🎂 ${T('Kedy máš narodeniny?', 'Kedy máte narodeniny?')}</b>
@@ -354,6 +392,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     </div>`;
     h += pushCard();
     h += bdayCard();
+    h += consentBlock();
     h += offersBlock();
     if (L() && L().ref_bonus > 0) h += referBlock();
     if (D.upcoming.length > 1) h += `<h2>Ďalšie termíny</h2>` + D.upcoming.slice(1).map(x => nextCard(x, false)).join('');

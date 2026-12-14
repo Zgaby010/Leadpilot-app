@@ -1071,9 +1071,12 @@ document.addEventListener('change', async e => {
       if (up.error) throw up.error;
       const pk = st.form?.kind ?? (staffWord() === 'barber' ? '' : 'before');
       const { error } = await sb.from('booking_photos').insert({ business_id: st.biz.id, customer_id: b.customer_id, booking_id: id, staff_id: st.me.id, path, kind: pk || null });
-      if (error) throw error;
+      if (error) { await sb.storage.from('cut-photos').remove([path]); throw error; }
       n++;
-    } catch (err) { toast('Fotku sa nepodarilo nahrať: ' + (err.message || err)); }
+    } catch (err) {
+      if (/no_photo_consent/.test(err.message || '')) { toast('Zákazník v appke vypol súhlas s fotkami, fotku nemôžeme uložiť.'); break; }
+      toast('Fotku sa nepodarilo nahrať: ' + (err.message || err));
+    }
   }
   if (st.form) st.form.uploading = false;
   if (n) toast(n === 1 ? 'Fotka pridaná ✓' : `Pridané fotky: ${n} ✓`);
