@@ -100,6 +100,14 @@ main{padding:22px 18px 60px}
 .badge.cancelled{background:var(--red-soft);color:var(--red)}
 .trend{font-size:13px;font-weight:700}
 .trend.up{color:var(--mint)}.trend.down{color:var(--red)}
+.leads{display:grid;gap:10px}
+.lead{border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff}
+.lead .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.lead .h b{font-size:17px}
+.lead .d{color:var(--muted);font-size:15px;margin-top:2px}
+.lead .n{margin-top:8px;font-size:15px;white-space:pre-wrap}
+.lead .c{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:15px}
+.lead.new{border-color:var(--cobalt)}
 .empty{padding:26px;border:1.5px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}
 
 /* detail */
@@ -314,6 +322,23 @@ function firmRow(f) {
     <span class="nums"><b>${num(f.bookings_m)} rez.</b><span>${eur(f.revenue_m)} ${trend(f.bookings_m, f.bookings_pm)}</span></span>
   </button>`;
 }
+function leadsHtml() {
+  const L = st.data.leads || [];
+  let seen = 0; try { seen = Number(localStorage.getItem('lp-veduci-leads-seen')) || 0; } catch (e) {}
+  const fresh = L.filter(l => new Date(l.created_at).getTime() > seen).length;
+  setTimeout(() => { try { localStorage.setItem('lp-veduci-leads-seen', String(Date.now())); } catch (e) {} }, 4000);
+  const row = l => `<div class="lead${new Date(l.created_at).getTime() > seen ? ' new' : ''}">
+      <div class="h"><b>${esc(l.name || 'Bez mena')}</b><span class="muted" style="font-size:14px">${esc(l.web)} · ${new Date(l.created_at).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></div>
+      ${l.detail ? `<div class="d">${esc(l.detail)}</div>` : ''}
+      ${l.note ? `<div class="n">${esc(l.note)}</div>` : ''}
+      <div class="c">${l.phone ? `<a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>` : ''}${l.email ? `<a href="mailto:${esc(l.email)}">${esc(l.email)}</a>` : ''}</div>
+    </div>`;
+  return `<div class="sec">
+      <div class="sechead"><h2>Prihlášky z webov</h2><span class="muted" style="font-size:15px">${fresh ? `${fresh} nové` : 'posledné 4 mesiace'}</span></div>
+      <div class="leads">${L.length ? L.map(row).join('') : '<div class="empty">Zatiaľ žiadna prihláška. Keď niekto vyplní formulár na webe LeadPilotu alebo Mud &amp; Mountains, objaví sa tu.</div>'}</div>
+    </div>`;
+}
+
 function renderHome() {
   const m = money();
   const all = st.data.firms;
@@ -338,6 +363,7 @@ function renderHome() {
       <div class="firms">${list.length ? list.map(firmRow).join('') : `<div class="empty">Zatiaľ nemáš žiadnu ostrú firmu. Prvá sa tu objaví sama, keď ju založíme.<br><br>Demo firmy uvidíš po zapnutí „Ukázať aj demo“.</div>`}</div>
       ${!st.showDemo && real.length ? '' : ''}
     </div>
+    ${leadsHtml()}
     <div class="sec">
       <div class="sechead"><h2>Náklady</h2><span class="muted" style="font-size:15px">mesačne, odčítajú sa od príjmu</span></div>
       <form id="costs" class="bill" style="max-width:560px">
