@@ -40,6 +40,10 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.1}
 .field input,.field select,.field textarea{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--cobalt)}
 .err{color:var(--red);font-size:15px;min-height:1.2em}
+.pwwrap{position:relative}
+.pwwrap input{padding-right:52px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;cursor:pointer;font-size:18px;border-radius:10px}
+.eye[aria-pressed=true]{background:var(--mist)}
 
 /* top */
 .top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
@@ -139,8 +143,10 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
       <h1>Vedúci</h1>
       <p class="muted" style="margin:6px 0 0">Prehľad všetkých tvojich firiem. Len pre teba.</p>
     </div>
-    <div class="field"><label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required></div>
-    <div class="field"><label for="pw">Heslo</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="em">E-mail</label><input id="em" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    <div class="field"><label for="pw">Heslo</label>
+      <div class="pwwrap"><input id="pw" name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" id="eye" aria-label="Ukázať heslo" aria-pressed="false">👁</button></div></div>
+    <label class="toggle" style="color:var(--ink)"><input type="checkbox" id="rem" checked> Zapamätať si ma v tomto zariadení</label>
     <button class="btn primary" type="submit" id="lbtn">Prihlásiť sa</button>
     <div class="err" id="lerr" role="alert"></div>
   </form>
@@ -162,8 +168,11 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const sb = createClient('https://cxgjwxajmnbvmojefxqz.supabase.co', 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB',
-  { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth' } });
+const REM = 'lp-veduci-remember';
+const remembered = () => { try { return localStorage.getItem(REM) !== '0'; } catch (e) { return true; } };
+const makeClient = remember => createClient('https://cxgjwxajmnbvmojefxqz.supabase.co', 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB',
+  { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth', storage: remember ? localStorage : sessionStorage } });
+let sb = makeClient(remembered());
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -201,11 +210,17 @@ $('#lform').addEventListener('submit', async e => {
   const email = $('#em').value.trim(), password = $('#pw').value;
   if (!email || !password) { $('#lerr').textContent = 'Zadaj e-mail aj heslo.'; return; }
   $('#lbtn').disabled = true; $('#lerr').textContent = '';
+  const remember = $('#rem').checked;
+  try { localStorage.setItem(REM, remember ? '1' : '0'); } catch (err) {}
+  sb = makeClient(remember);
   const { error } = await sb.auth.signInWithPassword({ email, password });
   $('#lbtn').disabled = false;
   if (error) { $('#lerr').textContent = 'Nesprávny e-mail alebo heslo.'; return; }
-  start();
+  // skutočné načítanie stránky po prihlásení → Safari / Kľúčenka ponúkne uloženie hesla
+  location.replace(location.pathname);
 });
+$('#rem').checked = remembered();
+$('#eye').addEventListener('click', e => { const pw = $('#pw'), show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(show)); e.currentTarget.setAttribute('aria-label', show ? 'Skryť heslo' : 'Ukázať heslo'); });
 $('#logout').addEventListener('click', async () => { await sb.auth.signOut(); st.data = null; showLogin(); });
 $('#refresh').addEventListener('click', () => load(true));
 
