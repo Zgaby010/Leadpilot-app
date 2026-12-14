@@ -39,6 +39,28 @@ section{padding:110px 0}
 .btn.ghost:hover{border-color:var(--ink)}
 .btn.sm{min-height:42px;padding:0 18px;font-size:15px}
 
+/* cenník */
+.price .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px;align-items:start}
+@media(max-width:900px){.price .plans{grid-template-columns:1fr}}
+.plan{border:1.5px solid var(--line);border-radius:var(--r-lg);padding:30px 28px;background:#fff}
+.plan.top{border-color:var(--cobalt);box-shadow:0 24px 60px -34px rgba(43,60,255,.55)}
+.plan .tag{display:inline-block;font-size:13px;font-weight:650;color:var(--cobalt);background:var(--cobalt-soft);padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.plan h3{font-size:26px}
+.plan .for{color:var(--muted);font-size:15.5px;margin-top:6px;min-height:46px}
+.plan .amt{margin-top:22px;font-size:48px;font-weight:750;letter-spacing:-.035em;line-height:1;font-variation-settings:"wdth" 85}
+.plan .amt small{font-size:17px;font-weight:500;color:var(--muted);letter-spacing:0}
+.plan .setup{color:var(--muted);font-size:15px;margin-top:8px}
+.plan ul{list-style:none;padding:0;margin:24px 0 26px;display:grid;gap:10px;font-size:16px}
+.plan li{padding-left:26px;position:relative;line-height:1.4}
+.plan li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:7px;border:2.2px solid var(--mint);border-top:0;border-right:0;transform:rotate(-45deg)}
+.plan li.plus{color:var(--muted)}
+.plan li.plus::before{border:0;width:auto;height:auto;transform:none;content:"+";color:var(--muted);font-weight:700;top:-1px;left:3px}
+.plan .btn{width:100%}
+.price .pilot{margin-top:22px;border:0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;background:var(--mint-soft);border-radius:var(--r-md);padding:18px 24px;font-size:16.5px}
+.price .pilot b{display:inline;font-size:inherit;color:#08724f}
+.price .pilot span{color:var(--ink);font-size:inherit}
+.price .fine{color:var(--muted);font-size:14.5px;margin-top:14px}
+
 /* nav */
 header.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
 header.nav.scrolled{border-bottom-color:var(--line)}
@@ -286,6 +308,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
       <a href="#obory">Pre koho</a>
       <a href="#appky">Appky</a>
       <a href="#funkcie">Funkcie</a>
+      <a href="#cennik">Cenník</a>
       <a href="#postup">Ako to prebieha</a>
     </nav>
     <a class="btn primary sm" href="#kontakt">Chcem ukážku</a>
@@ -535,6 +558,62 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         </tbody>
       </table>
     </div>
+  </div>
+</section>
+
+<section class="price" id="cennik" style="padding-top:0">
+  <div class="wrap">
+    <h2>Cenník</h2>
+    <p class="sub">Jednorazové nastavenie, potom mesačný poplatok. Vyberte si podľa toho, koľko ľudí u vás pracuje.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Štart</h3>
+        <p class="for">Pre jedného človeka, ktorý chce mať objednávky pod kontrolou.</p>
+        <div class="amt">69 € <small>/ mesiac</small></div>
+        <p class="setup">nastavenie 199 €</p>
+        <ul>
+          <li>AI asistent a rezervácie 24/7</li>
+          <li>Appka pre vás: kalendár, zákazníci, štatistiky</li>
+          <li>Upozornenia do mobilu a pripomienky deň vopred</li>
+          <li>QR plagát a rezervačná bublina na váš web</li>
+          <li>1 človek v appke</li>
+          <li class="plus">Vernostný program za 29 € mesačne</li>
+        </ul>
+        <a class="btn ghost" href="#kontakt">Chcem Štart</a>
+      </div>
+      <div class="plan top">
+        <span class="tag">Najčastejšia voľba</span>
+        <h3>Profi</h3>
+        <p class="for">Pre prevádzky s tímom, ktoré chcú, aby sa zákazníci vracali.</p>
+        <div class="amt">149 € <small>/ mesiac</small></div>
+        <p class="setup">nastavenie 349 €</p>
+        <ul>
+          <li>Všetko zo Štartu</li>
+          <li>Do 5 ľudí, každý s vlastnou appkou</li>
+          <li>Appka pre zákazníkov vo farbách vašej firmy</li>
+          <li>Vernostný program, kupóny a akcie</li>
+          <li>Fotky pred a po, mesačný prehľad tržieb</li>
+          <li class="plus">Ďalší človek za 15 € mesačne</li>
+        </ul>
+        <a class="btn primary" href="#kontakt">Chcem Profi</a>
+      </div>
+      <div class="plan">
+        <h3>Premium</h3>
+        <p class="for">Pre tých, čo chcú rásť a nechať marketing na nás.</p>
+        <div class="amt">279 € <small>/ mesiac</small></div>
+        <p class="setup">nastavenie 690 €</p>
+        <ul>
+          <li>Všetko z Profi, ľudia bez obmedzenia</li>
+          <li>SMS a e-maily, 300 SMS v cene</li>
+          <li>Google recenzie, kampane, „Chýbaš nám“</li>
+          <li>Last-minute ponuky na voľné termíny</li>
+          <li>Vlastná adresa a mesačné doladenie s nami</li>
+        </ul>
+        <a class="btn ghost" href="#kontakt">Chcem Premium</a>
+      </div>
+    </div>
+    <div class="pilot"><span><b>Prvé firmy:</b> nastavenie zadarmo a prvé 3 mesiace za polovicu.</span><span>Pri ročnej platbe 2 mesiace zadarmo.</span></div>
+    <p class="fine">Ceny sú uvedené bez DPH.</p>
   </div>
 </section>
 
