@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ochrana osobných údajov</title>
+<style>
+:root{--brand:#2b3cff;--ink:#16181d;--muted:#5b6270;--line:#e3e6ec}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px calc(40px + env(safe-area-inset-bottom,0px))}
+.back{display:inline-block;margin-bottom:18px;color:var(--brand);text-decoration:none;font-weight:600}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 26px}
+h2{font-size:18px;margin:28px 0 8px}
+p{margin:0 0 10px}
+ul{margin:0 0 10px;padding-left:20px}
+.t{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 10px}
+.t th,.t td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.t th{font-size:13px;color:var(--muted);font-weight:600}
+@media(max-width:560px){.t thead{display:none}.t tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.t td{display:block;border:0;padding:2px 0}.t td:first-child{font-weight:600}.t td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
+.box{background:#f5f6f9;border-radius:14px;padding:14px 16px;margin:8px 0 12px}
+.foot{margin-top:34px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="out"><p class="sub">Načítavam…</p></div>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const BIZ = parseInt(q.get('b') || '0', 10);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const out = document.getElementById('out');
+  let b = null;
+  try {
+    const r = await fetch('https://cxgjwxajmnbvmojefxqz.supabase.co/rest/v1/rpc/lp_public_info', { method: 'POST',
+      headers: { apikey: 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ }) });
+    b = await r.json();
+  } catch (e) {}
+  if (!b || !b.name) { out.innerHTML = '<h1>Stránka sa nenašla</h1><p class="sub">Otvor ju prosím z appky podniku.</p>'; return; }
+  if (b.brand_color) document.documentElement.style.setProperty('--brand', b.brand_color);
+  document.title = 'Ochrana osobných údajov – ' + b.name;
+  const who = esc(b.legal_name || b.name);
+  const contact = [b.email && `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`, b.phone && `<a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>`].filter(Boolean).join(', ');
+  const back = BIZ ? `app.html?b=${BIZ}` : 'app.html';
+  out.innerHTML = `
+    <a class="back" href="${back}">← Späť</a>
+    <h1>Ochrana osobných údajov</h1>
+    <p class="sub">${esc(b.name)} · ako zaobchádzame s vašimi údajmi pri rezerváciách</p>
+
+    <h2>Kto spracúva vaše údaje</h2>
+    <div class="box"><b>${who}</b>${b.address ? '<br>' + esc(b.address) : ''}${b.ico ? '<br>IČO ' + esc(b.ico) : ''}${contact ? '<br>' + contact : ''}</div>
+    <p>Rezervačný systém nám technicky prevádzkuje Azgard (Artur Zgabur), ktorý vaše údaje spracúva len podľa našich pokynov a na základe zmluvy o spracúvaní osobných údajov.</p>
+
+    <h2>Aké údaje a prečo</h2>
+    <table class="t">
+      <thead><tr><th>Údaje</th><th>Na čo</th><th>Právny základ</th><th>Ako dlho</th></tr></thead>
+      <tbody>
+        <tr><td>meno, telefón, e-mail, termín a služba</td><td data-l="Na čo">vybaviť rezerváciu a pripomenúť vám ju</td><td data-l="Základ">plnenie zmluvy (čl. 6 ods. 1 písm. b GDPR)</td><td data-l="Ako dlho">2 roky od poslednej návštevy</td></tr>
+        <tr><td>správy pre AI asistenta</td><td data-l="Na čo">odpovedať na vaše otázky</td><td data-l="Základ">plnenie zmluvy a oprávnený záujem</td><td data-l="Ako dlho">6 mesiacov</td></tr>
+        <tr><td>poznámky k návšteve</td><td data-l="Na čo">aby sme vedeli, čo sme robili minule</td><td data-l="Základ">oprávnený záujem</td><td data-l="Ako dlho">kým ste náš zákazník</td></tr>
+        <tr><td>body, kupóny, dátum narodenia</td><td data-l="Na čo">vernostný program a narodeninový bonus</td><td data-l="Základ">váš súhlas</td><td data-l="Ako dlho">kým súhlas neodvoláte</td></tr>
+        <tr><td>fotky pred a po</td><td data-l="Na čo">ukázať vám výsledok</td><td data-l="Základ">váš súhlas</td><td data-l="Ako dlho">kým súhlas neodvoláte</td></tr>
+        <tr><td>akcie a ponuky</td><td data-l="Na čo">poslať vám ponuky do appky</td><td data-l="Základ">váš súhlas</td><td data-l="Ako dlho">kým súhlas neodvoláte</td></tr>
+      </tbody>
+    </table>
+
+    <h2>AI asistent</h2>
+    <p>Na vaše správy odpovedá umelá inteligencia od spoločnosti OpenAI. Nepíšte jej, prosím, citlivé údaje, napríklad o zdraví. O rezervácii nerozhoduje AI sama: termín vidíme a môžeme ho zmeniť.</p>
+
+    <h2>Komu údaje odovzdávame</h2>
+    <p>Len technickým dodávateľom systému: databáza v EÚ (Supabase, Štokholm), automatizácie v EÚ (n8n, Frankfurt), AI asistent (OpenAI) a doručenie upozornení do mobilu (Apple, Google). Pri prenose mimo EÚ platia záruky podľa GDPR. Údaje nikomu nepredávame.</p>
+
+    <h2>Vaše práva</h2>
+    <ul>
+      <li>prístup k údajom, ich oprava a vymazanie,</li>
+      <li>obmedzenie spracúvania, prenos údajov a námietka,</li>
+      <li>odvolanie súhlasu kedykoľvek, bez vplyvu na to, čo sme spracovali predtým.</li>
+    </ul>
+    <p>Stačí nám napísať${b.email ? ` na <a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ''}. Sťažnosť môžete podať na Úrad na ochranu osobných údajov SR, Hraničná 12, 820 07 Bratislava.</p>
+
+    <div class="foot">Powered by <b>Azgard</b></div>`;
+})();
+</script>
+</body>
+</html>

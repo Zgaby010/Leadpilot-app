@@ -71,13 +71,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
 </head>
 <body>
 <main class="wrap" id="app"><div class="skel"></div><div class="skel"></div></main>
-<div class="powered" style="text-align:center;font-size:12px;opacity:.55;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));letter-spacing:.03em">Powered by <b>Azgard</b></div>
+<div class="powered" style="text-align:center;font-size:12px;opacity:.55;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));letter-spacing:.03em"><a id="privLink" href="ochrana.html" style="color:inherit">Ochrana osobných údajov</a> · Powered by <b>Azgard</b></div>
 <script>
 (() => {
   const SUPABASE_URL = 'https://cxgjwxajmnbvmojefxqz.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
   const q = new URLSearchParams(location.search);
   const BIZ = parseInt(q.get('b') || '0', 10);
+  try { document.getElementById('privLink').href = 'ochrana.html?b=' + BIZ; } catch (e) {}
   const $ = s => document.querySelector(s);
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const eur = n => new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
