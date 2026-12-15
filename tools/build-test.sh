@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/.."
 rm -rf test && mkdir test
 for f in *; do
-  case "$f" in test|tools|README.md|mudandmountains) continue ;; esac
+  case "$f" in test|tools|README.md) continue ;; esac
   cp -R "$f" test/
 done
 python3 - <<'PY'
