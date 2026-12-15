@@ -228,6 +228,13 @@ const isOwner = () => st.me?.role === 'owner';
 const PLANS = { start: 'Štart', profi: 'Profi', premium: 'Premium' };
 const planKey = () => st.bizFull?.plan || st.biz?.plan || 'profi';
 const atLeast = p => ['start', 'profi', 'premium'].indexOf(planKey()) >= ['start', 'profi', 'premium'].indexOf(p);
+const ADDONS = { reviews: ['⭐', 'Google recenzie po návšteve', 19], winback: ['👋', '„Chýbaš nám“', 29], lastminute: ['⚡', 'Last-minute ponuky', 19], report: ['💰', 'Report v peniazoch', 15], tuning: ['🛠️', 'Mesačné doladenie s nami', 49] };
+const addons = () => st.bizFull?.addons || st.biz?.addons || [];
+const hasF = f => planKey() === 'premium' || (planKey() === 'profi' && addons().includes(f));
+// zamknutá Premium funkcia: v Profi sa dá dokúpiť, v Štarte len s Premiom
+const lockedF = (f, text) => planKey() === 'profi'
+  ? `<div class="card lock"><b>${ADDONS[f][0]} ${esc(ADDONS[f][1])} · doplnok k Profi za ${ADDONS[f][2]} € / mes</b><div class="note">${text} Zapnete ho na artur@azgard.sk alebo +421 915 801 717 – alebo celé Premium.</div></div>`
+  : locked('🔒', ADDONS[f][1], text, 'premium');
 const locked = (icon, title, text, need) => `<div class="card lock"><b>${icon} ${esc(title)} · v balíku <span class="plantag">${PLANS[need]}</span></b><div class="note">${text}</div></div>`;
 const staffWord = () => (st.biz?.business_type === 'barbershop' ? 'barber' : 'technik');
 
@@ -270,7 +277,7 @@ async function loadAll() {
   st.waitlist = wl.error ? [] : wl.data; st.customers = cs.error ? [] : cs.data;
   if (isOwner()) {
     st._ownerLoad = await Promise.all([
-      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits,loyalty_enabled,points_per_eur,ref_bonus,double_days,birthday_bonus,business_type,plan,google_review_url,winback_weeks,lastminute_discount').eq('id', st.biz.id).single(),
+      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits,loyalty_enabled,points_per_eur,ref_bonus,double_days,birthday_bonus,business_type,plan,addons,google_review_url,winback_weeks,lastminute_discount').eq('id', st.biz.id).single(),
       sb.from('knowledge_base').select('id,question,answer').order('id'),
       sb.from('loyalty_rewards').select('id,name,description,points,active').order('points'),
       sb.from('offers').select('id,title,body,valid_until,active').order('id', { ascending: false }),
@@ -285,7 +292,7 @@ async function loadAll() {
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return showLogin();
-  const { data: me, error } = await sb.from('staff').select('id,name,role,color,business_id,businesses(id,name,business_type,brand_color,opening_hours,plan)').eq('user_id', session.user.id).maybeSingle();
+  const { data: me, error } = await sb.from('staff').select('id,name,role,color,business_id,businesses(id,name,business_type,brand_color,opening_hours,plan,addons)').eq('user_id', session.user.id).maybeSingle();
   if (error || !me) { await sb.auth.signOut(); showLogin(); $('#loginErr').textContent = 'Tento účet nie je priradený k žiadnej firme.'; return; }
   st.me = me; st.biz = me.businesses;
   if (st.biz.brand_color) document.documentElement.style.setProperty('--acc', st.biz.brand_color);
@@ -448,7 +455,7 @@ function viewTrzba() {
   const hrs = {}; act.forEach(b => { const h = Number(fmtTime(b.start_at).slice(0, 2)); hrs[h] = (hrs[h] || 0) + 1; });
   html += `<h2>Najvyťaženejšie hodiny</h2>` + bars(Object.keys(hrs).map(Number).sort((x, y) => x - y).map(h => ({ k: h + ':00', v: hrs[h] })), n => n + '×');
   if (isOwner()) html += atLeast('profi') ? monthReport() : `<h2>📅 Mesačný prehľad</h2>` + locked('🔒', 'Mesačný prehľad', 'Porovnanie s minulým mesiacom, noví a vracajúci sa zákazníci, najlepší ' + staffWord() + ' a najčastejšie služby.', 'profi');
-  if (isOwner()) html += atLeast('premium') ? premiumReport() : `<h2>💰 Čo vám zarobil LeadPilot</h2>` + locked('🔒', 'Report v peniazoch', 'Koľko eur prišlo cez AI a online rezervácie, koľko zákazníkov sa vrátilo vďaka „Chýbaš nám“ a koľko uvoľnených termínov sa zaplnilo cez last-minute ponuky.', 'premium');
+  if (isOwner()) html += hasF('report') ? premiumReport() : `<h2>💰 Čo vám zarobil LeadPilot</h2>` + lockedF('report', 'Koľko eur prišlo cez AI a online rezervácie, koľko zákazníkov sa vrátilo vďaka „Chýbaš nám“ a koľko uvoľnených termínov sa zaplnilo cez last-minute ponuky.');
   return html;
 }
 
@@ -463,7 +470,7 @@ function premiumReport() {
     return `<h2>💰 Čo vám zarobil LeadPilot</h2><div class="empty">Počítam…</div>`;
   }
   const r = st.prem.data || {};
-  return `<h2>💰 Čo vám zarobil LeadPilot <span class="plantag">Premium</span></h2><div class="kpis fade">
+  return `<h2>💰 Čo vám zarobil LeadPilot</h2><div class="kpis fade">
     <div class="kpi"><b>${esc(eur(r.online_revenue))}</b><span>${r.online_count || 0} rezervácií cez AI a web tento mesiac</span></div>
     <div class="kpi"><b>${esc(eur(r.winback_revenue))}</b><span>„Chýbaš nám“: vrátilo sa ${r.winback_back || 0} z ${r.winback_sent || 0} oslovených</span></div>
     <div class="kpi"><b>${r.lastminute_filled || 0} / ${r.lastminute_sent || 0}</b><span>uvoľnených termínov zaplnených cez last-minute</span></div>
@@ -572,7 +579,7 @@ function viewFirma() {
   const demoBox = b.is_demo ? `<h2>Demo</h2><div class="card"><div class="note">Toto je ukážková firma. Vymyslené rezervácie sa obnovujú samé každú noc okolo dnešného dňa. Pred stretnutím ich môžeš obnoviť aj ručne.</div><button class="btn acc" data-act="demo-refresh">Obnoviť demo dáta</button></div>` : '';
   const PL = planKey();
   const planBox = `<h2>Váš balík</h2><div class="card"><b style="display:flex;gap:10px;align-items:center">LeadPilot <span class="plantag">${PLANS[PL]}</span></b>
-    <div class="note">${PL === 'start' ? 'Rezervácie a AI asistent pre jedného človeka. Tím, vernostný program, fotky a notifikácie zákazníkom sú v balíku Profi.' : PL === 'profi' ? 'Všetko pre tím do 5 ľudí. Google recenzie, „Chýbaš nám“, last-minute ponuky a report v peniazoch sú v balíku Premium.' : 'Máte všetko, čo LeadPilot ponúka. Nové funkcie dostávate ako prví.'}</div>
+    <div class="note">${PL === 'start' ? 'Rezervácie a AI asistent pre jedného človeka. Tím, vernostný program, fotky a notifikácie zákazníkom sú v balíku Profi.' : PL === 'profi' ? 'Všetko pre tím do 5 ľudí.' + (addons().length ? ' Doplnky: ' + addons().map(a => ADDONS[a] ? ADDONS[a][1] : a).join(', ') + '.' : ' Premium funkcie si môžete dokúpiť jednotlivo nižšie, alebo prejsť na Premium.') : 'Máte všetko, čo LeadPilot ponúka. Nové funkcie dostávate ako prví.'}</div>
     ${PL !== 'premium' ? '<div class="note">Zmenu balíka vybavíte na artur@azgard.sk alebo +421 915 801 717.</div>' : ''}</div>`;
   return demoBox + planBox + `<h2>📲 Appka pre vašich zákazníkov</h2><div class="card">
     <div class="note">Zákazník naskenuje QR kód (plagát, nálepka na zrkadle) → zarezervuje si termín → dá si vašu appku na plochu. Odvtedy má termíny, históriu, fotky, body a upozornenia v mobile.</div>
@@ -641,20 +648,25 @@ function viewFirma() {
   </form>
 
 ` : `<h2>📣 Akcie pre zákazníkov</h2>` + locked('🔒', 'Akcie a notifikácie zákazníkom', 'Akcie v appke zákazníka s upozornením do mobilu, potvrdenie a presun termínu, body a fotky po návšteve.', 'profi')}
-  <h2>🚀 Premium</h2>
-  ${atLeast('premium') ? `<form class="card" data-form="premium">
-    <label>⭐ Odkaz na Google recenzie (po návšteve príde zákazníkovi prosba o recenziu)<input name="google_review_url" type="url" value="${esc(b.google_review_url || '')}" placeholder="https://g.page/r/…/review"></label>
-    <div class="two"><label>👋 „Chýbaš nám“ po … týždňoch bez návštevy<input name="winback_weeks" type="number" min="2" max="26" value="${esc(b.winback_weeks ?? 6)}"></label>
-    <label>⚡ Zľava na last-minute termín (%)<input name="lastminute_discount" type="number" min="0" max="50" step="5" value="${esc(b.lastminute_discount ?? 20)}"></label></div>
+  <h2>🚀 Premium funkcie</h2>
+  ${!atLeast('profi') ? locked('🔒', 'Premium funkcie', 'Prosba o Google recenziu po každej návšteve, „Chýbaš nám“ pre zákazníkov, ktorí dlho neprišli, last-minute ponuky na uvoľnené termíny, report v peniazoch, SMS a vlastná adresa appky.', 'premium') : `
+  ${hasF('reviews') || hasF('winback') || hasF('lastminute') ? `<form class="card" data-form="premium">
+    ${hasF('reviews') ? `<label>⭐ Odkaz na Google recenzie (po návšteve príde zákazníkovi prosba o recenziu)<input name="google_review_url" type="url" value="${esc(b.google_review_url || '')}" placeholder="https://g.page/r/…/review"></label>` : ''}
+    <div class="two">${hasF('winback') ? `<label>👋 „Chýbaš nám“ po … týždňoch bez návštevy<input name="winback_weeks" type="number" min="2" max="26" value="${esc(b.winback_weeks ?? 6)}"></label>` : ''}
+    ${hasF('lastminute') ? `<label>⚡ Zľava na last-minute termín (%)<input name="lastminute_discount" type="number" min="0" max="50" step="5" value="${esc(b.lastminute_discount ?? 20)}"></label>` : ''}</div>
     <p class="note">„Chýbaš nám“ a last-minute idú len zákazníkom, ktorí v appke zapli „Akcie a ponuky“. Last-minute sa pošle, keď niekto zruší termín, ktorý je o 1 až 24 hodín. Zľavu zákazníkovi odrátate pri platbe.</p>
     <button class="btn acc">Uložiť</button>
-  </form>
-  <div class="card lock"><b>Pripravujeme pre Premium</b><ul>
-    <li>SMS a e-maily zákazníkom (300 SMS v cene) <span class="soon">pripravujeme</span></li>
+  </form>` : ''}
+  ${hasF('reviews') ? '' : lockedF('reviews', 'Po každej návšteve príde zákazníkovi prosba o recenziu na Google – viac hviezdičiek, viac nových zákazníkov.')}
+  ${hasF('winback') ? '' : lockedF('winback', 'Zákazníkom, ktorí dlho neprišli, appka sama pripomenie, že im chýbate, a ponúkne termín.')}
+  ${hasF('lastminute') ? '' : lockedF('lastminute', 'Keď niekto zruší termín na poslednú chvíľu, ostatným príde ponuka so zľavou a termín sa zaplní.')}
+  ${hasF('tuning') ? `<div class="card"><b>🛠️ Mesačné doladenie s nami</b><div class="note">Raz mesačne spolu prejdeme čísla a nastavíme, čo treba. Ozvite sa na artur@azgard.sk.</div></div>` : lockedF('tuning', 'Raz mesačne spolu prejdeme čísla, AI odpovede a nastavenia, aby vám appka zarábala viac.')}
+  <div class="card lock"><b>Pripravujeme</b><ul>
+    <li>SMS a e-maily zákazníkom (300 SMS v cene Premium) <span class="soon">pripravujeme</span></li>
     <li>Hromadné kampane cez SMS <span class="soon">pripravujeme</span></li>
     <li>Vlastná adresa appky (rezervacie.vasafirma.sk) <span class="soon">pripravujeme</span></li>
     <li>WhatsApp, Instagram a zálohy kartou <span class="soon">pripravujeme</span></li>
-  </ul><div class="note">Mesačné doladenie s nami: ozvite sa kedykoľvek na artur@azgard.sk.</div></div>` : locked('🔒', 'Premium funkcie', 'Prosba o Google recenziu po každej návšteve, „Chýbaš nám“ pre zákazníkov, ktorí dlho neprišli, last-minute ponuky na uvoľnené termíny, report v peniazoch, SMS a vlastná adresa appky.', 'premium')}
+  </ul></div>`}
 
   <h2>Služby a cenník</h2>
   ${st.services.map(s => `<form class="card svc" data-form="svc" data-id="${s.id}">
@@ -820,7 +832,10 @@ document.addEventListener('submit', async e => {
       const { error } = await sb.rpc('lp_add_points', { p_customer: id, p_points: Math.round(Number(v.points)), p_reason: v.reason || '' });
       if (await rpcErr(error, 'Body upravené ✓')) { const { data: l } = await sb.rpc('lp_customer_loyalty', { p_customer: id }); st.custLoy = l; render(); }
     } else if (kind === 'premium') {
-      const upd = { google_review_url: (v.google_review_url || '').trim() || null, winback_weeks: Math.min(26, Math.max(2, Math.round(Number(v.winback_weeks) || 6))), lastminute_discount: Math.min(50, Math.max(0, Math.round(Number(v.lastminute_discount) || 0))) };
+      const upd = {};
+      if ('google_review_url' in v) upd.google_review_url = (v.google_review_url || '').trim() || null;
+      if ('winback_weeks' in v) upd.winback_weeks = Math.min(26, Math.max(2, Math.round(Number(v.winback_weeks) || 6)));
+      if ('lastminute_discount' in v) upd.lastminute_discount = Math.min(50, Math.max(0, Math.round(Number(v.lastminute_discount) || 0)));
       const { error } = await sb.from('businesses').update(upd).eq('id', st.biz.id);
       if (!error && st.bizFull) Object.assign(st.bizFull, upd);
       ok = await rpcErr(error, 'Premium nastavenia uložené ✓');
