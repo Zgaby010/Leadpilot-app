@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faktúra LeadPilot</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#16181d;--muted:#5b6270;--line:#d9dde4;--cobalt:#2b3cff;--soft:#f4f5f8}
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f4;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:10.5pt;line-height:1.45}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:15px}
+.bar a,.bar button{font:inherit;font-weight:600;border-radius:999px;padding:9px 16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+.bar button.p{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.bar button:disabled{opacity:.45;cursor:not-allowed}
+.bar .note{color:#8a5a00;background:#fff6e0;border-radius:10px;padding:6px 10px;font-size:13.5px}
+.bar .ok{color:#0f6b3f;background:#e3f6ec;border-radius:10px;padding:6px 10px;font-size:13.5px}
+.page{max-width:210mm;margin:20px auto;background:#fff;padding:16mm 16mm 14mm;box-shadow:0 10px 40px -20px rgba(0,0,0,.35)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:2px solid var(--ink);padding-bottom:10pt}
+.brand{font-weight:800;font-size:15pt;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:9.5pt;color:var(--muted)}
+.title{text-align:right}
+.title h1{margin:0;font-size:19pt;letter-spacing:-.02em}
+.title div{color:var(--muted)}
+.parties{display:grid;grid-template-columns:1fr 1fr;gap:18pt;margin:14pt 0 10pt}
+.parties h3{margin:0 0 4pt;font-size:8.5pt;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.parties .box{border:1px solid var(--line);border-radius:6pt;padding:9pt 10pt;min-height:92pt}
+.parties b{font-size:11pt}
+.dates{display:grid;grid-template-columns:repeat(4,1fr);gap:8pt;margin:0 0 12pt}
+.dates div{background:var(--soft);border-radius:6pt;padding:7pt 9pt}
+.dates span{display:block;font-size:8.5pt;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:0 0 8pt}
+th{font-size:8.5pt;color:var(--muted);font-weight:600;text-align:left;border-bottom:1.5px solid var(--ink);padding:5pt 4pt}
+td{border-bottom:1px solid var(--line);padding:5pt 4pt;vertical-align:top}
+.num{text-align:right;white-space:nowrap}
+.sum{display:flex;justify-content:flex-end;margin:6pt 0 14pt}
+.sum div{min-width:62mm;border-top:2px solid var(--ink);padding-top:6pt;display:flex;justify-content:space-between;font-size:13pt;font-weight:800}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:12pt;background:var(--soft);border-radius:6pt;padding:9pt 10pt;margin-bottom:12pt}
+.pay span{display:block;font-size:8.5pt;color:var(--muted)}
+.foot{color:var(--muted);font-size:9pt;border-top:1px solid var(--line);padding-top:8pt}
+input,textarea{font:inherit;color:inherit;border:1px dashed #b9c0cc;border-radius:4px;padding:2px 4px;background:#fffef6;width:100%}
+input.n{text-align:right}
+input:focus,textarea:focus{outline:2px solid var(--cobalt);outline-offset:1px}
+.miss{display:inline-block;min-width:110pt;border-bottom:1px dotted #c33;color:#c33}
+.fl{display:flex;gap:6px;align-items:center;margin-top:3px}.fl>span{flex:none;color:var(--muted);font-size:9pt;min-width:26pt}
+textarea{resize:none;overflow:hidden;line-height:1.35;display:block}
+.rowbtn{border:0;background:none;color:#c33;font-size:15px;cursor:pointer;padding:0 4px}
+.add{font:inherit;font-size:13px;border:1.5px dashed var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+.paid{display:inline-block;margin-top:4pt;border:2px solid #0f6b3f;color:#0f6b3f;border-radius:6px;padding:2pt 8pt;font-weight:800;transform:rotate(-4deg)}
+.err{max-width:600px;margin:60px auto;text-align:center;color:var(--muted)}
+.ro input,.ro textarea{border:0;background:none;padding:0}
+@media print{
+  body{background:#fff}
+  .bar,.rowbtn,.add,.noprint{display:none!important}
+  .page{margin:0;box-shadow:none;padding:0;max-width:none}
+  input,textarea{border:0;background:none;padding:0}
+  .miss{color:inherit;border-bottom-color:#999}
+  @page{size:A4;margin:14mm 14mm}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./">← Vedúci</a>
+  <button class="p" id="save" type="button" hidden>Vystaviť faktúru</button>
+  <button id="print" type="button">Vytlačiť / uložiť ako PDF</button>
+  <label id="yearlyL" hidden style="white-space:nowrap;display:flex;gap:6px;align-items:center;color:var(--muted)"><input type="checkbox" id="yearly"> ročná platba</label>
+  <span id="msg"></span>
+</div>
+<div id="out"><div class="err">Načítavam…</div></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// ===== Údaje Azgardu – doplniť po založení živnosti (rovnaké ako v zmluve) =====
+const AZGARD = {
+  meno: 'Artur Zgabur – Azgard',
+  adresa: '',          // napr. 'Hlavná 1, 069 01 Snina'
+  ico: '',
+  dic: '',             // DIČ pridelí daňový úrad po registrácii
+  register: '',        // napr. 'Okresný úrad Humenné, č. živnostenského registra …'
+  iban: '',            // podnikateľský účet, napr. 'SK00 0000 0000 0000 0000 0000'
+  email: 'artur@azgard.sk',
+  telefon: '+421 915 801 717',
+  dph: 'Nie som platiteľ DPH.',
+};
+const SPLATNOST_DNI = 14;
+// ==============================================================================
+
+const TEST = location.pathname.includes('/test/');
+const PLANS = { start: { name: 'Štart', fee: 69, setup: 199 }, profi: { name: 'Profi', fee: 149, setup: 349 }, premium: { name: 'Premium', fee: 279, setup: 690 } };
+const ADDONS = { reviews: ['Google recenzie', 19], winback: ['„Chýbaš nám“', 29], lastminute: ['Last-minute ponuky', 19], report: ['Report v peniazoch', 15], tuning: ['Mesačné doladenie', 49] };
+const MES = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = n => Number(n || 0).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const skd = s => s ? new Date(s + 'T12:00:00').toLocaleDateString('sk-SK') : '';
+const miss = (x, w) => x ? esc(x) : `<span class="miss" style="min-width:${w || 110}pt">doplniť</span>`;
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+let sb, firm, saved, items = [];
+const state = { cust: {}, issued: '', due: '', period: '' };
+
+async function session() {
+  const url = 'https://cxgjwxajmnbvmojefxqz.supabase.co', key = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
+  for (const storage of [localStorage, sessionStorage]) {
+    const c = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth', storage } });
+    const { data } = await c.auth.getSession();
+    if (data && data.session) return c;
+  }
+  return null;
+}
+
+// položky z balíka, dohodnutej ceny, doplnkov a ľudí nad limit
+function buildItems(f, period, yearly) {
+  const plan = PLANS[f.plan] || PLANS.profi;
+  const add = (f.addons || []).filter(a => ADDONS[a]);
+  const std = plan.fee + (f.plan === 'profi' ? add.reduce((s, a) => s + ADDONS[a][1], 0) : 0);
+  const fee = Number(f.monthly_fee) || std;
+  const pilot = f.status === 'pilot';
+  const what = `LeadPilot – balík ${plan.name}${f.plan === 'profi' && add.length ? ' + doplnky: ' + add.map(a => ADDONS[a][0]).join(', ') : ''}${pilot ? ' (pilotná cena)' : ''}`;
+  const out = [];
+  if (yearly) {
+    out.push({ desc: `${what} – ročná platba ${period}`, qty: 12, price: fee });
+    out.push({ desc: 'Zľava za ročnú platbu (2 mesiace zadarmo)', qty: 2, price: -fee });
+  } else out.push({ desc: `${what} – ${period}`, qty: 1, price: fee });
+  if (f.plan === 'profi' && f.staff > 5) out.push({ desc: `Ďalší ľudia v appke nad 5 v balíku Profi – ${period}`, qty: (f.staff - 5) * (yearly ? 12 : 1), price: 15 });
+  if (!f.invoices && !pilot) {
+    const setup = Number(f.setup_fee ?? plan.setup);
+    if (setup > 0) out.push({ desc: 'Jednorazové nastavenie LeadPilot', qty: 1, price: setup });
+  }
+  return out;
+}
+
+function render(ro) {
+  const inv = saved;
+  const cust = inv ? inv.customer : state.cust;
+  const num = inv ? inv.number : firm.next_number;
+  const issued = inv ? inv.issued_on : state.issued;
+  const due = inv ? inv.due_on : state.due;
+  const period = inv ? inv.period : state.period;
+  const list = inv ? inv.items : items;
+  const total = list.reduce((s, i) => s + Number(i.qty) * Number(i.price), 0);
+  const f = (name, val, cls = '') => ro ? esc(val) : `<input name="${name}" value="${esc(val)}" class="${cls}">`;
+  return `<div class="page ${ro ? 'ro' : ''}">
+  <div class="top">
+    <div class="brand">Azgard<small>LeadPilot – AI recepcia a rezervácie</small></div>
+    <div class="title"><h1>Faktúra</h1><div>č. ${esc(num)}${inv ? '' : ' (pridelí sa pri vystavení)'}</div>${inv && inv.paid_on ? `<div class="paid">ZAPLATENÁ ${skd(inv.paid_on)}</div>` : ''}</div>
+  </div>
+  <div class="parties">
+    <div><h3>DODÁVATEĽ</h3><div class="box"><b>${esc(AZGARD.meno)}</b><br>${miss(AZGARD.adresa, 150)}<br>IČO: ${miss(AZGARD.ico, 70)}${AZGARD.dic ? ' · DIČ: ' + esc(AZGARD.dic) : ''}<br>${esc(AZGARD.email)} · ${esc(AZGARD.telefon)}</div></div>
+    <div><h3>ODBERATEĽ</h3><div class="box">
+      ${ro ? `<b>${esc(cust.name)}</b><br>${esc(cust.address)}<br>IČO: ${esc(cust.ico)}${cust.dic ? ' · DIČ: ' + esc(cust.dic) : ''}<br>${esc(cust.email)}`
+        : `<b>${f('c_name', cust.name)}</b><div class="fl"><span>Adresa</span>${f('c_address', cust.address)}</div><div class="fl"><span>IČO</span>${f('c_ico', cust.ico)}</div><div class="fl"><span>DIČ</span>${f('c_dic', cust.dic || '')}</div><div class="fl"><span>E-mail</span>${f('c_email', cust.email)}</div>`}</div></div>
+  </div>
+  <div class="dates">
+    <div><span>Dátum vystavenia</span>${ro ? skd(issued) : `<input type="date" name="issued" value="${issued}">`}</div>
+    <div><span>Dátum dodania</span>${ro ? skd(issued) : '= dátum vystavenia'}</div>
+    <div><span>Dátum splatnosti</span>${ro ? skd(due) : `<input type="date" name="due" value="${due}">`}</div>
+    <div><span>Obdobie</span>${f('period', period)}</div>
+  </div>
+  <table>
+    <thead><tr><th>Položka</th><th class="num" style="width:16%">Množstvo</th><th class="num" style="width:18%">Cena/ks</th><th class="num" style="width:18%">Spolu</th>${ro ? '' : '<th class="noprint" style="width:5%"></th>'}</tr></thead>
+    <tbody>${list.map((it, i) => `<tr data-i="${i}">
+      <td>${ro ? esc(it.desc) : `<textarea data-k="desc" rows="1">${esc(it.desc)}</textarea>`}</td>
+      <td class="num">${ro ? esc(it.qty) : `<input data-k="qty" class="n" inputmode="decimal" value="${esc(it.qty)}">`}</td>
+      <td class="num">${ro ? eur(it.price) : `<input data-k="price" class="n" inputmode="decimal" value="${esc(it.price)}">`}</td>
+      <td class="num">${eur(Number(it.qty) * Number(it.price))}</td>
+      ${ro ? '' : `<td class="noprint"><button class="rowbtn" data-del="${i}" aria-label="Odstrániť položku">✕</button></td>`}</tr>`).join('')}</tbody>
+  </table>
+  ${ro ? '' : '<button class="add noprint" id="addRow" type="button">+ Pridať položku</button>'}
+  <div class="sum"><div><span>Na úhradu</span><span>${eur(total)}</span></div></div>
+  <div class="pay">
+    <div><span>Číslo účtu (IBAN)</span><b>${miss(AZGARD.iban, 160)}</b></div>
+    <div><span>Variabilný symbol</span><b>${esc(num)}</b></div>
+  </div>
+  <div class="foot">${esc(AZGARD.dph)} ${AZGARD.register ? 'Zapísaný v živnostenskom registri: ' + esc(AZGARD.register) + '.' : 'Zapísaný v živnostenskom registri: <span class="miss">doplniť</span>.'}<br>Faktúra slúži zároveň ako daňový doklad. Ďakujeme za spoluprácu.</div>
+</div>`;
+}
+
+function readForm() {
+  const page = $('#out');
+  const val = n => { const el = page.querySelector(`[name="${n}"]`); return el ? el.value : null; };
+  for (const k of ['name', 'address', 'ico', 'dic', 'email']) { const v = val('c_' + k); if (v !== null) state.cust[k] = v; }
+  state.issued = val('issued') || state.issued; state.due = val('due') || state.due;
+  if (val('period') !== null) state.period = val('period');
+  page.querySelectorAll('tbody tr').forEach(tr => {
+    const it = items[+tr.dataset.i]; if (!it) return;
+    tr.querySelectorAll('[data-k]').forEach(inp => { it[inp.dataset.k] = inp.dataset.k === 'desc' ? inp.value : Number(String(inp.value).replace(',', '.')) || 0; });
+  });
+  return state.cust;
+}
+function draw() {
+  if (!saved && $('#out .page')) readForm();
+  $('#out').innerHTML = render(!!saved);
+  if (saved) return;
+  $('#out').querySelectorAll('[data-k="qty"],[data-k="price"]').forEach(inp => inp.addEventListener('change', draw));
+  $('#out').querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { readForm(); items.splice(+b.dataset.del, 1); $('#out').innerHTML = ''; draw(); }));
+  $('#out').querySelectorAll('textarea').forEach(t => { const fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.addEventListener('input', fit); });
+  const add = $('#addRow'); if (add) add.addEventListener('click', () => { readForm(); items.push({ desc: '', qty: 1, price: 0 }); $('#out').innerHTML = ''; draw(); });
+}
+
+async function save() {
+  const cust = readForm();
+  const list = items.filter(i => i.desc.trim() && Number(i.qty));
+  if (!list.length) { msg('Faktúra nemá žiadne položky.', 'note'); return; }
+  if (!cust.name.trim()) { msg('Chýba odberateľ.', 'note'); return; }
+  if (!confirm(`Vystaviť faktúru pre ${cust.name} na ${eur(list.reduce((s, i) => s + i.qty * i.price, 0))}? Číslo sa pridelí natrvalo.`)) return;
+  $('#save').disabled = true;
+  const { data, error } = await sb.rpc('lp_admin_invoice_save', { p_business: firm.id, p_issued: state.issued, p_due: state.due, p_period: state.period, p_customer: cust, p_items: list });
+  if (error) { $('#save').disabled = false; msg('Nepodarilo sa: ' + error.message, 'note'); return; }
+  location.replace('faktura.html?n=' + encodeURIComponent(data));
+}
+function msg(t, cls) { const m = $('#msg'); m.className = cls || ''; m.textContent = t; }
+
+(async () => {
+  sb = await session();
+  if (!sb) { $('#out').innerHTML = '<div class="err">Najprv sa prihlás vo <a href="./">Vedúcom</a>, potom otvor faktúru znova.</div>'; return; }
+  const n = params.get('n'), b = Number(params.get('b')) || 0;
+  if (n) {
+    const { data, error } = await sb.rpc('lp_admin_invoice_get', { p_number: n });
+    if (error || !data) { $('#out').innerHTML = '<div class="err">Faktúra sa nenašla.</div>'; return; }
+    saved = data; document.title = 'Faktúra ' + data.number + ' – ' + (data.customer.name || '');
+    $('#out').innerHTML = render(true);
+    msg('Vystavená faktúra – môžeš ju vytlačiť alebo uložiť ako PDF.', 'ok');
+    return;
+  }
+  if (!b) { $('#out').innerHTML = '<div class="err">Faktúru otvor z detailu firmy vo Vedúcom.</div>'; return; }
+  const { data, error } = await sb.rpc('lp_admin_invoice_data', { p_business: b });
+  if (error || !data) { $('#out').innerHTML = '<div class="err">Nepodarilo sa načítať firmu' + (error ? ': ' + esc(error.message) : '') + '</div>'; return; }
+  firm = data;
+  const now = new Date(), yearly = params.get('rok') === '1';
+  const period = yearly ? `${MES[now.getMonth()]} ${now.getFullYear()} – ${MES[(now.getMonth() + 11) % 12]} ${now.getFullYear() + (now.getMonth() ? 1 : 0)}` : `${MES[now.getMonth()]} ${now.getFullYear()}`;
+  state.issued = iso(now); state.due = iso(new Date(now.getTime() + SPLATNOST_DNI * 864e5)); state.period = period;
+  state.cust = { name: firm.legal_name || firm.name || '', address: firm.address || '', ico: firm.ico || '', dic: '', email: firm.email || '' };
+  items = buildItems(firm, period, yearly);
+  document.title = 'Faktúra – ' + (firm.legal_name || firm.name);
+  draw();
+  const missing = [!AZGARD.ico && 'IČO', !AZGARD.adresa && 'adresa', !AZGARD.iban && 'účet (IBAN)'].filter(Boolean);
+  $('#save').hidden = false;
+  $('#yearlyL').hidden = false; $('#yearly').checked = yearly;
+  $('#yearly').addEventListener('change', e => { params.set('rok', e.target.checked ? '1' : '0'); location.search = params.toString(); });
+  if (missing.length && !TEST) { $('#save').disabled = true; msg('Vystaviť sa dá až po založení živnosti – chýba: ' + missing.join(', ') + '. Náhľad si môžeš pozrieť.', 'note'); }
+  else if (missing.length) msg('TEST: vystaviť sa dá aj bez IČO, naostro až po doplnení.', 'note');
+  else msg('Skontroluj položky (dajú sa upraviť) a ťukni Vystaviť faktúru.', 'ok');
+})();
+$('#save').addEventListener('click', save);
+$('#print').addEventListener('click', () => { if (!saved) readForm(); window.print(); });
+</script>
+</body>
+</html>

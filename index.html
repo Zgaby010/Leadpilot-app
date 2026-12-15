@@ -312,7 +312,7 @@ async function start() {
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.21'); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.22'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
@@ -552,7 +552,10 @@ function viewTim() {
   const used = st.staff.map(s => s.color);
   const nextColor = COLORS.find(c => !used.includes(c)) || COLORS[0];
   if (!atLeast('profi')) return `<h2>Tím</h2>` + locked('🔒', 'Appka pre tím', 'V balíku Štart je appka len pre jedného človeka. S balíkom Profi pridáte až 5 ľudí – každý má vlastné prihlásenie, svoje termíny a svoju tržbu.', 'profi');
-  return `<h2>Tím</h2>` + st.staff.map(s => {
+  const act = st.staff.filter(s => s.active).length, over = planKey() === 'profi' && act >= 5;
+  const limit = planKey() === 'premium' ? `<div class="note" style="margin:-4px 0 10px">Aktívnych ľudí: <b>${act}</b> · v balíku Premium bez obmedzenia.</div>`
+    : `<div class="note" style="margin:-4px 0 10px">Aktívnych ľudí: <b>${act} z 5</b> v cene balíka Profi${act > 5 ? ` · ${act - 5} nad rámec (${(act - 5) * 15} € mesačne)` : ''}. Šiesty a každý ďalší je za 15 € mesačne, vypnutý človek sa nepočíta.</div>`;
+  return `<h2>Tím</h2>` + limit + st.staff.map(s => {
     const wk = st.bookings.filter(b => b.staff_id === s.id && counts(b) && dayKey(b.start_at) >= a && dayKey(b.start_at) <= z);
     const me = s.id === st.me.id;
     return `<div class="row"><div>${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover;display:block">` : `<span class="dot" style="width:48px;height:48px;background:${esc(s.color || 'var(--acc)')};display:grid;place-items:center;font-weight:800;color:#fff">${esc(String(s.name || '?')[0])}</span>`}</div>
@@ -568,7 +571,8 @@ function viewTim() {
     <label>E-mail (bude sa ním prihlasovať)<input name="email" type="email" required placeholder="patrik@email.sk"></label>
     <label>Heslo (pošli mu ho)<input name="password" value="${esc(genPass())}" minlength="8" required></label>
     <label>Farba v kalendári<input name="color" type="color" value="${nextColor}" style="height:48px;padding:4px"></label>
-    <button class="btn acc">Pridať do tímu</button>
+    ${over ? `<p class="note" style="color:var(--warn,#e0a83a)">Už máte 5 aktívnych ľudí. Tento bude nad rámec balíka Profi: <b>+15 € mesačne</b>. Pri viacerých ľuďoch sa oplatí Premium (ľudia bez obmedzenia).</p>` : ''}
+    <button class="btn acc">${over ? 'Pridať do tímu (+15 € / mes)' : 'Pridať do tímu'}</button>
     <p class="note">Prihlási sa na tejto istej adrese svojím e-mailom a heslom. Vidí len svoje termíny a svoju tržbu. Vypnutý ${staffWord()} sa nedá vybrať v chate.</p>
   </form>`;
 }

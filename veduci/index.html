@@ -271,6 +271,7 @@ async function load(manual) {
     if (/JWT|session|auth/i.test(error.message)) { await sb.auth.signOut(); return showLogin('Prihlás sa znova.'); }
     $('#view').innerHTML = `<div class="empty">Údaje sa nepodarilo načítať. Skontroluj pripojenie a ťukni na ↻.</div>`; return;
   }
+  try { const iv = await sb.rpc('lp_admin_invoices'); st.invoices = iv.error ? [] : iv.data || []; } catch (e) { st.invoices = []; }
   st.data = data; route(); if (manual) toast('Obnovené ✓');
 }
 
@@ -319,9 +320,17 @@ function firmRow(f) {
   return `<button class="firm" type="button" data-f="${f.id}">
     <span class="dot" style="background:${esc(f.brand_color || '#9aa1ad')}"></span>
     <span><span class="nm">${esc(f.name)} <span class="badge ${esc(f.billing_status)}">${esc(STATUS[f.billing_status] || f.billing_status)}</span></span>
-      <span class="meta" style="display:block">${esc(f.business_type || 'firma')}${plan ? ' · ' + esc(plan) : ''}${fee} · ${num(f.staff)} ľudí</span></span>
+      <span class="meta" style="display:block">${esc(f.business_type || 'firma')}${plan ? ' · ' + esc(plan) : ''}${fee} · ${num(f.staff)} ľudí${(f.app_plan || f.plan) === 'profi' && f.staff > 5 ? ` <b style="color:#b45309">(${f.staff - 5} nad limit → +${(f.staff - 5) * 15} €)</b>` : ''}</span></span>
     <span class="nums"><b>${num(f.bookings_m)} rez.</b><span>${eur(f.revenue_m)} ${trend(f.bookings_m, f.bookings_pm)}</span></span>
   </button>`;
+}
+function overdueHtml() {
+  const today = new Date().toISOString().slice(0, 10);
+  const L = (st.invoices || []).filter(i => !i.paid_on && i.due_on < today);
+  if (!L.length) return '';
+  const name = id => (st.data.firms.find(x => x.id === id) || {}).name || 'firma';
+  return `<div class="sec"><div class="sechead"><h2>Nezaplatené po splatnosti</h2><span class="muted" style="font-size:15px">${eur(L.reduce((a, i) => a + Number(i.total), 0))}</span></div>
+    <div class="leads">${L.map(i => `<button class="firm" type="button" data-f="${i.business_id}"><span class="dot" style="background:#b91c1c"></span><span><span class="nm">${esc(name(i.business_id))} · č. ${esc(i.number)}</span><span class="meta" style="display:block">${eur(i.total)} · splatná ${new Date(i.due_on + 'T12:00:00').toLocaleDateString('sk-SK')}</span></span></button>`).join('')}</div></div>`;
 }
 function requestsHtml() {
   const R = st.data.requests || [];
@@ -379,6 +388,7 @@ function renderHome() {
       <div class="firms">${list.length ? list.map(firmRow).join('') : `<div class="empty">Zatiaľ nemáš žiadnu ostrú firmu. Prvá sa tu objaví sama, keď ju založíme.<br><br>Demo firmy uvidíš po zapnutí „Ukázať aj demo“.</div>`}</div>
       ${!st.showDemo && real.length ? '' : ''}
     </div>
+    ${overdueHtml()}
     ${requestsHtml()}
     ${leadsHtml()}
     <div class="sec">
@@ -421,6 +431,25 @@ function costRow(n, v) {
 }
 
 // ---------- firm ----------
+function invoicesHtml(f) {
+  const list = (st.invoices || []).filter(i => i.business_id === f.id);
+  const today = new Date().toISOString().slice(0, 10);
+  const sk = d => new Date(d + 'T12:00:00').toLocaleDateString('sk-SK');
+  return `<div style="margin-top:18px">
+    <div class="sechead"><h3 style="margin:0">Faktúry</h3>
+      <a class="btn primary sm" href="faktura.html?b=${f.id}" target="_blank" rel="noopener">Vystaviť faktúru ↗</a></div>
+    ${list.length ? `<div class="leads" style="margin-top:10px">${list.map(i => {
+      const late = !i.paid_on && i.due_on < today;
+      return `<div class="lead">
+        <div class="h"><b>č. ${esc(i.number)} · ${eur(i.total)}</b><span class="muted" style="font-size:14px">${esc(i.period || '')}</span></div>
+        <div class="d">${i.paid_on ? `✓ zaplatená ${sk(i.paid_on)}` : late ? `<b style="color:#b91c1c">po splatnosti (${sk(i.due_on)})</b>` : `čaká na platbu, splatná ${sk(i.due_on)}`}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <a class="btn ghost sm" href="faktura.html?n=${encodeURIComponent(i.number)}" target="_blank" rel="noopener">Otvoriť ↗</a>
+          <button class="btn ${i.paid_on ? 'ghost' : 'primary'} sm" type="button" data-paid="${i.id}" data-on="${i.paid_on ? 0 : 1}">${i.paid_on ? 'Zrušiť zaplatenie' : 'Zaplatená ✓'}</button>
+        </div></div>`;
+    }).join('')}</div>` : '<p class="muted" style="font-size:15px;margin-top:8px">Zatiaľ žiadna. Faktúra sa vyplní sama z balíka, ceny, doplnkov a ľudí nad limit – pred vystavením ju môžeš upraviť.</p>'}
+  </div>`;
+}
 function renderFirm(f) {
   const h = f.history || [];
   const key = st.chart;
@@ -493,7 +522,7 @@ function renderFirm(f) {
           <div><span>Telefón</span>${f.phone ? `<a href="tel:${esc(f.phone)}">${esc(f.phone)}</a>` : '–'}</div>
           <div><span>E-mail</span>${f.email ? `<a href="mailto:${esc(f.email)}">${esc(f.email)}</a>` : '–'}</div>
           <div><span>Adresa</span>${esc(f.address || '–')}</div>
-          <div><span>Ľudia v appke</span>${num(f.staff)}</div>
+          <div><span>Ľudia v appke</span>${num(f.staff)}${(f.app_plan || f.plan) === 'profi' && f.staff > 5 ? ` – ${f.staff - 5} nad 5 v Profi, pripočítaj ${(f.staff - 5) * 15} € mesačne` : ''}</div>
           <div><span>V systéme od</span>${new Date(f.created_at).toLocaleDateString('sk-SK')}</div>
         </div>
         <div class="links">
@@ -502,9 +531,16 @@ function renderFirm(f) {
           <a class="btn ghost sm" href="../plagat.html?b=${f.id}" target="_blank" rel="noopener">Plagát ↗</a>
           <a class="btn ghost sm" href="zmluva.html?b=${f.id}" target="_blank" rel="noopener">Zmluva na tlač ↗</a>
         </div>
+        ${invoicesHtml(f)}
       </div>
     </div>`;
   $('#back').addEventListener('click', () => { location.hash = ''; });
+  document.querySelectorAll('[data-paid]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    const { error } = await sb.rpc('lp_admin_invoice_paid', { p_id: Number(b.dataset.paid), p_paid: b.dataset.on === '1' });
+    if (error) { b.disabled = false; toast('Nepodarilo sa: ' + error.message); return; }
+    toast(b.dataset.on === '1' ? 'Označená ako zaplatená ✓' : 'Zaplatenie zrušené'); load();
+  }));
   document.querySelectorAll('.chart .tabs button').forEach(b => b.addEventListener('click', () => { st.chart = b.dataset.c; renderFirm(f); }));
   const addonSum = () => [...document.querySelectorAll('#b_addons input:checked')].reduce((s, i) => s + ADDONS[i.value][1], 0);
   const showSum = () => {
