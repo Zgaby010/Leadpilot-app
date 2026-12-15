@@ -273,6 +273,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   const chatUrl = (extra = {}) => 'chat.html?' + new URLSearchParams({ b: D.business.id, ...(D.customer.name ? { n: D.customer.name } : {}), ...(D.customer.phone ? { p: D.customer.phone } : {}), ...extra });
   const avatar = (name, photo, color) => `<span class="av" style="background:${esc(color || '#555')}">${photo ? `<img src="${esc(photo)}" alt="">` : esc(initials(name))}</span>`;
   const L = () => D.loyalty;
+  const isStart = () => D && D.business.plan === 'start';
   const KIND = { before: 'Pred', after: 'Po' };
   const DAY_IN = ['', 'v pondelok', 'v utorok', 'v stredu', 'vo štvrtok', 'v piatok', 'v sobotu', 'v nedeľu'];
   const todayDow = () => { const d = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', weekday: 'short' }).format(new Date()); return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(d) + 1; };
@@ -337,8 +338,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     const cs = (D.customer && D.customer.consents) || {};
     const row = (k, t, s) => `<div class="r"><div><b>${t}</b><span>${s}</span></div><label class="sw"><input type="checkbox" data-consent="${k}" ${cs[k] === true ? 'checked' : ''} aria-label="${t}"><i></i></label></div>`;
     return `<h2>${T('Tvoje súhlasy', 'Vaše súhlasy')}</h2><div class="cons">
-      ${row('photos', 'Fotky pred a po', T('Fotky výsledku uvidíš len ty a personál. Po vypnutí ich zmažeme.', 'Fotky výsledku uvidíte len vy a personál. Po vypnutí ich zmažeme.'))}
-      ${row('marketing', 'Akcie a ponuky', T('Upozornenia na akcie do appky. Kedykoľvek vypneš.', 'Upozornenia na akcie do appky. Kedykoľvek vypnete.'))}
+      ${isStart() ? '' : row('photos', 'Fotky pred a po', T('Fotky výsledku uvidíš len ty a personál. Po vypnutí ich zmažeme.', 'Fotky výsledku uvidíte len vy a personál. Po vypnutí ich zmažeme.'))}
+      ${isStart() ? '' : row('marketing', 'Akcie a ponuky', T('Upozornenia na akcie do appky. Kedykoľvek vypneš.', 'Upozornenia na akcie do appky. Kedykoľvek vypnete.'))}
       ${L() ? row('loyalty', 'Vernostný program', T('Body za návštevy, odmeny a bonus k narodeninám.', 'Body za návštevy, odmeny a bonus k narodeninám.')) : ''}
       <div class="r" style="grid-template-columns:1fr"><span><a href="ochrana.html?b=${D.business.id}" style="color:inherit">${T('Ako chránime tvoje údaje', 'Ako chránime vaše údaje')}</a></span></div>
     </div>`;
@@ -393,7 +394,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     h += pushCard();
     h += bdayCard();
     h += consentBlock();
-    h += offersBlock();
+    if (!isStart()) h += offersBlock();
     if (L() && L().ref_bonus > 0) h += referBlock();
     if (D.upcoming.length > 1) h += `<h2>Ďalšie termíny</h2>` + D.upcoming.slice(1).map(x => nextCard(x, false)).join('');
     const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -482,6 +483,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   function viewHistoria() {
     const done = D.history.filter(h => h.status === 'completed');
     let h = `<h1>Moja história</h1><p class="sub">${done.length} ${plural(done.length, 'návšteva', 'návštevy', 'návštev')}</p><div style="margin-top:20px">`;
+    if (D.business.review_url && done.length) h += `<a class="pushc" href="${esc(D.business.review_url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;margin:0 0 16px"><span class="ic">⭐</span><div><b>${T('Ako si bol spokojný?', 'Ako ste boli spokojní?')}</b><span>${T('Napíš nám recenziu na Google – pomôže nám to.', 'Napíšte nám recenziu na Google – pomôže nám to.')}</span></div><span style="font-size:22px">›</span></a>`;
     h += done.length ? done.map(v => {
       const idx = photos.findIndex(p => (v.photos || [])[0] === p.u);
       return `<article class="visit">
@@ -516,7 +518,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   function render() {
     const b = D.business;
     document.title = b.name || 'Môj účet';
-    if (b.brand_color) document.documentElement.style.setProperty('--acc', b.brand_color);
+    if (b.brand_color && !isStart()) document.documentElement.style.setProperty('--acc', b.brand_color);
+    if (isStart() && (tab === 'galeria' || tab === 'odmeny')) tab = 'domov';
     photos = [];
     D.history.forEach(h => (h.photos || []).forEach((u, i) => { const k = (h.kinds || [])[i]; photos.push({ u, k, cap: `${k ? KIND[k] + ' · ' : ''}${cap(fmt(h.start, { day: 'numeric', month: 'long', year: 'numeric' }))} · ${h.service || ''}`, short: fmt(h.start, { day: 'numeric', month: 'numeric' }) }); }));
     (D.loose_photos || []).forEach(u => photos.push({ u, cap: '', short: '' }));
@@ -525,10 +528,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     $('#app').innerHTML = `
       <div class="hd"><div class="in0"><div class="logo">${b.logo_url ? `<img src="${esc(b.logo_url)}" alt="">` : esc(initials(b.name).slice(0, 1))}</div><b>${esc(b.name)}</b>${L() ? `<button class="ptspill" data-tab="odmeny">🎁 <i>${L().balance}</i> b</button>` : ''}</div></div>
       <main class="wrap"><div class="view">${v}</div><div class="powered" style="text-align:center;font-size:12px;opacity:.55;padding:22px 0 10px;letter-spacing:.03em">${b && b.id ? `<a href="ochrana.html?b=${b.id}" style="color:inherit">Ochrana osobných údajov</a> · ` : ''}Powered by <b>Azgard</b></div></main>
-      <nav class="tabs" aria-label="Menu"><div class="row0">
+      <nav class="tabs" aria-label="Menu"><div class="row0"${isStart() ? ' style="grid-template-columns:repeat(3,1fr)"' : ''}>
         ${tb('domov', '🏠', 'Domov')}${tb('historia', '🕘', 'História')}
         <a class="bookbtn" href="${esc(chatUrl())}"><span class="ic">${isBarber() ? '✂️' : '🧽'}</span>Rezervovať</a>
-        ${tb('galeria', '📸', isBarber() ? 'Strihy' : 'Fotky')}${tb('odmeny', '🎁', 'Odmeny')}
+        ${isStart() ? '' : tb('galeria', '📸', isBarber() ? 'Strihy' : 'Fotky') + tb('odmeny', '🎁', 'Odmeny')}
       </div></nav>`;
   }
 

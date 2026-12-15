@@ -71,6 +71,11 @@ h2{font:italic 600 22px/1.15 Fraunces;margin:28px 0 10px}
 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pill{font-size:12px;border-radius:99px;padding:3px 10px;border:1px solid var(--line);white-space:nowrap;color:var(--mut)}
 .pill.ok{border-color:var(--ok);color:var(--ok)}
+.lock{border-style:dashed;background:transparent}
+.lock b{display:flex;gap:8px;align-items:center}
+.lock ul{margin:2px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
+.plantag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;border-radius:99px;padding:2px 9px;border:1px solid var(--acc);color:var(--acc);text-transform:uppercase}
+.soon{font-size:11.5px;border-radius:99px;padding:2px 8px;background:var(--panel2);color:var(--mut);white-space:nowrap}
 .pill.bad{border-color:var(--red);color:var(--red)}
 .row.dim .time,.row.dim .what{opacity:.45}
 .row.cancel .what b{text-decoration:line-through}
@@ -200,6 +205,7 @@ const SUPABASE_URL = 'https://cxgjwxajmnbvmojefxqz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
 const DEMOS = {
   marek: ['marek@ostrystrih.test', 'Barber2026!'], filip: ['filip@ostrystrih.test', 'Barber2026!'], david: ['david@ostrystrih.test', 'Barber2026!'], tomas: ['tomas@ostrystrih.test', 'Barber2026!'],
+  peto: ['peto@barberstart.test', 'Barber2026!'], richard: ['richard@royalcut.test', 'Barber2026!'], samuel: ['samuel@royalcut.test', 'Barber2026!'],
   jakub: ['jakub@leskdetailing.test', 'Detail2026!'], martin: ['martin@leskdetailing.test', 'Detail2026!'],
 };
 const TZ = 'Europe/Prague';
@@ -218,6 +224,11 @@ const telHref = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
 
 const st = { me: null, biz: null, staff: [], services: [], bookings: [], tab: 'dnes', day: dayKey(Date.now()), filter: 'all', period: 'week', cust: null, msgs: null, confirm: null, busy: false };
 const isOwner = () => st.me?.role === 'owner';
+// balíky: start < profi < premium
+const PLANS = { start: 'Štart', profi: 'Profi', premium: 'Premium' };
+const planKey = () => st.bizFull?.plan || st.biz?.plan || 'profi';
+const atLeast = p => ['start', 'profi', 'premium'].indexOf(planKey()) >= ['start', 'profi', 'premium'].indexOf(p);
+const locked = (icon, title, text, need) => `<div class="card lock"><b>${icon} ${esc(title)} <span class="plantag">${PLANS[need]}</span></b><div class="note">${text}</div></div>`;
 const staffWord = () => (st.biz?.business_type === 'barbershop' ? 'barber' : 'technik');
 
 function toast(t) { const el = document.createElement('div'); el.className = 'toast fade'; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2200); }
@@ -259,7 +270,7 @@ async function loadAll() {
   st.waitlist = wl.error ? [] : wl.data; st.customers = cs.error ? [] : cs.data;
   if (isOwner()) {
     st._ownerLoad = await Promise.all([
-      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits,loyalty_enabled,points_per_eur,ref_bonus,double_days,birthday_bonus,business_type').eq('id', st.biz.id).single(),
+      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits,loyalty_enabled,points_per_eur,ref_bonus,double_days,birthday_bonus,business_type,plan,google_review_url,winback_weeks,lastminute_discount').eq('id', st.biz.id).single(),
       sb.from('knowledge_base').select('id,question,answer').order('id'),
       sb.from('loyalty_rewards').select('id,name,description,points,active').order('points'),
       sb.from('offers').select('id,title,body,valid_until,active').order('id', { ascending: false }),
@@ -274,7 +285,7 @@ async function loadAll() {
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return showLogin();
-  const { data: me, error } = await sb.from('staff').select('id,name,role,color,business_id,businesses(id,name,business_type,brand_color,opening_hours)').eq('user_id', session.user.id).maybeSingle();
+  const { data: me, error } = await sb.from('staff').select('id,name,role,color,business_id,businesses(id,name,business_type,brand_color,opening_hours,plan)').eq('user_id', session.user.id).maybeSingle();
   if (error || !me) { await sb.auth.signOut(); showLogin(); $('#loginErr').textContent = 'Tento účet nie je priradený k žiadnej firme.'; return; }
   st.me = me; st.biz = me.businesses;
   if (st.biz.brand_color) document.documentElement.style.setProperty('--acc', st.biz.brand_color);
@@ -436,8 +447,27 @@ function viewTrzba() {
   html += `<h2>Najvyťaženejšie dni</h2>` + bars(wdCount.filter(r => r.v > 0), n => n + '×');
   const hrs = {}; act.forEach(b => { const h = Number(fmtTime(b.start_at).slice(0, 2)); hrs[h] = (hrs[h] || 0) + 1; });
   html += `<h2>Najvyťaženejšie hodiny</h2>` + bars(Object.keys(hrs).map(Number).sort((x, y) => x - y).map(h => ({ k: h + ':00', v: hrs[h] })), n => n + '×');
-  if (isOwner()) html += monthReport();
+  if (isOwner()) html += atLeast('profi') ? monthReport() : `<h2>📅 Mesačný prehľad</h2>` + locked('📅', 'Mesačný prehľad', 'Porovnanie s minulým mesiacom, noví a vracajúci sa zákazníci, najlepší ' + staffWord() + ' a najčastejšie služby.', 'profi');
+  if (isOwner()) html += atLeast('premium') ? premiumReport() : `<h2>💰 Čo vám zarobil LeadPilot</h2>` + locked('💰', 'Report v peniazoch', 'Koľko eur prišlo cez AI a online rezervácie, koľko zákazníkov sa vrátilo vďaka „Chýbaš nám“ a koľko uvoľnených termínov sa zaplnilo cez last-minute ponuky.', 'premium');
   return html;
+}
+
+// Premium: report v peniazoch za aktuálny mesiac
+function premiumReport() {
+  const m = dayKey(Date.now()).slice(0, 7);
+  if (!st.prem || st.prem.key !== m) {
+    if (st.premLoading !== m) {
+      st.premLoading = m;
+      sb.rpc('lp_premium_report', { p_month: m + '-01' }).then(({ data }) => { st.premLoading = null; st.prem = { key: m, data }; if (st.tab === 'trzba') render(); });
+    }
+    return `<h2>💰 Čo vám zarobil LeadPilot</h2><div class="empty">Počítam…</div>`;
+  }
+  const r = st.prem.data || {};
+  return `<h2>💰 Čo vám zarobil LeadPilot <span class="plantag">Premium</span></h2><div class="kpis fade">
+    <div class="kpi"><b>${esc(eur(r.online_revenue))}</b><span>${r.online_count || 0} rezervácií cez AI a web tento mesiac</span></div>
+    <div class="kpi"><b>${esc(eur(r.winback_revenue))}</b><span>„Chýbaš nám“: vrátilo sa ${r.winback_back || 0} z ${r.winback_sent || 0} oslovených</span></div>
+    <div class="kpi"><b>${r.lastminute_filled || 0} / ${r.lastminute_sent || 0}</b><span>uvoľnených termínov zaplnených cez last-minute</span></div>
+  </div><p class="note">Počítané z cien v cenníku. Návrat = nová rezervácia do 14 dní po správe „Chýbaš nám“.</p>`;
 }
 
 // mesačný prehľad (len šéf) – počíta server, porovnanie s minulým mesiacom
@@ -509,6 +539,7 @@ function viewTim() {
   const [a, z] = (() => { const s = st.period; st.period = 'week'; const r = periodRange(); st.period = s; return r; })();
   const used = st.staff.map(s => s.color);
   const nextColor = COLORS.find(c => !used.includes(c)) || COLORS[0];
+  if (!atLeast('profi')) return `<h2>Tím</h2>` + locked('✂️', 'Appka pre tím', 'V balíku Štart je appka len pre jedného človeka. S balíkom Profi pridáte až 5 ľudí – každý má vlastné prihlásenie, svoje termíny a svoju tržbu.', 'profi');
   return `<h2>Tím</h2>` + st.staff.map(s => {
     const wk = st.bookings.filter(b => b.staff_id === s.id && counts(b) && dayKey(b.start_at) >= a && dayKey(b.start_at) <= z);
     const me = s.id === st.me.id;
@@ -539,7 +570,11 @@ function viewFirma() {
   let qrImg = '';
   try { if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(appUrl); q.make(); qrImg = q.createDataURL(5, 2); } } catch (e) {}
   const demoBox = b.is_demo ? `<h2>Demo</h2><div class="card"><div class="note">Toto je ukážková firma. Vymyslené rezervácie sa obnovujú samé každú noc okolo dnešného dňa. Pred stretnutím ich môžeš obnoviť aj ručne.</div><button class="btn acc" data-act="demo-refresh">Obnoviť demo dáta</button></div>` : '';
-  return demoBox + `<h2>📲 Appka pre vašich zákazníkov</h2><div class="card">
+  const PL = planKey();
+  const planBox = `<h2>Váš balík</h2><div class="card"><b style="display:flex;gap:10px;align-items:center">LeadPilot <span class="plantag">${PLANS[PL]}</span></b>
+    <div class="note">${PL === 'start' ? 'Rezervácie a AI asistent pre jedného človeka. Tím, vernostný program, fotky a notifikácie zákazníkom sú v balíku Profi.' : PL === 'profi' ? 'Všetko pre tím do 5 ľudí. Google recenzie, „Chýbaš nám“, last-minute ponuky a report v peniazoch sú v balíku Premium.' : 'Máte všetko, čo LeadPilot ponúka. Nové funkcie dostávate ako prví.'}</div>
+    ${PL !== 'premium' ? '<div class="note">Zmenu balíka vybavíte na artur@azgard.sk alebo +421 915 801 717.</div>' : ''}</div>`;
+  return demoBox + planBox + `<h2>📲 Appka pre vašich zákazníkov</h2><div class="card">
     <div class="note">Zákazník naskenuje QR kód (plagát, nálepka na zrkadle) → zarezervuje si termín → dá si vašu appku na plochu. Odvtedy má termíny, históriu, fotky, body a upozornenia v mobile.</div>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px">
       ${qrImg ? `<img src="${qrImg}" alt="QR kód appky" style="width:132px;height:132px;border-radius:12px;background:#fff;padding:6px">` : ''}
@@ -574,7 +609,7 @@ function viewFirma() {
     <button class="btn acc">Uložiť</button>
   </form>
 
-  <h2>🎁 Vernostný program</h2>
+  ${atLeast('profi') ? `  <h2>🎁 Vernostný program</h2>
   <form class="card" data-form="loyalty">
     <label class="check"><input type="checkbox" name="loyalty_enabled" ${b.loyalty_enabled !== false ? 'checked' : ''}> Zapnutý – zákazníci zbierajú body v appke</label>
     <div class="two"><label>Bodov za 1 € (z hotových návštev)<input name="points_per_eur" type="number" min="0" max="20" step="0.5" value="${esc(b.points_per_eur ?? 1)}"></label>
@@ -594,7 +629,8 @@ function viewFirma() {
     <button class="btn">+ Pridať odmenu</button>
   </form>
 
-  <h2>📣 Akcie pre zákazníkov</h2>
+` : `<h2>🎁 Vernostný program</h2>` + locked('🎁', 'Vernostný program', 'Body za návštevy, odmeny, bonus za kamaráta a narodeniny, 2× body v slabších dňoch. V Štarte ako doplnok za 29 € mesačne.', 'profi')}
+  ${atLeast('profi') ? `  <h2>📣 Akcie pre zákazníkov</h2>
   <p class="note">Zobrazia sa zákazníkom v ich appke na Domov (sekcia „Pre teba“).</p>
   ${(st.offers || []).map(o => `<div class="card"><b>${esc(o.title)}</b>${o.body ? `<div class="note">${esc(o.body)}</div>` : ''}<div class="note">${o.valid_until ? 'platí do ' + esc(fmtD(o.valid_until + 'T12:00:00')) : 'bez konca'}${o.valid_until && o.valid_until < dayKey(Date.now()) ? ' · <span style="color:var(--red)">skončila</span>' : ''}</div><div class="bar2"><button class="btn sm red" data-act="del-offer" data-id="${o.id}">Zmazať</button></div></div>`).join('')}
   <form class="card" data-form="offer-new">
@@ -603,6 +639,22 @@ function viewFirma() {
     <label>Platí do (nepovinné)<input name="valid_until" type="date"></label>
     <button class="btn">+ Pridať akciu</button>
   </form>
+
+` : `<h2>📣 Akcie pre zákazníkov</h2>` + locked('📣', 'Akcie a notifikácie zákazníkom', 'Akcie v appke zákazníka s upozornením do mobilu, potvrdenie a presun termínu, body a fotky po návšteve.', 'profi')}
+  <h2>🚀 Premium</h2>
+  ${atLeast('premium') ? `<form class="card" data-form="premium">
+    <label>⭐ Odkaz na Google recenzie (po návšteve príde zákazníkovi prosba o recenziu)<input name="google_review_url" type="url" value="${esc(b.google_review_url || '')}" placeholder="https://g.page/r/…/review"></label>
+    <div class="two"><label>👋 „Chýbaš nám“ po … týždňoch bez návštevy<input name="winback_weeks" type="number" min="2" max="26" value="${esc(b.winback_weeks ?? 6)}"></label>
+    <label>⚡ Zľava na last-minute termín (%)<input name="lastminute_discount" type="number" min="0" max="50" step="5" value="${esc(b.lastminute_discount ?? 20)}"></label></div>
+    <p class="note">„Chýbaš nám“ a last-minute idú len zákazníkom, ktorí v appke zapli „Akcie a ponuky“. Last-minute sa pošle, keď niekto zruší termín, ktorý je o 1 až 24 hodín. Zľavu zákazníkovi odrátate pri platbe.</p>
+    <button class="btn acc">Uložiť</button>
+  </form>
+  <div class="card lock"><b>Pripravujeme pre Premium</b><ul>
+    <li>SMS a e-maily zákazníkom (300 SMS v cene) <span class="soon">pripravujeme</span></li>
+    <li>Hromadné kampane cez SMS <span class="soon">pripravujeme</span></li>
+    <li>Vlastná adresa appky (rezervacie.vasafirma.sk) <span class="soon">pripravujeme</span></li>
+    <li>WhatsApp, Instagram a zálohy kartou <span class="soon">pripravujeme</span></li>
+  </ul><div class="note">Mesačné doladenie s nami: ozvite sa kedykoľvek na artur@azgard.sk.</div></div>` : locked('🚀', 'Premium funkcie', 'Prosba o Google recenziu po každej návšteve, „Chýbaš nám“ pre zákazníkov, ktorí dlho neprišli, last-minute ponuky na uvoľnené termíny, report v peniazoch, SMS a vlastná adresa appky.', 'premium')}
 
   <h2>Služby a cenník</h2>
   ${st.services.map(s => `<form class="card svc" data-form="svc" data-id="${s.id}">
@@ -647,13 +699,13 @@ function viewVisit() {
   return `<div style="margin-top:14px"><button class="btn sm" data-act="form-cancel">← Späť</button></div>
     <h2>${esc(c.name || 'Zákazník')} · ${esc(svc(b.service_id).name || '')}</h2>
     <div class="note">${esc(fmtD(b.start_at))} ${esc(fmtTime(b.start_at))} · ${esc(person(b.staff_id).name || '')}</div>
-    <div class="card">
+    ${atLeast('profi') ? `<div class="card">
       <b>📷 Fotky ${staffWord() === 'barber' ? 'strihu' : 'z práce'}</b>
       ${photos}
       <div class="seg" role="group" aria-label="Typ fotky" style="margin:10px 0 8px">${[['', 'Fotka'], ['before', 'Pred'], ['after', 'Po']].map(([k, l]) => `<button type="button" data-act="photo-kind" data-kind="${k}" aria-pressed="${(f.kind || (staffWord() === 'barber' ? '' : 'before')) === k}">${l}</button>`).join('')}</div>
       <label class="btn acc upl">${f.uploading ? 'Nahrávam…' : '+ Odfotiť / pridať fotku' + ({ before: ' (pred)', after: ' (po)' }[f.kind || (staffWord() === 'barber' ? '' : 'before')] || '')}<input type="file" accept="image/*" multiple data-visitphoto="${b.id}" hidden></label>
       <p class="note">Zákazník fotky uvidí vo svojom účte – nabudúce stačí ukázať „ako minule“.</p>
-    </div>
+    </div>` : locked('📷', 'Fotky pred a po', 'Fotky strihu alebo práce, ktoré zákazník uvidí vo svojom účte – nabudúce stačí ukázať „ako minule“.', 'profi')}
     <form class="card" data-form="visit" data-id="${b.id}">
       <label>${staffWord() === 'barber' ? '✂️ Čo sme robili (zákazník to uvidí)' : '🚗 Čo sme robili (zákazník to uvidí)'}<textarea name="visit_note" rows="3" placeholder="${staffWord() === 'barber' ? 'napr. fade 0,5 → 3, vrch nožnicami 4 cm, brada 6 mm' : 'napr. tepovanie sedačiek, keramika – vydrží 12 mesiacov'}">${esc(b.visit_note || '')}</textarea></label>
       <button class="btn acc">Uložiť poznámku</button>
@@ -767,6 +819,11 @@ document.addEventListener('submit', async e => {
     } else if (kind === 'points') {
       const { error } = await sb.rpc('lp_add_points', { p_customer: id, p_points: Math.round(Number(v.points)), p_reason: v.reason || '' });
       if (await rpcErr(error, 'Body upravené ✓')) { const { data: l } = await sb.rpc('lp_customer_loyalty', { p_customer: id }); st.custLoy = l; render(); }
+    } else if (kind === 'premium') {
+      const upd = { google_review_url: (v.google_review_url || '').trim() || null, winback_weeks: Math.min(26, Math.max(2, Math.round(Number(v.winback_weeks) || 6))), lastminute_discount: Math.min(50, Math.max(0, Math.round(Number(v.lastminute_discount) || 0))) };
+      const { error } = await sb.from('businesses').update(upd).eq('id', st.biz.id);
+      if (!error && st.bizFull) Object.assign(st.bizFull, upd);
+      ok = await rpcErr(error, 'Premium nastavenia uložené ✓');
     } else if (kind === 'loyalty') {
       const dd = [1, 2, 3, 4, 5, 6, 7].filter(i => v['dd' + i]);
       const { error } = await sb.from('businesses').update({ loyalty_enabled: !!v.loyalty_enabled, points_per_eur: Math.max(0, Number(v.points_per_eur) || 0), ref_bonus: Math.max(0, Math.round(Number(v.ref_bonus) || 0)), birthday_bonus: Math.max(0, Math.round(Number(v.birthday_bonus) || 0)), double_days: dd }).eq('id', st.biz.id);
