@@ -268,7 +268,7 @@ async function load(manual) {
   const { data, error } = await sb.rpc('lp_admin_overview');
   if (error) {
     if (/not admin/.test(error.message)) { await sb.auth.signOut(); return showLogin('Tento účet nemá prístup do Vedúceho.'); }
-    if (/JWT|session|auth/i.test(error.message)) { await sb.auth.signOut(); return showLogin('Prihlás sa znova.'); }
+    if (/JWT|session|auth|token|key|signature|claim/i.test(error.message) || error.code === 'PGRST301' || error.status === 401) { await sb.auth.signOut(); return showLogin('Prihlás sa znova.'); }
     $('#view').innerHTML = `<div class="empty">Údaje sa nepodarilo načítať. Skontroluj pripojenie a ťukni na ↻.</div>`; return;
   }
   try { const iv = await sb.rpc('lp_admin_invoices'); st.invoices = iv.error ? [] : iv.data || []; } catch (e) { st.invoices = []; }
