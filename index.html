@@ -228,7 +228,7 @@ const isOwner = () => st.me?.role === 'owner';
 const PLANS = { start: 'Štart', profi: 'Profi', premium: 'Premium' };
 const planKey = () => st.bizFull?.plan || st.biz?.plan || 'profi';
 const atLeast = p => ['start', 'profi', 'premium'].indexOf(planKey()) >= ['start', 'profi', 'premium'].indexOf(p);
-const locked = (icon, title, text, need) => `<div class="card lock"><b>${icon} ${esc(title)} <span class="plantag">${PLANS[need]}</span></b><div class="note">${text}</div></div>`;
+const locked = (icon, title, text, need) => `<div class="card lock"><b>${icon} ${esc(title)} · v balíku <span class="plantag">${PLANS[need]}</span></b><div class="note">${text}</div></div>`;
 const staffWord = () => (st.biz?.business_type === 'barbershop' ? 'barber' : 'technik');
 
 function toast(t) { const el = document.createElement('div'); el.className = 'toast fade'; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2200); }
@@ -447,8 +447,8 @@ function viewTrzba() {
   html += `<h2>Najvyťaženejšie dni</h2>` + bars(wdCount.filter(r => r.v > 0), n => n + '×');
   const hrs = {}; act.forEach(b => { const h = Number(fmtTime(b.start_at).slice(0, 2)); hrs[h] = (hrs[h] || 0) + 1; });
   html += `<h2>Najvyťaženejšie hodiny</h2>` + bars(Object.keys(hrs).map(Number).sort((x, y) => x - y).map(h => ({ k: h + ':00', v: hrs[h] })), n => n + '×');
-  if (isOwner()) html += atLeast('profi') ? monthReport() : `<h2>📅 Mesačný prehľad</h2>` + locked('📅', 'Mesačný prehľad', 'Porovnanie s minulým mesiacom, noví a vracajúci sa zákazníci, najlepší ' + staffWord() + ' a najčastejšie služby.', 'profi');
-  if (isOwner()) html += atLeast('premium') ? premiumReport() : `<h2>💰 Čo vám zarobil LeadPilot</h2>` + locked('💰', 'Report v peniazoch', 'Koľko eur prišlo cez AI a online rezervácie, koľko zákazníkov sa vrátilo vďaka „Chýbaš nám“ a koľko uvoľnených termínov sa zaplnilo cez last-minute ponuky.', 'premium');
+  if (isOwner()) html += atLeast('profi') ? monthReport() : `<h2>📅 Mesačný prehľad</h2>` + locked('🔒', 'Mesačný prehľad', 'Porovnanie s minulým mesiacom, noví a vracajúci sa zákazníci, najlepší ' + staffWord() + ' a najčastejšie služby.', 'profi');
+  if (isOwner()) html += atLeast('premium') ? premiumReport() : `<h2>💰 Čo vám zarobil LeadPilot</h2>` + locked('🔒', 'Report v peniazoch', 'Koľko eur prišlo cez AI a online rezervácie, koľko zákazníkov sa vrátilo vďaka „Chýbaš nám“ a koľko uvoľnených termínov sa zaplnilo cez last-minute ponuky.', 'premium');
   return html;
 }
 
@@ -539,7 +539,7 @@ function viewTim() {
   const [a, z] = (() => { const s = st.period; st.period = 'week'; const r = periodRange(); st.period = s; return r; })();
   const used = st.staff.map(s => s.color);
   const nextColor = COLORS.find(c => !used.includes(c)) || COLORS[0];
-  if (!atLeast('profi')) return `<h2>Tím</h2>` + locked('✂️', 'Appka pre tím', 'V balíku Štart je appka len pre jedného človeka. S balíkom Profi pridáte až 5 ľudí – každý má vlastné prihlásenie, svoje termíny a svoju tržbu.', 'profi');
+  if (!atLeast('profi')) return `<h2>Tím</h2>` + locked('🔒', 'Appka pre tím', 'V balíku Štart je appka len pre jedného človeka. S balíkom Profi pridáte až 5 ľudí – každý má vlastné prihlásenie, svoje termíny a svoju tržbu.', 'profi');
   return `<h2>Tím</h2>` + st.staff.map(s => {
     const wk = st.bookings.filter(b => b.staff_id === s.id && counts(b) && dayKey(b.start_at) >= a && dayKey(b.start_at) <= z);
     const me = s.id === st.me.id;
@@ -629,7 +629,7 @@ function viewFirma() {
     <button class="btn">+ Pridať odmenu</button>
   </form>
 
-` : `<h2>🎁 Vernostný program</h2>` + locked('🎁', 'Vernostný program', 'Body za návštevy, odmeny, bonus za kamaráta a narodeniny, 2× body v slabších dňoch. V Štarte ako doplnok za 29 € mesačne.', 'profi')}
+` : `<h2>🎁 Vernostný program</h2>` + locked('🔒', 'Vernostný program', 'Body za návštevy, odmeny, bonus za kamaráta a narodeniny, 2× body v slabších dňoch. V Štarte ako doplnok za 29 € mesačne.', 'profi')}
   ${atLeast('profi') ? `  <h2>📣 Akcie pre zákazníkov</h2>
   <p class="note">Zobrazia sa zákazníkom v ich appke na Domov (sekcia „Pre teba“).</p>
   ${(st.offers || []).map(o => `<div class="card"><b>${esc(o.title)}</b>${o.body ? `<div class="note">${esc(o.body)}</div>` : ''}<div class="note">${o.valid_until ? 'platí do ' + esc(fmtD(o.valid_until + 'T12:00:00')) : 'bez konca'}${o.valid_until && o.valid_until < dayKey(Date.now()) ? ' · <span style="color:var(--red)">skončila</span>' : ''}</div><div class="bar2"><button class="btn sm red" data-act="del-offer" data-id="${o.id}">Zmazať</button></div></div>`).join('')}
@@ -640,7 +640,7 @@ function viewFirma() {
     <button class="btn">+ Pridať akciu</button>
   </form>
 
-` : `<h2>📣 Akcie pre zákazníkov</h2>` + locked('📣', 'Akcie a notifikácie zákazníkom', 'Akcie v appke zákazníka s upozornením do mobilu, potvrdenie a presun termínu, body a fotky po návšteve.', 'profi')}
+` : `<h2>📣 Akcie pre zákazníkov</h2>` + locked('🔒', 'Akcie a notifikácie zákazníkom', 'Akcie v appke zákazníka s upozornením do mobilu, potvrdenie a presun termínu, body a fotky po návšteve.', 'profi')}
   <h2>🚀 Premium</h2>
   ${atLeast('premium') ? `<form class="card" data-form="premium">
     <label>⭐ Odkaz na Google recenzie (po návšteve príde zákazníkovi prosba o recenziu)<input name="google_review_url" type="url" value="${esc(b.google_review_url || '')}" placeholder="https://g.page/r/…/review"></label>
@@ -654,7 +654,7 @@ function viewFirma() {
     <li>Hromadné kampane cez SMS <span class="soon">pripravujeme</span></li>
     <li>Vlastná adresa appky (rezervacie.vasafirma.sk) <span class="soon">pripravujeme</span></li>
     <li>WhatsApp, Instagram a zálohy kartou <span class="soon">pripravujeme</span></li>
-  </ul><div class="note">Mesačné doladenie s nami: ozvite sa kedykoľvek na artur@azgard.sk.</div></div>` : locked('🚀', 'Premium funkcie', 'Prosba o Google recenziu po každej návšteve, „Chýbaš nám“ pre zákazníkov, ktorí dlho neprišli, last-minute ponuky na uvoľnené termíny, report v peniazoch, SMS a vlastná adresa appky.', 'premium')}
+  </ul><div class="note">Mesačné doladenie s nami: ozvite sa kedykoľvek na artur@azgard.sk.</div></div>` : locked('🔒', 'Premium funkcie', 'Prosba o Google recenziu po každej návšteve, „Chýbaš nám“ pre zákazníkov, ktorí dlho neprišli, last-minute ponuky na uvoľnené termíny, report v peniazoch, SMS a vlastná adresa appky.', 'premium')}
 
   <h2>Služby a cenník</h2>
   ${st.services.map(s => `<form class="card svc" data-form="svc" data-id="${s.id}">
@@ -705,7 +705,7 @@ function viewVisit() {
       <div class="seg" role="group" aria-label="Typ fotky" style="margin:10px 0 8px">${[['', 'Fotka'], ['before', 'Pred'], ['after', 'Po']].map(([k, l]) => `<button type="button" data-act="photo-kind" data-kind="${k}" aria-pressed="${(f.kind || (staffWord() === 'barber' ? '' : 'before')) === k}">${l}</button>`).join('')}</div>
       <label class="btn acc upl">${f.uploading ? 'Nahrávam…' : '+ Odfotiť / pridať fotku' + ({ before: ' (pred)', after: ' (po)' }[f.kind || (staffWord() === 'barber' ? '' : 'before')] || '')}<input type="file" accept="image/*" multiple data-visitphoto="${b.id}" hidden></label>
       <p class="note">Zákazník fotky uvidí vo svojom účte – nabudúce stačí ukázať „ako minule“.</p>
-    </div>` : locked('📷', 'Fotky pred a po', 'Fotky strihu alebo práce, ktoré zákazník uvidí vo svojom účte – nabudúce stačí ukázať „ako minule“.', 'profi')}
+    </div>` : locked('🔒', 'Fotky pred a po', 'Fotky strihu alebo práce, ktoré zákazník uvidí vo svojom účte – nabudúce stačí ukázať „ako minule“.', 'profi')}
     <form class="card" data-form="visit" data-id="${b.id}">
       <label>${staffWord() === 'barber' ? '✂️ Čo sme robili (zákazník to uvidí)' : '🚗 Čo sme robili (zákazník to uvidí)'}<textarea name="visit_note" rows="3" placeholder="${staffWord() === 'barber' ? 'napr. fade 0,5 → 3, vrch nožnicami 4 cm, brada 6 mm' : 'napr. tepovanie sedačiek, keramika – vydrží 12 mesiacov'}">${esc(b.visit_note || '')}</textarea></label>
       <button class="btn acc">Uložiť poznámku</button>
