@@ -138,6 +138,21 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
 .info span{color:var(--muted)}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 
+
+/* kalkulačka */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:800px){.calc{grid-template-columns:1fr}}
+.calc .in{display:grid;gap:12px;border:1.5px solid var(--line);border-radius:18px;padding:20px}
+.calc .in label{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:center;font-size:15px}
+.calc .in label small{display:block;color:var(--muted);font-size:13px}
+.calc .in input{padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);font-size:16px;width:100%;text-align:right}
+.calc .out{border-radius:18px;padding:22px;background:var(--ink);color:#fff}
+.calc .out .big{color:#fff;margin:2px 0 6px}
+.calc .out .big small{color:#c9cdd6}
+.calc .out dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:14px 0 0;font-size:15px}
+.calc .out dt{color:#c9cdd6}.calc .out dd{margin:0;text-align:right;font-weight:700}
+.calc .out .hr{grid-column:1/3;border-top:1px solid rgba(255,255,255,.18);margin:4px 0}
+
 /* costs */
 .costrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:8px;align-items:center}
 .costrow input{padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);font-size:16px;width:100%}
@@ -148,7 +163,7 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<meta name="lp-version" content="202612151716">
+<meta name="lp-version" content="202612151740">
 <script src="../update.js" defer></script>
 </head>
 <body>
@@ -368,6 +383,42 @@ function leadsHtml() {
     </div>`;
 }
 
+// kalkulačka „čo keby“ – nič neukladá do databázy, len si pamätá čísla v tomto zariadení
+function calcInit(m) {
+  const f = $('#calcf'), KEY = 'lp-veduci-calc';
+  const now = () => {
+    const c = p => m.paying.filter(x => (x.app_plan || x.plan) === p).length;
+    return { start: c('start'), profi: c('profi'), premium: c('premium'), addons: 25, extra: 0, perfirm: 3, fixed: Math.round(m.costs) };
+  };
+  let v; try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { v = null; }
+  v = Object.assign(now(), { start: 5, profi: 10, premium: 2 }, v || {});
+  const fill = x => { for (const k in x) if (f.elements[k]) f.elements[k].value = x[k]; };
+  const calc = () => {
+    const n = k => Math.max(0, Number(f.elements[k].value) || 0);
+    const x = { start: n('start'), profi: n('profi'), premium: n('premium'), addons: n('addons'), extra: n('extra'), perfirm: n('perfirm'), fixed: n('fixed') };
+    try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {}
+    const firms = x.start + x.profi + x.premium;
+    const mrr = x.start * 69 + x.profi * (149 + x.addons) + x.premium * 279 + x.extra * 15;
+    const cost = x.fixed + firms * x.perfirm;
+    const setup = x.start * 199 + x.profi * 349 + x.premium * 690;
+    $('#calco').innerHTML = `<div style="color:#c9cdd6;font-size:15px">Pri ${firms} ${firms === 1 ? 'firme' : 'firmách'} by si mal</div>
+      <div class="big">${eur(mrr)} <small>/ mesiac</small></div>
+      <dl>
+        <dt>Ročne</dt><dd>${eur(mrr * 12)}</dd>
+        <dt>Náklady mesačne</dt><dd>− ${eur(cost)}</dd>
+        <div class="hr"></div>
+        <dt>Ostane ti mesačne</dt><dd>${eur(mrr - cost)}</dd>
+        <dt>Ostane ti ročne</dt><dd>${eur((mrr - cost) * 12)}</dd>
+        <div class="hr"></div>
+        <dt>Za nastavenia (jednorazovo, ak by boli všetky nové)</dt><dd>${eur(setup)}</dd>
+        <dt>Priemerne na firmu</dt><dd>${firms ? eur(mrr / firms) : '–'}</dd>
+      </dl>
+      <p style="color:#c9cdd6;font-size:13px;margin:14px 0 0">Bez DPH a daní. Teraz máš ${eur(m.mrr)} mesačne.</p>`;
+  };
+  fill(v); calc();
+  f.addEventListener('input', calc);
+  $('#cnow').addEventListener('click', () => { fill(now()); calc(); });
+}
 function renderHome() {
   const m = money();
   const all = st.data.firms;
@@ -376,7 +427,7 @@ function renderHome() {
   const list = st.showDemo ? all : real;
   const mname = MONTHS_IN[today().getMonth()];
   $('#view').innerHTML = `
-    <div class="hello">Tvoj mesačný príjem z predplatného</div>
+    <div class="hello">Tvoj mesačný príjem z predplatného <span class="muted" style="font-size:14px">(len skutočné firmy v stave Platí alebo Pilot, ukážky sa nerátajú)</span></div>
     <div class="big">${eur(m.mrr)} <small>/ mesiac</small></div>
     <div class="sumline">Ročne <b>${eur(m.mrr * 12)}</b> · náklady <b>${eur(m.costs)}</b> · v ${mname} ti ostane <b>${eur(m.profit)}</b>${m.setupMonth ? ` (s nastaveniami ${eur(m.setupMonth)})` : ''}</div>
     <div class="kpis">
@@ -401,7 +452,23 @@ function renderHome() {
         <div id="crows" style="display:grid;gap:8px">${st.data.costs.map(c => costRow(c.name, c.monthly_eur)).join('')}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="addc">+ Pridať náklad</button><button class="btn primary sm" type="submit">Uložiť náklady</button></div>
       </form>
+    </div>
+    <div class="sec">
+      <div class="sechead"><h2>Kalkulačka: čo keby</h2><button class="btn ghost sm" type="button" id="cnow">Začať od toho, čo mám teraz</button></div>
+      <div class="calc">
+        <form class="in" id="calcf">
+          <label><span>Firmy na Štarte<small>69 € mesačne, nastavenie 199 €</small></span><input name="start" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Profi<small>149 € mesačne, nastavenie 349 €</small></span><input name="profi" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Premium<small>279 € mesačne, nastavenie 690 €</small></span><input name="premium" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Doplnky na jednu Profi firmu<small>priemer v € mesačne (napr. 19–48)</small></span><input name="addons" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Ľudia nad 5 v Profi spolu<small>15 € mesačne za každého</small></span><input name="extra" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Náklad na jednu firmu<small>AI, správy… v € mesačne</small></span><input name="perfirm" type="number" min="0" step="0.5" inputmode="decimal"></label>
+          <label><span>Pevné náklady<small>z tvojho zoznamu nákladov</small></span><input name="fixed" type="number" min="0" inputmode="numeric"></label>
+        </form>
+        <div class="out" id="calco" aria-live="polite"></div>
+      </div>
     </div>`;
+  calcInit(m);
   $('#demo').addEventListener('change', e => { st.showDemo = e.target.checked; renderHome(); });
   document.querySelectorAll('.firm').forEach(b => b.addEventListener('click', () => { location.hash = 'f=' + b.dataset.f; }));
   document.querySelectorAll('[data-rq]').forEach(b => b.addEventListener('click', async () => {
