@@ -323,6 +323,21 @@ function firmRow(f) {
     <span class="nums"><b>${num(f.bookings_m)} rez.</b><span>${eur(f.revenue_m)} ${trend(f.bookings_m, f.bookings_pm)}</span></span>
   </button>`;
 }
+function requestsHtml() {
+  const R = st.data.requests || [];
+  if (!R.length) return '';
+  const what = r => r.kind === 'plan' ? `chce prejsť na balík <b>${esc(PLANS[r.value] ? PLANS[r.value].name : r.value)}</b>` : `chce doplnok <b>${esc(ADDONS[r.value] ? ADDONS[r.value][0] : r.value)}</b> (+${ADDONS[r.value] ? ADDONS[r.value][1] : '?'} €)`;
+  return `<div class="sec">
+      <div class="sechead"><h2>Žiadosti z appiek</h2><span class="muted" style="font-size:15px">${R.length} otvorené</span></div>
+      <div class="leads">${R.map(r => `<div class="lead new">
+        <div class="h"><b>${esc(r.business)}</b><span class="muted" style="font-size:14px">${new Date(r.created_at).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></div>
+        <div class="d">${what(r)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          ${r.kind === 'addon' ? `<button class="btn primary sm" type="button" data-rq="on" data-id="${r.id}">Zapnúť doplnok</button>` : `<button class="btn primary sm" type="button" data-rq="open" data-id="${r.id}">Zmeniť balík vo firme</button>`}
+          <button class="btn ghost sm" type="button" data-rq="done" data-id="${r.id}">Vybavené bez zmeny</button>
+        </div></div>`).join('')}</div>
+    </div>`;
+}
 function leadsHtml() {
   const L = st.data.leads || [];
   let seen = 0; try { seen = Number(localStorage.getItem('lp-veduci-leads-seen')) || 0; } catch (e) {}
@@ -336,7 +351,7 @@ function leadsHtml() {
     </div>`;
   return `<div class="sec">
       <div class="sechead"><h2>Prihlášky z webov</h2><span class="muted" style="font-size:15px">${fresh ? `${fresh} nové` : 'posledné 4 mesiace'}</span></div>
-      <div class="leads">${L.length ? L.map(row).join('') : '<div class="empty">Zatiaľ žiadna prihláška. Keď niekto vyplní formulár na webe LeadPilotu alebo Mud &amp; Mountains, objaví sa tu.</div>'}</div>
+      <div class="leads">${L.length ? L.map(row).join('') : '<div class="empty">Zatiaľ žiadna prihláška. Keď niekto vyplní formulár na webe LeadPilotu alebo Mud &amp; Mountains, objaví sa tu. Záujem o balík a doplnky uvidíš v texte správy.</div>'}</div>
     </div>`;
 }
 
@@ -364,6 +379,7 @@ function renderHome() {
       <div class="firms">${list.length ? list.map(firmRow).join('') : `<div class="empty">Zatiaľ nemáš žiadnu ostrú firmu. Prvá sa tu objaví sama, keď ju založíme.<br><br>Demo firmy uvidíš po zapnutí „Ukázať aj demo“.</div>`}</div>
       ${!st.showDemo && real.length ? '' : ''}
     </div>
+    ${requestsHtml()}
     ${leadsHtml()}
     <div class="sec">
       <div class="sechead"><h2>Náklady</h2><span class="muted" style="font-size:15px">mesačne, odčítajú sa od príjmu</span></div>
@@ -374,6 +390,22 @@ function renderHome() {
     </div>`;
   $('#demo').addEventListener('change', e => { st.showDemo = e.target.checked; renderHome(); });
   document.querySelectorAll('.firm').forEach(b => b.addEventListener('click', () => { location.hash = 'f=' + b.dataset.f; }));
+  document.querySelectorAll('[data-rq]').forEach(b => b.addEventListener('click', async () => {
+    const r = st.data.requests.find(x => String(x.id) === b.dataset.id); if (!r) return;
+    b.disabled = true;
+    if (b.dataset.rq === 'open') { location.hash = 'f=' + r.business_id; return; }
+    if (b.dataset.rq === 'on') {
+      const f = st.data.firms.find(x => x.id === r.business_id);
+      const ad = [...new Set([...((f && f.addons) || []), r.value])];
+      const { error } = await sb.rpc('lp_admin_set_addons', { p_id: r.business_id, p_addons: ad });
+      if (error) { b.disabled = false; toast('Nepodarilo sa: ' + error.message); return; }
+      toast('Doplnok zapnutý. Uprav mesačnú cenu od ďalšieho mesiaca.');
+      await load(); location.hash = 'f=' + r.business_id; return;
+    }
+    const { error } = await sb.rpc('lp_admin_request_done', { p_id: r.id });
+    if (error) { b.disabled = false; toast('Nepodarilo sa: ' + error.message); return; }
+    toast('Označené ako vybavené'); load();
+  }));
   $('#addc').addEventListener('click', () => { $('#crows').insertAdjacentHTML('beforeend', costRow('', '')); $('#crows').lastElementChild.querySelector('input').focus(); });
   $('#crows').addEventListener('click', e => { if (e.target.closest('.x')) e.target.closest('.costrow').remove(); });
   $('#costs').addEventListener('submit', async e => {

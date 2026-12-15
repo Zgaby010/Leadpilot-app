@@ -40,7 +40,7 @@ section{padding:110px 0}
 .btn.sm{min-height:42px;padding:0 18px;font-size:15px}
 
 /* cenník */
-.price .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px;align-items:start}
+.price .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 @media(max-width:900px){.price .plans{grid-template-columns:1fr}}
 .plan{border:1.5px solid var(--line);border-radius:var(--r-lg);padding:30px 28px;background:#fff}
 .plan.top{border-color:var(--cobalt);box-shadow:0 24px 60px -34px rgba(43,60,255,.55)}
@@ -59,12 +59,43 @@ section{padding:110px 0}
 .price .pilot{margin-top:22px;border:0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;background:var(--mint-soft);border-radius:var(--r-md);padding:18px 24px;font-size:16.5px}
 .price .pilot b{display:inline;font-size:inherit;color:#08724f}
 .price .pilot span{color:var(--ink);font-size:inherit}
-.addons{margin-top:22px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r-md);padding:20px 24px}
-.addons h3{font-size:19px;margin:0 0 4px}
-.addons p{color:var(--muted);margin:0 0 12px;font-size:15.5px}
-.addons ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
-.addons li{display:flex;justify-content:space-between;gap:12px;font-size:15.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
-.addons li b{white-space:nowrap}
+.price .pstep{display:flex;align-items:baseline;gap:14px;margin-top:64px}
+.price .pstep:first-of-type{margin-top:44px}
+.price .pstep i{font-style:normal;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:16px;transform:translateY(-3px)}
+.price .pstep h3{font-size:clamp(22px,2.4vw,28px)}
+.price .pstep p{color:var(--muted);font-size:16px;margin-top:4px}
+.price .plans{margin-top:22px}
+.adds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.adds .add:last-child{grid-column:span 2}
+@media(max-width:900px){.adds{grid-template-columns:1fr}.adds .add:last-child{grid-column:auto}}
+.add{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:start;border:1.5px solid var(--line);border-radius:var(--r-md);padding:18px 18px 18px 16px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.add:hover{border-color:#c5cad4}
+.add input{position:absolute;opacity:0;pointer-events:none}
+.add .box{width:24px;height:24px;border-radius:7px;border:2px solid #c5cad4;margin-top:2px;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.add .box::after{content:"";width:10px;height:6px;border:2.4px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.add b{font-size:17px;line-height:1.3}
+.add .pr{font-weight:700;white-space:nowrap;font-size:16px}
+.add .pr small{font-weight:500;color:var(--muted);font-size:13px}
+.add span.d{grid-column:2/4;color:var(--muted);font-size:15px;line-height:1.45}
+.add:has(input:checked){border-color:var(--cobalt);background:var(--cobalt-soft)}
+.add:has(input:checked) .box{background:var(--cobalt);border-color:var(--cobalt)}
+.add:has(input:checked) .box::after{opacity:1}
+.add:has(input:focus-visible){outline:3px solid var(--cobalt);outline-offset:3px}
+.sum{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;background:var(--ink);color:#fff;border-radius:var(--r-md);padding:20px 24px}
+.sum .t{font-size:16px;color:#c9cdd6}
+.sum .t b{color:#fff}
+.sum .tot{font-size:34px;font-weight:750;letter-spacing:-.03em;line-height:1;font-variation-settings:"wdth" 85;margin-top:6px;color:#fff}
+.sum .tot small{font-size:16px;font-weight:500;color:#c9cdd6;letter-spacing:0}
+.sum .tip{flex-basis:100%;font-size:15px;color:#ffd27a;margin:0}
+.sum .btn{background:#fff;color:var(--ink)}
+.sum .btn:hover{transform:translateY(-1px)}
+.faqp{margin-top:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px}
+.faqp details{border-bottom:1.5px solid var(--line);padding:14px 0}
+.faqp summary{cursor:pointer;font-weight:650;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faqp summary::-webkit-details-marker{display:none}
+.faqp summary::after{content:"+";color:var(--muted);font-weight:500;font-size:22px;line-height:1}
+.faqp details[open] summary::after{content:"–"}
+.faqp details p{color:var(--muted);font-size:16px;margin-top:8px}
 .price .fine{color:var(--muted);font-size:14.5px;margin-top:14px}
 
 /* nav */
@@ -570,7 +601,8 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
 <section class="price" id="cennik" style="padding-top:0">
   <div class="wrap">
     <h2>Cenník</h2>
-    <p class="sub">Jednorazové nastavenie, potom mesačný poplatok. Vyberte si podľa toho, koľko ľudí u vás pracuje.</p>
+    <p class="sub">Jednorazové nastavenie, potom mesačný poplatok. Vyberte si balík a k Profi si pridajte len to, čo vám zarobí.</p>
+    <div class="pstep"><i>1</i><div><h3>Vyberte si balík</h3><p>Podľa toho, koľko ľudí u vás pracuje a čo od appky chcete.</p></div></div>
     <div class="plans">
       <div class="plan">
         <h3>Štart</h3>
@@ -585,7 +617,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
           <li>1 človek v appke</li>
           <li class="plus">Vernostný program za 29 € mesačne</li>
         </ul>
-        <a class="btn ghost" href="#kontakt">Chcem Štart</a>
+        <a class="btn ghost" href="#kontakt" data-plan="start">Chcem Štart</a>
       </div>
       <div class="plan top">
         <span class="tag">Najčastejšia voľba</span>
@@ -600,9 +632,9 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
           <li>Vernostný program, kupóny a akcie</li>
           <li>Fotky pred a po, mesačný prehľad tržieb</li>
           <li class="plus">Ďalší človek za 15 € mesačne</li>
-          <li class="plus">Premium funkcie si dokúpite aj jednotlivo</li>
+          <li class="plus"><a href="#doplnky" style="color:inherit">Premium funkcie si dokúpite aj jednotlivo</a></li>
         </ul>
-        <a class="btn primary" href="#kontakt">Chcem Profi</a>
+        <a class="btn primary" href="#kontakt" data-plan="profi">Chcem Profi</a>
       </div>
       <div class="plan">
         <h3>Premium</h3>
@@ -611,28 +643,37 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <p class="setup">nastavenie 690 €</p>
         <ul>
           <li>Všetko z Profi, ľudia bez obmedzenia</li>
+          <li>Všetkých 5 doplnkov v cene</li>
           <li>Google recenzie po každej návšteve</li>
           <li>„Chýbaš nám“ a report, čo vám LeadPilot zarobil</li>
           <li>Last-minute ponuky na voľné termíny</li>
           <li>Mesačné doladenie s nami</li>
           <li class="plus">Pripravujeme: SMS a e-maily (300 SMS), kampane, vlastná adresa</li>
         </ul>
-        <a class="btn ghost" href="#kontakt">Chcem Premium</a>
+        <a class="btn ghost" href="#kontakt" data-plan="premium">Chcem Premium</a>
       </div>
     </div>
-    <div class="addons">
-      <h3>Doplnky k balíku Profi</h3>
-      <p>Nepotrebujete celé Premium? Dokúpte si k Profi len to, čo vám zarobí.</p>
-      <ul>
-        <li>Google recenzie po návšteve <b>19 € / mes</b></li>
-        <li>„Chýbaš nám“ pre stratených zákazníkov <b>29 € / mes</b></li>
-        <li>Last-minute ponuky na zrušené termíny <b>19 € / mes</b></li>
-        <li>Report v peniazoch <b>15 € / mes</b></li>
-        <li>Mesačné doladenie s nami <b>49 € / mes</b></li>
-      </ul>
+    <div class="pstep" id="doplnky"><i>2</i><div><h3>Pridajte si k Profi, čo potrebujete</h3><p>Premium funkcie po jednej. Pridáte ich hneď alebo neskôr a zrušíte k začiatku ďalšieho mesiaca.</p></div></div>
+    <div class="adds" id="adds">
+      <label class="add"><input type="checkbox" value="reviews" data-p="19" data-n="Google recenzie"><span class="box"></span><b>Google recenzie po návšteve</b><span class="pr">19 € <small>/ mes</small></span><span class="d">Spokojnému zákazníkovi príde po návšteve prosba o recenziu. Viac hviezdičiek, viac nových ľudí z Google.</span></label>
+      <label class="add"><input type="checkbox" value="winback" data-p="29" data-n="„Chýbaš nám“"><span class="box"></span><b>„Chýbaš nám“</b><span class="pr">29 € <small>/ mes</small></span><span class="d">Kto dlho neprišiel, dostane pripomienku s ponukou termínu. Stačí, aby sa vrátil jeden človek mesačne.</span></label>
+      <label class="add"><input type="checkbox" value="lastminute" data-p="19" data-n="Last-minute ponuky"><span class="box"></span><b>Last-minute ponuky</b><span class="pr">19 € <small>/ mes</small></span><span class="d">Keď niekto zruší termín na poslednú chvíľu, ostatným príde ponuka so zľavou a stolička neostane prázdna.</span></label>
+      <label class="add"><input type="checkbox" value="report" data-p="15" data-n="Report v peniazoch"><span class="box"></span><b>Report v peniazoch</b><span class="pr">15 € <small>/ mes</small></span><span class="d">Každý mesiac vidíte, koľko eur prišlo cez AI a online rezervácie a koľko zákazníkov sa vrátilo.</span></label>
+      <label class="add"><input type="checkbox" value="tuning" data-p="49" data-n="Mesačné doladenie"><span class="box"></span><b>Mesačné doladenie s nami</b><span class="pr">49 € <small>/ mes</small></span><span class="d">Raz mesačne spolu prejdeme čísla, odpovede AI a nastavenia, aby appka zarábala viac.</span></label>
+    </div>
+    <div class="sum" aria-live="polite">
+      <div><div class="t" id="sumT"><b>Profi</b> bez doplnkov</div><div class="tot" id="sumTot">149 € <small>/ mesiac</small></div></div>
+      <a class="btn" href="#kontakt" id="sumBtn">Chcem túto zostavu</a>
+      <p class="tip" id="sumTip" hidden></p>
     </div>
     <div class="pilot"><span><b>Prvé firmy:</b> nastavenie zadarmo a prvé 3 mesiace za polovicu.</span><span>Pri ročnej platbe 2 mesiace zadarmo.</span></div>
     <p class="fine">Ceny sú uvedené bez DPH. <a href="../balicky.html" style="color:var(--cobalt);font-weight:600">Pozrite si rozdiel medzi balíkmi naživo</a> – tri ukážkové barbershopy.</p>
+    <div class="faqp">
+      <details><summary>Môžem doplnok pridať až neskôr?</summary><p>Áno. Napíšete nám alebo ťuknete na „Chcem zapnúť“ priamo v appke. Zapneme ho do dvoch pracovných dní a platíte ho od ďalšieho mesiaca.</p></details>
+      <details><summary>Dajú sa doplnky aj k Štartu?</summary><p>K Štartu sa dá pridať vernostný program za 29 € mesačne. Ostatné doplnky potrebujú appku pre zákazníkov, ktorá je od balíka Profi.</p></details>
+      <details><summary>Kedy sa oplatí rovno Premium?</summary><p>Keď chcete všetky doplnky alebo máte viac ako 5 ľudí. Premium stojí menej ako Profi so všetkými doplnkami a ľudí v ňom nerátame.</p></details>
+      <details><summary>Je nejaká viazanosť?</summary><p>Nie. Platí sa mesačne a zmluvu môžete vypovedať e-mailom s mesačnou výpovednou lehotou. Doplnky zrušíte k začiatku ďalšieho mesiaca.</p></details>
+    </div>
   </div>
 </section>
 
@@ -689,6 +730,15 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
             <option value="events">Výjazdy, kurzy alebo akcie</option>
             <option value="ine">Iné</option>
           </select>
+        </div>
+        <div class="field"><label for="l_plan">Balík, ktorý vás zaujíma</label>
+          <select id="l_plan" name="plan">
+            <option value="">Ešte neviem, poraďte mi</option>
+            <option value="Štart">Štart – 69 € mesačne</option>
+            <option value="Profi">Profi – 149 € mesačne</option>
+            <option value="Premium">Premium – 279 € mesačne</option>
+          </select>
+          <p class="small" id="l_addons" style="margin:6px 0 0" hidden></p>
         </div>
         <div class="row2">
           <div class="field"><label for="l_tel">Telefón</label><input type="tel" id="l_tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="+421"></div>
@@ -815,6 +865,33 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
   $$('.swatches button').forEach(b => b.addEventListener('click', () => setColor(b.dataset.c, b)));
   $('#cpick').addEventListener('input', e => setColor(e.target.value, null));
 
+  // zostava: Profi + doplnky
+  const adds = $$('#adds input'), picked = () => adds.filter(i => i.checked);
+  const planSel = $('#l_plan'), addNote = $('#l_addons');
+  function syncNote() {
+    const x = picked();
+    addNote.hidden = planSel.value !== 'Profi' || !x.length;
+    addNote.textContent = 'Doplnky: ' + x.map(i => i.dataset.n).join(', ') + ' – zmeníte ich v cenníku vyššie.';
+  }
+  function calcAdds() {
+    const x = picked(), a = x.reduce((s, i) => s + +i.dataset.p, 0), tot = 149 + a;
+    $('#sumT').innerHTML = '<b>Profi</b> ' + (x.length ? '+ ' + x.map(i => i.dataset.n).join(', ') : 'bez doplnkov');
+    $('#sumTot').innerHTML = tot + ' € <small>/ mesiac</small>';
+    const tip = $('#sumTip');
+    if (tot >= 279) { tip.hidden = false; tip.textContent = 'Za 279 € máte celé Premium: všetky doplnky, ľudí bez obmedzenia a nové funkcie ako prví.'; $('#sumBtn').textContent = 'Chcem radšej Premium'; $('#sumBtn').dataset.plan = 'premium'; }
+    else { tip.hidden = x.length < 3; tip.textContent = 'Do Premia vám chýba už len ' + (279 - tot) + ' € mesačne – a v ňom máte všetky doplnky aj ľudí bez obmedzenia.'; $('#sumBtn').textContent = 'Chcem túto zostavu'; $('#sumBtn').dataset.plan = 'profi'; }
+    syncNote();
+  }
+  adds.forEach(i => i.addEventListener('change', calcAdds)); calcAdds();
+  const PLANV = { start: 'Štart', profi: 'Profi', premium: 'Premium' };
+  $$('.plan [data-plan]').forEach(a => a.addEventListener('click', () => {
+    planSel.value = PLANV[a.dataset.plan];
+    if (a.dataset.plan !== 'profi') { adds.forEach(i => { i.checked = false; }); calcAdds(); }
+    syncNote();
+  }));
+  $('#sumBtn').addEventListener('click', () => { planSel.value = PLANV[$('#sumBtn').dataset.plan]; syncNote(); });
+  planSel.addEventListener('change', syncNote);
+
   // lead form
   const URL_ = 'https://cxgjwxajmnbvmojefxqz.supabase.co/rest/v1/rpc/lp_web_signup';
   const KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
@@ -825,7 +902,9 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
     e.preventDefault();
     if (f.elements.website.value) return;
     const v = k => (f.elements[k].value || '').trim();
-    const body = { p_name: v('name'), p_business: v('business'), p_segment: v('segment'), p_phone: v('phone'), p_email: v('email'), p_message: v('message'), p_source: new URLSearchParams(location.search).get('ref') || 'web' };
+    const plan = v('plan'), extra = plan === 'Profi' ? picked() : [];
+    const interest = plan ? plan + (extra.length ? ' + ' + extra.map(i => i.dataset.n).join(', ') : '') + (plan === 'Profi' ? ` (${149 + extra.reduce((a, i) => a + +i.dataset.p, 0)} €/mes)` : '') : '';
+    const body = { p_name: v('name'), p_business: v('business'), p_segment: v('segment'), p_phone: v('phone'), p_email: v('email'), p_message: [interest && 'Záujem: ' + interest, v('message')].filter(Boolean).join('\n'), p_source: new URLSearchParams(location.search).get('ref') || 'web' };
     if (body.p_name.length < 2) { fail(ERR.name); f.elements.name.focus(); return; }
     if (!body.p_phone && !body.p_email) { fail(ERR.contact); f.elements.phone.focus(); return; }
     btn.disabled = true; btn.textContent = 'Posielam…'; msg.textContent = '';

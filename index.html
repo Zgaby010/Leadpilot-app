@@ -231,11 +231,15 @@ const atLeast = p => ['start', 'profi', 'premium'].indexOf(planKey()) >= ['start
 const ADDONS = { reviews: ['⭐', 'Google recenzie po návšteve', 19], winback: ['👋', '„Chýbaš nám“', 29], lastminute: ['⚡', 'Last-minute ponuky', 19], report: ['💰', 'Report v peniazoch', 15], tuning: ['🛠️', 'Mesačné doladenie s nami', 49] };
 const addons = () => st.bizFull?.addons || st.biz?.addons || [];
 const hasF = f => planKey() === 'premium' || (planKey() === 'profi' && addons().includes(f));
-// zamknutá Premium funkcia: v Profi sa dá dokúpiť, v Štarte len s Premiom
+// žiadosť o doplnok / balík priamo z appky (príde do Vedúceho a Jarvisa)
+const reqBtn = (k, v, label) => !isOwner() ? '' : (st.reqs || []).includes(k + ':' + v)
+  ? `<div class="bar2" style="margin-top:10px"><span class="pill ok">✓ Žiadosť odoslaná – ozveme sa</span></div>`
+  : `<div class="bar2" style="margin-top:10px"><button class="btn sm acc" data-act="req" data-k="${k}" data-v="${v}">${label}</button></div>`;
+// zamknutá Premium funkcia: v Profi sa dá dokúpiť, v Štarte až s Profi
 const lockedF = (f, text) => planKey() === 'profi'
-  ? `<div class="card lock"><b>${ADDONS[f][0]} ${esc(ADDONS[f][1])} · doplnok k Profi za ${ADDONS[f][2]} € / mes</b><div class="note">${text} Zapnete ho na artur@azgard.sk alebo +421 915 801 717 – alebo celé Premium.</div></div>`
+  ? `<div class="card lock"><b>${ADDONS[f][0]} ${esc(ADDONS[f][1])} · doplnok za ${ADDONS[f][2]} € / mes</b><div class="note">${text}</div>${reqBtn('addon', f, `Chcem zapnúť za ${ADDONS[f][2]} € mesačne`)}</div>`
   : locked('🔒', ADDONS[f][1], text, 'premium');
-const locked = (icon, title, text, need) => `<div class="card lock"><b>${icon} ${esc(title)} · v balíku <span class="plantag">${PLANS[need]}</span></b><div class="note">${text}</div></div>`;
+const locked = (icon, title, text, need) => `<div class="card lock"><b>${icon} ${esc(title)} · v balíku <span class="plantag">${PLANS[need]}</span></b><div class="note">${text}</div>${reqBtn('plan', need === 'premium' && planKey() === 'start' ? 'profi' : need, need === 'premium' && planKey() === 'start' ? 'Chcem Profi (doplnky sa dajú k nemu)' : `Chcem ${PLANS[need]}`)}</div>`;
 const staffWord = () => (st.biz?.business_type === 'barbershop' ? 'barber' : 'technik');
 
 function toast(t) { const el = document.createElement('div'); el.className = 'toast fade'; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2200); }
@@ -284,6 +288,7 @@ async function loadAll() {
     ]);
     const [biz, faq, rw, of] = st._ownerLoad;
     if (!biz.error) st.bizFull = biz.data;
+    try { const rq = await sb.rpc('lp_owner_requests'); st.reqs = rq.error ? [] : rq.data || []; } catch (e) { st.reqs = []; }
     if (!faq.error) st.faq = faq.data;
     st.rewards = rw.error ? [] : rw.data; st.offers = of.error ? [] : of.data;
   }
@@ -307,7 +312,7 @@ async function start() {
 
 async function refresh(quiet) {
   if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.20-a'); render(); }
+  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.21'); render(); }
   catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
 }
 
@@ -578,9 +583,15 @@ function viewFirma() {
   try { if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(appUrl); q.make(); qrImg = q.createDataURL(5, 2); } } catch (e) {}
   const demoBox = b.is_demo ? `<h2>Demo</h2><div class="card"><div class="note">Toto je ukážková firma. Vymyslené rezervácie sa obnovujú samé každú noc okolo dnešného dňa. Pred stretnutím ich môžeš obnoviť aj ručne.</div><button class="btn acc" data-act="demo-refresh">Obnoviť demo dáta</button></div>` : '';
   const PL = planKey();
+  const INC = { start: ['AI asistent a rezervácie 24/7', 'Kalendár, zákazníci a štatistiky', 'Pripomienky deň vopred', '1 človek v appke'],
+    profi: ['Všetko zo Štartu', 'Do 5 ľudí, každý s vlastnou appkou', 'Appka pre zákazníkov vo vašich farbách', 'Vernostný program, akcie, fotky pred a po', 'Mesačný prehľad tržieb'],
+    premium: ['Všetko z Profi, ľudia bez obmedzenia', 'Všetkých 5 Premium funkcií', 'SMS, kampane a vlastnú adresu dostanete, keď budú hotové'] };
+  const owned = PL === 'profi' ? addons().filter(a => ADDONS[a]) : [];
   const planBox = `<h2>Váš balík</h2><div class="card"><b style="display:flex;gap:10px;align-items:center">LeadPilot <span class="plantag">${PLANS[PL]}</span></b>
-    <div class="note">${PL === 'start' ? 'Rezervácie a AI asistent pre jedného človeka. Tím, vernostný program, fotky a notifikácie zákazníkom sú v balíku Profi.' : PL === 'profi' ? 'Všetko pre tím do 5 ľudí.' + (addons().length ? ' Doplnky: ' + addons().map(a => ADDONS[a] ? ADDONS[a][1] : a).join(', ') + '.' : ' Premium funkcie si môžete dokúpiť jednotlivo nižšie, alebo prejsť na Premium.') : 'Máte všetko, čo LeadPilot ponúka. Nové funkcie dostávate ako prví.'}</div>
-    ${PL !== 'premium' ? '<div class="note">Zmenu balíka vybavíte na artur@azgard.sk alebo +421 915 801 717.</div>' : ''}</div>`;
+    <ul class="note" style="margin:8px 0 0;padding-left:18px">${INC[PL].map(x => `<li>${esc(x)}</li>`).join('')}${owned.map(a => `<li><b>+ ${ADDONS[a][0]} ${esc(ADDONS[a][1])}</b></li>`).join('')}</ul>
+    ${PL === 'profi' ? `<div class="note" style="margin-top:8px">${owned.length < 5 ? 'Ďalšie Premium funkcie si zapnete jednotlivo v sekcii 🚀 Premium funkcie nižšie.' : ''}${owned.length >= 3 ? ' Pri toľkých doplnkoch sa vám môže viac oplatiť celé Premium – ozvite sa, prepočítame to.' : ''}</div>` : ''}
+    ${PL === 'start' ? reqBtn('plan', 'profi', 'Chcem Profi') : PL === 'profi' ? reqBtn('plan', 'premium', 'Chcem celé Premium') : ''}
+    <div class="note" style="margin-top:8px">Doplnok zapneme do 2 pracovných dní a platíte ho od ďalšieho mesiaca. Otázky: +421 915 801 717.</div></div>`;
   return demoBox + planBox + `<h2>📲 Appka pre vašich zákazníkov</h2><div class="card">
     <div class="note">Zákazník naskenuje QR kód (plagát, nálepka na zrkadle) → zarezervuje si termín → dá si vašu appku na plochu. Odvtedy má termíny, históriu, fotky, body a upozornenia v mobile.</div>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px">
@@ -660,7 +671,7 @@ function viewFirma() {
   ${hasF('reviews') ? '' : lockedF('reviews', 'Po každej návšteve príde zákazníkovi prosba o recenziu na Google – viac hviezdičiek, viac nových zákazníkov.')}
   ${hasF('winback') ? '' : lockedF('winback', 'Zákazníkom, ktorí dlho neprišli, appka sama pripomenie, že im chýbate, a ponúkne termín.')}
   ${hasF('lastminute') ? '' : lockedF('lastminute', 'Keď niekto zruší termín na poslednú chvíľu, ostatným príde ponuka so zľavou a termín sa zaplní.')}
-  ${hasF('tuning') ? `<div class="card"><b>🛠️ Mesačné doladenie s nami</b><div class="note">Raz mesačne spolu prejdeme čísla a nastavíme, čo treba. Ozvite sa na artur@azgard.sk.</div></div>` : lockedF('tuning', 'Raz mesačne spolu prejdeme čísla, AI odpovede a nastavenia, aby vám appka zarábala viac.')}
+  ${hasF('tuning') ? `<div class="card"><b>🛠️ Mesačné doladenie s nami</b><div class="note">Raz mesačne spolu prejdeme čísla a nastavíme, čo treba. Termín si dohodneme na +421 915 801 717.</div></div>` : lockedF('tuning', 'Raz mesačne spolu prejdeme čísla, AI odpovede a nastavenia, aby vám appka zarábala viac.')}
   <div class="card lock"><b>Pripravujeme</b><ul>
     <li>SMS a e-maily zákazníkom (300 SMS v cene Premium) <span class="soon">pripravujeme</span></li>
     <li>Hromadné kampane cez SMS <span class="soon">pripravujeme</span></li>
@@ -918,6 +929,15 @@ async function extraAction(act, id, el) {
     if (!confirm('Naozaj zmazať túto službu?')) return true;
     const { error } = await sb.from('services').delete().eq('id', id);
     if (error) toast('Službu nejde zmazať – už má rezervácie. Premenuj ju alebo zmeň cenu.'); else { toast('Služba zmazaná'); await refresh(true); }
+    return true;
+  }
+  if (act === 'req') {
+    el.disabled = true;
+    const { data, error } = await sb.rpc('lp_owner_request', { p_kind: el.dataset.k, p_value: el.dataset.v });
+    const MSG = { ok: 'Žiadosť odoslaná. Ozveme sa do 2 pracovných dní.', pending: 'Túto žiadosť už máme, ozveme sa.', has: 'Toto už máte zapnuté.', demo: 'Ukážka: v ostrej appke by žiadosť prišla nám a ozvali by sme sa.', need_profi: 'Doplnky sú k balíku Profi.' };
+    if (error) { el.disabled = false; toast('Nepodarilo sa odoslať. Zavolajte nám na +421 915 801 717.'); return true; }
+    toast(MSG[data] || 'Nepodarilo sa odoslať.');
+    if (data === 'ok' || data === 'pending' || data === 'demo') { st.reqs = [...(st.reqs || []), el.dataset.k + ':' + el.dataset.v]; render(); } else el.disabled = false;
     return true;
   }
   if (act === 'push-on') { enablePush(); return true; }
