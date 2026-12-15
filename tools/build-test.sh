@@ -20,6 +20,9 @@ BADGE = ('<div id="lp-test-badge" style="position:fixed;left:50%;transform:trans
          'bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;'
          'font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;'
          'pointer-events:none;opacity:.9">TEST · testovacia databáza</div>')
+import time
+TV = "t" + time.strftime("%Y%m%d%H%M%S", time.gmtime())
+open("test/version.json", "w").write('{"v":"%s"}\n' % TV)
 n = 0
 for root, _, files in os.walk("test"):
     for name in files:
@@ -27,6 +30,7 @@ for root, _, files in os.walk("test"):
         if not name.endswith((".html", ".js", ".webmanifest")): continue
         s = open(p, encoding="utf-8").read()
         for a, b in REPL: s = s.replace(a, b)
+        s = re.sub(r'<meta name="lp-version" content="[^"]*">', '<meta name="lp-version" content="%s">' % TV, s)
         if name.endswith(".html") and "lp-test-badge" not in s: s = s.replace("</body>", BADGE + "</body>", 1)
         if name.endswith(".webmanifest"):
             s = re.sub(r'"name":\s*"', '"name": "TEST ', s); s = re.sub(r'"short_name":\s*"', '"short_name": "T·', s)
