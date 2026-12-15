@@ -74,7 +74,7 @@ const eur = n => (n || n === 0) && n !== '' ? Number(n).toLocaleString('sk-SK') 
 async function session() {
   for (const storage of [localStorage, sessionStorage]) {
     const sb = createClient('https://dwthyhgwpcqrsyrshini.supabase.co', 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4',
-      { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth', storage } });
+      { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth-test', storage } });
     const { data } = await sb.auth.getSession();
     if (data && data.session) return sb;
   }

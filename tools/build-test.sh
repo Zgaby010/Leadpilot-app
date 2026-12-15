@@ -14,7 +14,8 @@ python3 - <<'PY'
 import os, re
 REPL = [("cxgjwxajmnbvmojefxqz", "dwthyhgwpcqrsyrshini"),
         ("sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB", "sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4"),
-        ("zgaby010.github.io/Leadpilot-app/", "zgaby010.github.io/Leadpilot-app/test/")]
+        ("zgaby010.github.io/Leadpilot-app/", "zgaby010.github.io/Leadpilot-app/test/"),
+        ("storageKey: 'lp-veduci-auth'", "storageKey: 'lp-veduci-auth-test'")]
 BADGE = ('<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);'
          'bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;'
          'font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;'

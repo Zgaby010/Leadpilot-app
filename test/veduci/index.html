@@ -197,7 +197,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const REM = 'lp-veduci-remember';
 const remembered = () => { try { return localStorage.getItem(REM) !== '0'; } catch (e) { return true; } };
 const makeClient = remember => createClient('https://dwthyhgwpcqrsyrshini.supabase.co', 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4',
-  { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth', storage: remember ? localStorage : sessionStorage } });
+  { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth-test', storage: remember ? localStorage : sessionStorage } });
 let sb = makeClient(remembered());
 
 const $ = s => document.querySelector(s);

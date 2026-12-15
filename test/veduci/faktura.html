@@ -104,7 +104,7 @@ const state = { cust: {}, issued: '', due: '', period: '' };
 async function session() {
   const url = 'https://dwthyhgwpcqrsyrshini.supabase.co', key = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
   for (const storage of [localStorage, sessionStorage]) {
-    const c = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth', storage } });
+    const c = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth-test', storage } });
     const { data } = await c.auth.getSession();
     if (data && data.session) return c;
   }
