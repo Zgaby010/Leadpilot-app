@@ -387,9 +387,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     else if (last) h += `<div class="last"><div class="t">Naposledy · ${esc(relAgo(last.start))}${last.staff ? ' · ' + esc(last.staff) : ''}</div><b>${esc(last.service || '')}</b>${last.note ? `<div class="quote" style="margin:0">${esc(last.note)}</div>` : ''}<a class="cta" href="${esc(chatUrl())}">Chcem znova – vybrať termín</a></div>`;
     h += `<div class="tiles">
       <a class="tile acc" href="${esc(chatUrl())}"><span class="ic">${isBarber() ? '✂️' : '🧽'}</span><b>${isBarber() ? T('Ísť sa ostrihať', 'Rezervovať strih') : 'Objednať auto'}</b><span>voľné termíny hneď</span></a>
-      <button class="tile" data-tab="odmeny"><span class="ic">🎁</span><b>Moje odmeny</b><span>${L() ? pts(L().balance) + ((L().rewards || []).length ? ' · ' + L().rewards.length + ' ' + plural(L().rewards.length, 'odmena', 'odmeny', 'odmien') : '') : 'čoskoro'}</span></button>
+      ${isStart() ? '' : `<button class="tile" data-tab="odmeny"><span class="ic">🎁</span><b>Moje odmeny</b><span>${L() ? pts(L().balance) + ((L().rewards || []).length ? ' · ' + L().rewards.length + ' ' + plural(L().rewards.length, 'odmena', 'odmeny', 'odmien') : '') : 'čoskoro'}</span></button>`}
       <button class="tile" data-tab="historia"><span class="ic">🕘</span><b>Moja história</b><span>${c.visits} ${plural(c.visits, 'návšteva', 'návštevy', 'návštev')}</span></button>
-      <button class="tile" data-tab="galeria"><span class="ic">📸</span><b>${isBarber() ? 'Moje strihy' : 'Fotky auta'}</b><span>${photos.length ? photos.length + ' ' + plural(photos.length, 'fotka', 'fotky', 'fotiek') : 'pribudnú po návšteve'}</span></button>
+      ${isStart() ? '' : `<button class="tile" data-tab="galeria"><span class="ic">📸</span><b>${isBarber() ? 'Moje strihy' : 'Fotky auta'}</b><span>${photos.length ? photos.length + ' ' + plural(photos.length, 'fotka', 'fotky', 'fotiek') : 'pribudnú po návšteve'}</span></button>`}
     </div>`;
     h += pushCard();
     h += bdayCard();
