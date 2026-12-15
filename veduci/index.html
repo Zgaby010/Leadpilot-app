@@ -148,7 +148,7 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<meta name="lp-version" content="202612151714">
+<meta name="lp-version" content="202612151716">
 <script src="../update.js" defer></script>
 </head>
 <body>
@@ -233,6 +233,8 @@ async function start() {
   $('#login').hidden = true; $('#app').hidden = false;
   await load();
 }
+function clearAuth() { for (const st of [localStorage, sessionStorage]) { try { Object.keys(st).filter(k => k.startsWith('lp-veduci-auth')).forEach(k => st.removeItem(k)); } catch (e) {} } }
+async function hardLogout() { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} clearAuth(); }
 function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#lerr').textContent = msg || ''; }
 $('#lform').addEventListener('submit', async e => {
   e.preventDefault();
@@ -263,14 +265,14 @@ $('#pwform').addEventListener('submit', async e => {
   if (error) { err.textContent = /same|different/i.test(error.message) ? 'Nové heslo musí byť iné ako staré.' : /reauth|recent/i.test(error.message) ? 'Odhlás sa, prihlás sa znova a skús to hneď potom.' : 'Nepodarilo sa: ' + error.message; return; }
   $('#pwdlg').close(); toast('Heslo zmenené');
 });
-$('#logout').addEventListener('click', async () => { await sb.auth.signOut(); st.data = null; showLogin(); });
+$('#logout').addEventListener('click', async () => { await hardLogout(); st.data = null; showLogin(); });
 $('#refresh').addEventListener('click', () => load(true));
 
 async function load(manual) {
   const { data, error } = await sb.rpc('lp_admin_overview');
   if (error) {
-    if (/not admin/.test(error.message)) { await sb.auth.signOut(); return showLogin('Tento účet nemá prístup do Vedúceho.'); }
-    if (/JWT|session|auth|token|key|signature|claim/i.test(error.message) || error.code === 'PGRST301' || error.status === 401) { await sb.auth.signOut(); return showLogin('Prihlás sa znova.'); }
+    if (/not admin/.test(error.message)) { await hardLogout(); return showLogin('Tento účet nemá prístup do Vedúceho.'); }
+    if (/JWT|session|auth|token|key|signature|claim/i.test(error.message) || error.code === 'PGRST301' || error.status === 401) { await hardLogout(); return showLogin('Prihlás sa znova.'); }
     $('#view').innerHTML = `<div class="empty">Údaje sa nepodarilo načítať. Skontroluj pripojenie a ťukni na ↻.</div>`; return;
   }
   try { const iv = await sb.rpc('lp_admin_invoices'); st.invoices = iv.error ? [] : iv.data || []; } catch (e) { st.invoices = []; }
