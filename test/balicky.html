@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LeadPilot – balíky naživo</title>
+<meta name="description" content="Tri ukážkové barbershopy v balíkoch Štart, Profi a Premium. Vyskúšajte appku šéfa, appku zákazníka aj rezerváciu cez AI.">
+<style>
+:root{--ink:#14161b;--muted:#5d6472;--line:#e4e7ee;--cobalt:#2b3cff;--cobalt-soft:#eef0ff;--mint:#0f9f6e;--bg:#f6f7fa}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{padding:34px 0 8px}
+.back{color:var(--cobalt);text-decoration:none;font-weight:600;font-size:15px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.025em;margin:16px 0 10px;max-width:760px}
+.lead{color:var(--muted);font-size:18px;max-width:640px;margin:0}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:34px 0 0}
+@media(max-width:920px){.plans{grid-template-columns:1fr}}
+.p{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:24px 22px;display:flex;flex-direction:column}
+.p.top{border-color:var(--cobalt);box-shadow:0 22px 50px -32px rgba(43,60,255,.5)}
+.p .tag{align-self:flex-start;font-size:12.5px;font-weight:700;color:var(--cobalt);background:var(--cobalt-soft);border-radius:999px;padding:3px 10px;margin-bottom:12px}
+.p h2{font-size:26px;margin:0;letter-spacing:-.02em}
+.p .price{font-size:15px;color:var(--muted);margin:2px 0 16px}
+.p .price b{color:var(--ink);font-size:20px}
+.firm{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--bg);margin-bottom:14px}
+.firm i{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:17px}
+.firm b{display:block;font-size:15.5px}
+.firm span{font-size:13.5px;color:var(--muted)}
+.btns{display:grid;gap:8px;margin-bottom:16px}
+.btn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;background:#fff}
+.btn:hover{border-color:var(--cobalt)}
+.btn small{font-weight:500;color:var(--muted);font-size:13px}
+.btn.main{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.main small{color:rgba(255,255,255,.75)}
+.see{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;color:var(--ink)}
+.see li{padding-left:22px;position:relative}
+.see li::before{content:"→";position:absolute;left:0;color:var(--cobalt);font-weight:700}
+h3{font-size:22px;margin:56px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 16px}
+.tbl{overflow-x:auto;background:#fff;border:1.5px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--muted);font-weight:600;background:#fafbfc}
+td.c,th.c{text-align:center;width:110px}
+tr:last-child td{border-bottom:0}
+.y{color:var(--mint);font-weight:800}
+.n{color:#b4b9c4}
+.soon{display:inline-block;font-size:11.5px;font-weight:600;color:#8a5a00;background:#fff4dc;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sec td{background:#fafbfc;font-weight:700;font-size:13.5px}
+.note{color:var(--muted);font-size:14px;margin:14px 0 0}
+footer{padding:40px 0 calc(40px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="back" href="web/#cennik">← Cenník LeadPilot</a>
+  <h1>Pozrite si rozdiel medzi balíkmi naživo</h1>
+  <p class="lead">Tri ukážkové barbershopy, každý v inom balíku. Otvorte appku šéfa, appku zákazníka aj rezerváciu cez AI a porovnajte, čo dostanete.</p>
+</header>
+
+<main class="wrap">
+  <div class="plans">
+    <section class="p">
+      <h2>Štart</h2>
+      <p class="price"><b>69 €</b> / mesiac · nastavenie 199 €</p>
+      <div class="firm"><i style="background:#6b7280">P</i><div><b>Peťo Barber</b><span>samostatný barber</span></div></div>
+      <div class="btns">
+        <a class="btn main" href="index.html?demo=peto" target="_blank" rel="noopener">Appka šéfa <small>Peťo</small></a>
+        <a class="btn" href="ucet.html?t=3b3ffc5972e6f3c9abb1895f38617e57" target="_blank" rel="noopener">Appka zákazníka <small>Adam</small></a>
+        <a class="btn" href="chat.html?b=5" target="_blank" rel="noopener">Rezervácia cez AI <small>chat</small></a>
+      </div>
+      <ul class="see">
+        <li>AI odpovedá a rezervuje 24/7</li>
+        <li>Kalendár, zákazníci a tržba pre jedného</li>
+        <li>Zákazník má jednoduchý účet: termíny, história, zrušenie</li>
+      </ul>
+    </section>
+
+    <section class="p top">
+      <span class="tag">Najčastejšia voľba</span>
+      <h2>Profi</h2>
+      <p class="price"><b>149 €</b> / mesiac · nastavenie 349 €</p>
+      <div class="firm"><i style="background:#c8a24a">O</i><div><b>Ostrý Strih Barbershop</b><span>tím 4 barberov</span></div></div>
+      <div class="btns">
+        <a class="btn main" href="index.html?demo=marek" target="_blank" rel="noopener">Appka šéfa <small>Marek</small></a>
+        <a class="btn" href="index.html?demo=filip" target="_blank" rel="noopener">Appka barbera <small>Filip</small></a>
+        <a class="btn" href="ucet.html?t=4ca63161608952430e8aa999fc5749e4" target="_blank" rel="noopener">Appka zákazníka <small>Adam</small></a>
+        <a class="btn" href="chat.html?b=3" target="_blank" rel="noopener">Rezervácia cez AI <small>chat</small></a>
+      </div>
+      <ul class="see">
+        <li>Každý barber má vlastnú appku a svoje termíny</li>
+        <li>Mesačný prehľad a najlepší barber</li>
+        <li>Zákazník: appka vo farbách firmy, body, odmeny, fotky strihov</li>
+        <li>Firma → doplnky: Google recenzie zapnuté, ostatné s tlačidlom „Chcem zapnúť“</li>
+      </ul>
+    </section>
+
+    <section class="p">
+      <h2>Premium</h2>
+      <p class="price"><b>279 €</b> / mesiac · nastavenie 690 €</p>
+      <div class="firm"><i style="background:#7c3aed">R</i><div><b>Royal Cut Barbershop</b><span>prémiový barbershop</span></div></div>
+      <div class="btns">
+        <a class="btn main" href="index.html?demo=richard" target="_blank" rel="noopener">Appka šéfa <small>Richard</small></a>
+        <a class="btn" href="ucet.html?t=dc582587a3d0ce06081c9b4a19733736" target="_blank" rel="noopener">Appka zákazníka <small>Adam</small></a>
+        <a class="btn" href="chat.html?b=6" target="_blank" rel="noopener">Rezervácia cez AI <small>chat</small></a>
+      </div>
+      <ul class="see">
+        <li>Tržba → „Čo vám zarobil LeadPilot“ v eurách</li>
+        <li>Firma → Google recenzie, „Chýbaš nám“, last-minute</li>
+        <li>Zákazník: prosba o recenziu po návšteve</li>
+      </ul>
+    </section>
+  </div>
+
+  <h3>Čo je v ktorom balíku</h3>
+  <p class="sub">Ukážky sa každú noc samy obnovia, takže v nich môžete pokojne skúšať čokoľvek.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Funkcia</th><th class="c">Štart</th><th class="c">Profi</th><th class="c">Premium</th></tr></thead>
+    <tbody>
+      <tr class="sec"><td colspan="4">Rezervácie a AI</td></tr>
+      <tr><td>AI asistent 24/7: otázky a rezervácie</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Rezervačná bublina na web, QR plagát</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Pripomienka zákazníkovi deň vopred</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Čakací zoznam, blokovanie času, ochrana pred zneužitím</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr class="sec"><td colspan="4">Appka pre firmu</td></tr>
+      <tr><td>Kalendár, zákazníci, tržba, štatistiky</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Ľudia v appke</td><td class="c">1</td><td class="c">do 5</td><td class="c">bez limitu</td></tr>
+      <tr><td>Mesačný prehľad s porovnaním</td><td class="c n">—</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Report v peniazoch: čo zarobil LeadPilot</td><td class="c n">—</td><td class="c">+15 €</td><td class="c y">✓</td></tr>
+      <tr class="sec"><td colspan="4">Appka pre zákazníkov</td></tr>
+      <tr><td>Účet: termíny, zrušenie, história</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Vo farbách firmy, fotky pred a po</td><td class="c n">—</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Upozornenia: potvrdenie, presun, body, fotka, akcia</td><td class="c n">—</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr><td>Vernostný program, kupóny, akcie, narodeniny</td><td class="c">+29 €</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+      <tr class="sec"><td colspan="4">Rast</td></tr>
+      <tr><td>Prosba o Google recenziu po návšteve</td><td class="c n">—</td><td class="c">+19 €</td><td class="c y">✓</td></tr>
+      <tr><td>„Chýbaš nám“ pre zákazníkov, ktorí dlho neprišli</td><td class="c n">—</td><td class="c">+29 €</td><td class="c y">✓</td></tr>
+      <tr><td>Last-minute ponuka na uvoľnený termín</td><td class="c n">—</td><td class="c">+19 €</td><td class="c y">✓</td></tr>
+      <tr><td>Mesačné doladenie s nami</td><td class="c n">—</td><td class="c">+49 €</td><td class="c y">✓</td></tr>
+      <tr><td>SMS a e-maily (300 SMS v cene)</td><td class="c n">—</td><td class="c n">—</td><td class="c"><span class="soon">pripravujeme</span></td></tr>
+      <tr><td>Hromadné kampane cez SMS</td><td class="c n">—</td><td class="c n">—</td><td class="c"><span class="soon">pripravujeme</span></td></tr>
+      <tr><td>Vlastná adresa appky</td><td class="c n">—</td><td class="c n">—</td><td class="c"><span class="soon">pripravujeme</span></td></tr>
+      <tr><td>WhatsApp, Instagram, zálohy kartou</td><td class="c n">—</td><td class="c n">—</td><td class="c"><span class="soon">pripravujeme</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Ceny sú bez DPH. Prvé firmy: nastavenie zadarmo a prvé 3 mesiace za polovicu.</p>
+
+  <h3>Doplnky k Profi</h3>
+  <p class="sub">Premium funkcie si k balíku Profi môžete dokúpiť aj jednotlivo. Šéf si ich vyžiada priamo v appke.</p>
+  <div class="tbl"><table style="min-width:0">
+    <tbody>
+      <tr><td>Google recenzie po návšteve</td><td class="c" style="width:140px"><b>19 € / mes</b></td></tr>
+      <tr><td>„Chýbaš nám“ pre zákazníkov, ktorí dlho neprišli</td><td class="c"><b>29 € / mes</b></td></tr>
+      <tr><td>Last-minute ponuka na uvoľnený termín</td><td class="c"><b>19 € / mes</b></td></tr>
+      <tr><td>Report v peniazoch</td><td class="c"><b>15 € / mes</b></td></tr>
+      <tr><td>Mesačné doladenie s nami</td><td class="c"><b>49 € / mes</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Profi so všetkými doplnkami stojí 280 €, Premium 279 € – a k tomu má ľudí bez obmedzenia. Doplnok zapneme do 2 pracovných dní, platí sa od ďalšieho mesiaca a zrušiť sa dá k začiatku ďalšieho mesiaca.</p>
+</main>
+
+<footer>
+  <a href="web/">LeadPilot</a> · <a href="sukromie.html?w=lp">Ochrana osobných údajov</a> · Powered by <b>Azgard</b>
+</footer>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>

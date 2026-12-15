@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ukážka webu s rezervačnou bublinou</title>
+<meta name="robots" content="noindex">
+<style>
+/* Vymyslený web firmy – ukazuje, ako vyzerá bublina LeadPilot na webe klienta. */
+:root{--acc:#c8a24a;--ink:#1b1915;--mut:#6d665b;--bg:#f7f4ee;--card:#fff;--line:#e6e0d4}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
+a{color:inherit}
+.demo{position:sticky;top:0;z-index:5;background:#16130e;color:#f4efe6;font:14px/1.4 system-ui,sans-serif;padding:10px 16px;text-align:center}
+.demo b{color:var(--acc)}
+nav{max-width:1080px;margin:0 auto;padding:22px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:.01em}
+.brand .lg{width:42px;height:42px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:italic;overflow:hidden}
+.brand .lg img{width:100%;height:100%;object-fit:cover}
+.links{display:flex;gap:22px;font:15px system-ui,sans-serif;color:var(--mut)}
+.links a{text-decoration:none}
+@media (max-width:700px){.links{display:none}}
+.hero{max-width:1080px;margin:0 auto;padding:60px 20px 70px;display:grid;gap:22px}
+.hero small{font:600 13px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(38px,7vw,72px);line-height:1.02;margin:0;max-width:14ch;font-weight:700}
+.hero p{max-width:52ch;color:var(--mut);margin:0;font-size:19px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.btn{font:700 16px system-ui,sans-serif;border:0;border-radius:999px;padding:15px 24px;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none}
+.btn.out{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+section{max-width:1080px;margin:0 auto;padding:40px 20px}
+h2{font-size:34px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.svc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:6px}
+.svc b{font-size:19px}.svc span{color:var(--mut);font:15px system-ui,sans-serif}.svc .pr{font:700 18px system-ui,sans-serif;color:var(--ink)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;font:16px/1.6 system-ui,sans-serif;color:var(--mut)}
+.info b{display:block;color:var(--ink);font:700 18px Georgia,serif;margin-bottom:4px}
+footer{max-width:1080px;margin:40px auto 0;padding:30px 20px 120px;border-top:1px solid var(--line);font:14px system-ui,sans-serif;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="demo">Ukážka: takto vyzerá <b>rezervačná bublina LeadPilot</b> na webe vašej firmy → vpravo dole</div>
+<nav><div class="brand"><div class="lg" id="lg">✂</div><span id="nm">&nbsp;</span></div><div class="links"><a href="#sluzby">Služby</a><a href="#kontakt">Kontakt</a></div></nav>
+<div class="hero">
+  <small id="kicker">Vitajte</small>
+  <h1 id="h1">&nbsp;</h1>
+  <p id="lead"></p>
+  <div class="btns"><button class="btn" type="button" onclick="window.LeadPilot && LeadPilot.open()" id="cta">Rezervovať online</button><a class="btn out" href="#sluzby">Cenník</a></div>
+</div>
+<section id="sluzby"><h2>Služby a ceny</h2><div class="grid" id="svcs"></div></section>
+<section id="kontakt"><h2>Kontakt</h2><div class="info"><div><b>Adresa</b><span id="addr"></span></div><div><b>Otváracie hodiny</b><span id="hrs"></span></div><div><b>Telefón</b><span id="tel"></span></div></div></section>
+<footer>© <span id="yr"></span> <span id="nm2"></span> · vymyslený web na ukážku</footer>
+<script>
+(() => {
+  const BIZ = parseInt(new URLSearchParams(location.search).get('b') || '3', 10);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eur = n => new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  // bublina – presne ten riadok, ktorý si klient vloží na svoj web
+  const w = document.createElement('script'); w.src = 'widget.js'; w.async = true; w.dataset.b = BIZ; document.body.appendChild(w);
+  fetch('https://dwthyhgwpcqrsyrshini.supabase.co/rest/v1/rpc/lp_public_info', { method: 'POST', headers: { apikey: 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4', 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ }) })
+    .then(r => r.json()).then(d => {
+      if (!d || !d.name) return;
+      const det = d.business_type === 'detailing';
+      document.title = d.name;
+      if (d.brand_color) document.documentElement.style.setProperty('--acc', d.brand_color);
+      document.getElementById('nm').textContent = d.name; document.getElementById('nm2').textContent = d.name;
+      document.getElementById('lg').innerHTML = d.logo_url ? `<img src="${esc(d.logo_url)}" alt="">` : esc(d.name.trim()[0] || '·');
+      document.getElementById('kicker').textContent = det ? 'Detailing · ' + (d.address || '') : 'Barbershop · ' + (d.address || '');
+      document.getElementById('h1').textContent = det ? 'Vaše auto ako z výstavy.' : 'Strih, na ktorý sa oplatí prísť.';
+      document.getElementById('lead').textContent = det ? 'Ručné umytie, tepovanie, leštenie aj keramika. Termín si objednáte online za pár ťuknutí – aj v noci.' : 'Fade, klasika aj brada. Termín si zarezervuješ online za pár ťuknutí – aj o polnoci.';
+      document.getElementById('cta').textContent = det ? 'Objednať auto online' : 'Rezervovať online';
+      document.getElementById('svcs').innerHTML = (d.services || []).map(s => `<div class="svc"><b>${esc(s.name)}</b><span>${s.duration_minutes ? s.duration_minutes + ' min' : ''}</span><span class="pr">od ${eur(s.price_from)}</span></div>`).join('');
+      document.getElementById('addr').textContent = d.address || '';
+      document.getElementById('hrs').textContent = d.opening_hours || '';
+      document.getElementById('tel').innerHTML = d.phone ? `<a href="tel:${esc(d.phone.replace(/\s/g, ''))}">${esc(d.phone)}</a>` : '';
+    }).catch(() => {});
+})();
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>

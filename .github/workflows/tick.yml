@@ -13,3 +13,5 @@ jobs:
     timeout-minutes: 3
     steps:
       - run: curl -fsS -X POST https://cxgjwxajmnbvmojefxqz.supabase.co/functions/v1/tick
+      - name: testovacia databáza (chyba tu nezastaví ostrú)
+        run: curl -fsS -X POST https://dwthyhgwpcqrsyrshini.supabase.co/functions/v1/tick || true

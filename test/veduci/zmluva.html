@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zmluva LeadPilot</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--ink:#16181d;--muted:#5b6270;--line:#d9dde4;--cobalt:#2b3cff}
+*{box-sizing:border-box}
+body{margin:0;background:#eef0f4;color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:11pt;line-height:1.5}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line);font-family:system-ui,sans-serif;font-size:15px}
+.bar a,.bar button{font:inherit;font-weight:600;border-radius:999px;padding:9px 16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+.bar button.p{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.bar .note{color:#8a5a00;background:#fff6e0;border-radius:10px;padding:6px 10px;font-size:13.5px}
+.bar label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+.page{max-width:210mm;margin:20px auto;background:#fff;padding:20mm 18mm;box-shadow:0 10px 40px -20px rgba(0,0,0,.35)}
+h1{font-size:17pt;text-align:center;margin:0 0 2pt}
+h2{font-size:13.5pt;margin:0 0 4pt;text-align:center}
+h3{font-size:11.5pt;margin:14pt 0 4pt}
+.center{text-align:center}
+.sub{text-align:center;color:var(--muted);margin:0 0 14pt}
+p{margin:0 0 6pt}
+ol{margin:0 0 6pt;padding-left:20pt}
+li{margin-bottom:3pt}
+table{width:100%;border-collapse:collapse;margin:6pt 0 10pt;font-size:10pt}
+th,td{border:1px solid var(--line);padding:5pt 6pt;text-align:left;vertical-align:top}
+th{background:#f4f5f8}
+.f{font-weight:bold}
+.blank{display:inline-block;min-width:120pt;border-bottom:1px dotted #999}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:30pt;margin-top:30pt}
+.sign div{border-top:1px solid var(--ink);padding-top:4pt;text-align:center}
+.break{page-break-before:always;break-before:page}
+.err{max-width:600px;margin:60px auto;font-family:system-ui,sans-serif;text-align:center;color:var(--muted)}
+@media print{
+  body{background:#fff}
+  .bar{display:none}
+  .page{margin:0;box-shadow:none;padding:0;max-width:none}
+  .skip{display:none}
+  @page{size:A4;margin:18mm 16mm}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./">← Vedúci</a>
+  <button class="p" id="print" type="button">Vytlačiť / uložiť ako PDF</button>
+  <label><input type="checkbox" id="withDpa" checked> s Prílohou 2 (GDPR)</label>
+  <span class="note">Návrh – pred prvým podpisom nechať skontrolovať poradcom.</span>
+</div>
+<div id="out"><div class="err">Načítavam…</div></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+// ===== Údaje Azgardu – doplniť po založení živnosti =====
+const AZGARD = {
+  meno: 'Artur Zgabur – Azgard',
+  adresa: '',          // napr. 'Hlavná 1, 069 01 Snina'
+  ico: '',
+  register: '',        // napr. 'Okresný úrad Humenné, číslo živnostenského registra …'
+  email: 'artur@azgard.sk',
+  telefon: '+421 915 801 717',
+  dph: 'nie je platiteľ DPH',
+};
+// =======================================================
+
+const PLANS = { start: { name: 'Štart', fee: 69, setup: 199 }, profi: { name: 'Profi', fee: 149, setup: 349 }, premium: { name: 'Premium', fee: 279, setup: 690 } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const v = (x, w) => x ? `<span class="f">${esc(x)}</span>` : `<span class="blank" style="min-width:${w || 120}pt">&nbsp;</span>`;
+const d = x => x ? new Date(x).toLocaleDateString('sk-SK') : '';
+const eur = n => (n || n === 0) && n !== '' ? Number(n).toLocaleString('sk-SK') + ' €' : '';
+
+async function session() {
+  for (const storage of [localStorage, sessionStorage]) {
+    const sb = createClient('https://dwthyhgwpcqrsyrshini.supabase.co', 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4',
+      { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth', storage } });
+    const { data } = await sb.auth.getSession();
+    if (data && data.session) return sb;
+  }
+  return null;
+}
+
+function render(f) {
+  const plan = PLANS[f.plan] || null;
+  const pilot = f.billing_status === 'pilot';
+  const fee = plan ? plan.fee : f.monthly_fee;
+  const setup = pilot ? 0 : (f.setup_fee ?? (plan && plan.setup));
+  const start = f.started_on ? d(f.started_on) : '';
+  return `
+<div class="page">
+  <h1>Zmluva o poskytovaní služieb LeadPilot</h1>
+  <p class="sub">uzatvorená podľa § 269 ods. 2 zákona č. 513/1991 Zb. Obchodný zákonník</p>
+
+  <p><b>Poskytovateľ:</b> ${esc(AZGARD.meno)}, ${v(AZGARD.adresa, 180)}, IČO ${v(AZGARD.ico, 80)}, zapísaný v živnostenskom registri ${v(AZGARD.register, 160)}, e-mail ${esc(AZGARD.email)} (ďalej „Poskytovateľ“)</p>
+  <p><b>Klient:</b> ${v(f.name, 160)}, ${v(f.address, 180)}, IČO ${v('', 80)}, zastúpený ${v('', 140)}, e-mail ${v(f.email, 140)} (ďalej „Klient“)</p>
+
+  <h3>Článok 1 – Predmet</h3>
+  <ol>
+    <li>Poskytovateľ poskytne Klientovi službu LeadPilot: AI asistenta na otázky a rezervácie, rezervačný systém, appku pre majiteľa a tím a appku pre zákazníkov Klienta (ďalej „Služba“), v rozsahu balíka ${v(plan ? plan.name : '', 80)} podľa cenníka v Prílohe 1.</li>
+    <li>Poskytovateľ Službu nastaví podľa údajov z dotazníka, ktoré dodá Klient (služby, ceny, časy, ľudia, pravidlá rezervácií).</li>
+    <li>Služba sa poskytuje cez internet. Klient nezískava vlastníctvo softvéru, len právo ho používať počas trvania zmluvy.</li>
+  </ol>
+
+  <h3>Článok 2 – Cena a platby</h3>
+  <ol>
+    <li>Nastavenie: ${pilot ? '<b>zadarmo (pilot)</b>' : v(eur(setup), 60)}. Mesačný poplatok: ${v(eur(fee), 60)}. Poskytovateľ ${esc(AZGARD.dph)}.</li>
+    ${pilot ? `<li><b>Pilot:</b> nastavenie zadarmo a prvé 3 mesiace za ${v(eur(f.monthly_fee), 60)} mesačne, od ${v(start, 70)} do ${v(d(f.pilot_until), 70)}. Potom platí plná cena podľa bodu 1.</li>` : ''}
+    <li>Poskytovateľ vystaví faktúru vždy na začiatku mesiaca so splatnosťou 14 dní. Pri ročnej platbe sa platí 10 mesiacov namiesto 12.</li>
+    <li>Ak je Klient v omeškaní viac ako 14 dní, Poskytovateľ ho upozorní e-mailom. Ak nezaplatí ani do 7 dní od upozornenia, Poskytovateľ môže Službu pozastaviť až do zaplatenia.</li>
+  </ol>
+
+  <h3>Článok 3 – Trvanie a výpoveď</h3>
+  <ol>
+    <li>Zmluva sa uzatvára na dobu neurčitú od ${v(start, 80)}.</li>
+    <li>Každá strana ju môže vypovedať e-mailom bez udania dôvodu. Výpovedná lehota je 1 mesiac a začína prvým dňom mesiaca po doručení výpovede.</li>
+    <li>Počas pilotu môže Klient vypovedať zmluvu ku koncu ktoréhokoľvek mesiaca.</li>
+  </ol>
+
+  <h3>Článok 4 – Dostupnosť a výpadky</h3>
+  <ol>
+    <li>Poskytovateľ sa snaží, aby Služba fungovala nepretržite. Plánovanú údržbu oznámi vopred a robí ju mimo otváracích hodín Klienta, ak je to možné.</li>
+    <li>Výpadok nahlási Klient na ${esc(AZGARD.email)} alebo na ${esc(AZGARD.telefon)}. Poskytovateľ začne riešiť výpadok do 4 hodín v pracovné dni a do 12 hodín cez víkend.</li>
+    <li>Ak Služba nefunguje v súčte viac ako 24 hodín v mesiaci z dôvodu na strane Poskytovateľa, Klient má nárok na zľavu 10 % z mesačného poplatku za každých začatých 24 hodín, najviac 50 %.</li>
+    <li>Poskytovateľ nezodpovedá za výpadky služieb tretích strán (internet, Apple, Google, poskytovatelia hostingu a AI), ktoré nemohol ovplyvniť.</li>
+  </ol>
+
+  <h3>Článok 5 – AI asistent</h3>
+  <ol>
+    <li>AI asistent sa vždy predstaví ako AI a odpovedá podľa údajov, ktoré mu dodal Klient. Klient zodpovedá za správnosť cien, časov a ďalších údajov.</li>
+    <li>AI môže výnimočne odpovedať nepresne. Pri otázkach, na ktoré nevie odpovedať, odovzdá konverzáciu Klientovi.</li>
+    <li>Rezervácia vzniká až zápisom do rezervačného systému, nie odpoveďou AI. Klient vidí každú rezerváciu vo svojej appke.</li>
+  </ol>
+
+  <h3>Článok 6 – Zodpovednosť</h3>
+  <ol>
+    <li>Poskytovateľ zodpovedá za škodu spôsobenú porušením zmluvy podľa Obchodného zákonníka.</li>
+    <li>Strany sa dohodli, že predvídateľná škoda je najviac výška poplatkov zaplatených Klientom za posledné 3 mesiace. Nevzťahuje sa to na škodu spôsobenú úmyselne alebo hrubou nedbanlivosťou.</li>
+    <li>Poskytovateľ nezodpovedá za ušlý zisk z rezervácií, ktoré zákazníci nevytvorili alebo zrušili.</li>
+  </ol>
+
+  <h3>Článok 7 – Dáta</h3>
+  <ol>
+    <li>Údaje Klienta a jeho zákazníkov patria Klientovi. Poskytovateľ ich používa len na poskytovanie Služby podľa zmluvy o spracúvaní osobných údajov (Príloha 2).</li>
+    <li>Na požiadanie a pri skončení zmluvy dostane Klient do 14 dní export svojich údajov (zákazníci, rezervácie, služby) v súbore CSV.</li>
+    <li>Do 30 dní po skončení zmluvy Poskytovateľ údaje Klienta zmaže, ak zákon nevyžaduje ich uchovanie.</li>
+  </ol>
+
+  <h3>Článok 8 – Záverečné ustanovenia</h3>
+  <ol>
+    <li>Neoddeliteľnou súčasťou zmluvy sú Príloha 1 (Obchodné podmienky a cenník) a Príloha 2 (Zmluva o spracúvaní osobných údajov).</li>
+    <li>Zmeny zmluvy sú možné len písomne; e-mail sa považuje za písomnú formu.</li>
+    <li>Zmluva sa riadi právom Slovenskej republiky. Spory riešia príslušné súdy SR.</li>
+    <li>Zmluva je vyhotovená v dvoch rovnopisoch, každá strana dostane jeden.</li>
+  </ol>
+
+  <p style="margin-top:16pt">V ${v('', 100)} dňa ${v('', 80)}</p>
+  <div class="sign"><div>Poskytovateľ<br>${esc(AZGARD.meno)}</div><div>Klient<br>${esc(f.name || '')}</div></div>
+</div>
+
+<div class="page break">
+  <h2>Príloha 1 – Obchodné podmienky LeadPilot</h2>
+  <p class="sub">Ak sa zmluva a podmienky líšia, platí zmluva.</p>
+  <h3>Balíky a cenník (bez DPH)</h3>
+  <table>
+    <tr><th>Balík</th><th>Nastavenie</th><th>Mesačne</th><th>Ľudia v appke</th><th>Hlavné funkcie</th></tr>
+    <tr><td>Štart</td><td>199 €</td><td>69 €</td><td>1</td><td>AI asistent, rezervácie, appka majiteľa, upozornenia, QR plagát, bublina na web</td></tr>
+    <tr><td>Profi</td><td>349 €</td><td>149 €</td><td>do 5 (ďalší 15 € mesačne)</td><td>Štart + appky pre tím, appka zákazníka vo farbách firmy, vernostný program, mesačný prehľad</td></tr>
+    <tr><td>Premium</td><td>690 €</td><td>279 €</td><td>bez obmedzenia</td><td>Profi + všetky doplnky (Google recenzie, „Chýbaš nám“, last-minute ponuky, report v peniazoch, mesačné doladenie); SMS, kampane a vlastnú adresu dostane Klient bez príplatku, keď budú hotové</td></tr>
+  </table>
+  <p>Vernostný program k balíku Štart: 29 € mesačne. Pri ročnej platbe sú 2 mesiace zadarmo. Pilotné firmy: nastavenie zadarmo a prvé 3 mesiace za polovicu.</p>
+  <p>Doplnky k balíku Profi (mesačne): Google recenzie po návšteve 19 €, „Chýbaš nám“ 29 €, last-minute ponuky 19 €, report v peniazoch 15 €, mesačné doladenie 49 €. Doplnok Poskytovateľ zapne do 2 pracovných dní od žiadosti Klienta (e-mailom, telefonicky alebo tlačidlom v aplikácii) a účtuje sa od začiatku nasledujúceho mesiaca. Zrušiť sa dá k začiatku ďalšieho mesiaca. Premium obsahuje všetky doplnky.</p>
+  <h3>Povinnosti Klienta</h3>
+  <ol>
+    <li>Dodať pravdivé a aktuálne údaje (služby, ceny, časy, ľudia) a meniť ich v appke alebo cez Poskytovateľa.</li>
+    <li>Chrániť prihlasovacie údaje svojho tímu a hneď nahlásiť ich zneužitie.</li>
+    <li>Informovať svojich zákazníkov o spracúvaní ich údajov a mať ich súhlas tam, kde ho zákon vyžaduje.</li>
+    <li>Nepoužívať Službu na nezákonnú činnosť ani na posielanie nevyžiadanej reklamy.</li>
+  </ol>
+  <h3>Povinnosti Poskytovateľa</h3>
+  <ol>
+    <li>Poskytovať Službu v dohodnutom rozsahu a opravovať chyby bez zbytočného odkladu.</li>
+    <li>Robiť zálohy údajov aspoň raz denne a uchovávať ich najmenej 7 dní.</li>
+    <li>Chrániť údaje podľa zmluvy o spracúvaní osobných údajov (Príloha 2).</li>
+    <li>Oznámiť zmenu cien najmenej 30 dní vopred. Klient môže zmluvu pred účinnosťou novej ceny vypovedať.</li>
+  </ol>
+  <h3>Zmeny Služby</h3>
+  <p>Poskytovateľ môže Službu zlepšovať a meniť jej vzhľad. Funkciu, ktorá je súčasťou balíka Klienta, neodoberie bez náhrady počas trvania zmluvy.</p>
+  <h3>Podpora</h3>
+  <p>E-mail ${esc(AZGARD.email)} a telefón ${esc(AZGARD.telefon)}, v pracovné dni 9:00 – 18:00. Pri výpadku podľa článku 4 zmluvy.</p>
+</div>
+
+<div class="page break" id="dpa">
+  <h2>Príloha 2 – Zmluva o spracúvaní osobných údajov</h2>
+  <p class="sub">podľa čl. 28 Nariadenia (EÚ) 2016/679 (GDPR) a zákona č. 18/2018 Z. z.</p>
+  <p>Klient ${v(f.name, 140)} je <b>prevádzkovateľ</b>, Poskytovateľ ${esc(AZGARD.meno)} je <b>sprostredkovateľ</b>. Strany sú rovnaké ako v zmluve o poskytovaní služieb.</p>
+  <h3>Rozsah spracúvania</h3>
+  <table>
+    <tr><th style="width:24%">Účel</th><td>rezervácie termínov, komunikácia so zákazníkmi, vernostný program, upozornenia, štatistiky pre Klienta</td></tr>
+    <tr><th>Dotknuté osoby</th><td>zákazníci Klienta, záujemcovia píšuci AI asistentovi, zamestnanci Klienta používajúci appku</td></tr>
+    <tr><th>Kategórie údajov</th><td>meno, telefón, e-mail, údaje o termínoch a službách, správy pre AI, poznámky, fotky pred a po, body vo vernostnom programe, dátum narodenia (ak ho zákazník zadá), technické údaje pre upozornenia</td></tr>
+    <tr><th>Osobitné kategórie</th><td>nespracúvajú sa; Klient do poznámok nezapisuje údaje o zdraví</td></tr>
+    <tr><th>Doba</th><td>počas trvania zmluvy + 30 dní na export a vymazanie</td></tr>
+  </table>
+  <h3>Povinnosti sprostredkovateľa</h3>
+  <ol>
+    <li>Spracúva údaje len na pokyn Klienta, ktorým je táto zmluva a nastavenia Služby.</li>
+    <li>Zachováva mlčanlivosť a k údajom pustí len osoby, ktoré ich potrebujú na poskytovanie Služby.</li>
+    <li>Používa tieto opatrenia: šifrované spojenie (HTTPS), oddelenie údajov firiem v databáze, prihlásenie heslom, denné zálohy, prístup k serverom len cez zabezpečené pripojenie.</li>
+    <li>Porušenie ochrany údajov oznámi Klientovi bez zbytočného odkladu, najneskôr do 48 hodín od zistenia.</li>
+    <li>Pomôže Klientovi vybaviť žiadosti zákazníkov (prístup, oprava, vymazanie, prenos) do 7 dní od žiadosti.</li>
+    <li>Na konci zmluvy údaje vráti (export) a zmaže, ak zákon nevyžaduje ich uchovanie.</li>
+    <li>Umožní Klientovi overiť dodržiavanie tejto zmluvy, najmä poskytnutím informácií na požiadanie.</li>
+  </ol>
+  <h3>Subdodávatelia</h3>
+  <p>Klient súhlasí s týmito subdodávateľmi. Nového Poskytovateľ oznámi 30 dní vopred a Klient môže proti nemu namietať alebo zmluvu vypovedať.</p>
+  <table>
+    <tr><th>Subdodávateľ</th><th>Čo robí</th><th>Kde sú údaje</th></tr>
+    <tr><td>Supabase Inc.</td><td>databáza a prihlásenie</td><td>EÚ – Štokholm</td></tr>
+    <tr><td>n8n GmbH (n8n Cloud)</td><td>automatizácie, AI chat, upozornenia</td><td>EÚ – Frankfurt</td></tr>
+    <tr><td>OpenAI</td><td>AI odpovede na správy zákazníkov</td><td>USA</td></tr>
+    <tr><td>GitHub Inc. (GitHub Pages)</td><td>zobrazenie appiek, bez ukladania údajov zákazníkov</td><td>USA</td></tr>
+    <tr><td>Apple, Google</td><td>doručenie upozornení do mobilu</td><td>USA</td></tr>
+  </table>
+  <p>Prenos do USA prebieha len so zárukami podľa kapitoly V GDPR (rámec ochrany údajov EÚ–USA alebo štandardné zmluvné doložky).</p>
+  <p style="margin-top:16pt">V ${v('', 100)} dňa ${v('', 80)}</p>
+  <div class="sign"><div>Sprostredkovateľ<br>${esc(AZGARD.meno)}</div><div>Prevádzkovateľ<br>${esc(f.name || '')}</div></div>
+</div>`;
+}
+
+(async () => {
+  const id = Number(new URLSearchParams(location.search).get('b')) || 0;
+  let firm = {};
+  if (id) {
+    const sb = await session();
+    if (!sb) { $out('<div class="err">Najprv sa prihlás vo <a href="./">Vedúcom</a>, potom otvor zmluvu znova.</div>'); return; }
+    const { data, error } = await sb.rpc('lp_admin_overview');
+    if (error) { $out('<div class="err">Nepodarilo sa načítať firmu: ' + esc(error.message) + '</div>'); return; }
+    firm = (data.firms || []).find(x => x.id === id) || {};
+  }
+  $out(render(firm));
+  document.title = 'Zmluva LeadPilot' + (firm.name ? ' – ' + firm.name : '');
+})();
+function $out(h) { document.getElementById('out').innerHTML = h; }
+document.getElementById('print').addEventListener('click', () => window.print());
+document.getElementById('withDpa').addEventListener('change', e => { const x = document.getElementById('dpa'); if (x) x.hidden = !e.target.checked; });
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>

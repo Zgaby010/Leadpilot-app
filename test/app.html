@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rezervácia</title>
+<link rel="apple-touch-icon" id="touchIcon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" id="appTitle" content="Rezervácia">
+<meta name="theme-color" content="#0f0e0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dvere do podniku – „toto je naša appka, daj si nás do mobilu“. Prvý dojem po naskenovaní QR pri zrkadle.
+   IDEA: jedna obrazovka, jedno hlavné tlačidlo (Rezervovať), pod ním krátky návod „na plochu“ presne pre jeho telefón.
+   TYPE: Fraunces + Archivo, farba firmy na tmavom papieri – rovnako ako chat a appka zákazníka. */
+:root{--bg:#0f0e0c;--paper:#171512;--card:#1f1c18;--card2:#29251f;--ink:#f4efe6;--mut:#a39b8d;--line:#332e27;--acc:#c8a24a;--accInk:#16130e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(40px + env(safe-area-inset-bottom,0px))}
+.hero{text-align:center;padding:8px 0 6px}
+.logo{width:92px;height:92px;margin:0 auto;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:italic 800 42px/1 Fraunces;overflow:hidden;box-shadow:0 0 0 5px var(--bg),0 0 0 6px var(--acc),0 18px 50px color-mix(in srgb,var(--acc) 35%,transparent)}
+.logo img{width:100%;height:100%;object-fit:cover}
+.kicker{margin-top:22px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+h1{font:800 clamp(32px,9vw,44px)/1.02 Fraunces;letter-spacing:-.02em;margin:8px 0 0;text-wrap:balance}
+.sub{color:var(--mut);margin-top:10px}
+.open{display:inline-flex;gap:8px;align-items:center;margin-top:14px;border:1px solid var(--line);border-radius:99px;padding:6px 13px;font-size:13px;color:var(--mut)}
+.open i{width:8px;height:8px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 0 4px rgba(62,207,142,.18)}
+.open.closed i{background:#e07a6b;box-shadow:0 0 0 4px rgba(224,122,107,.18)}
+.cta{display:grid;place-items:center;text-align:center;text-decoration:none;border:0;border-radius:18px;background:var(--acc);color:var(--accInk);font-weight:800;font-size:18px;padding:18px;min-height:60px;margin-top:26px;box-shadow:0 12px 30px color-mix(in srgb,var(--acc) 30%,transparent)}
+.cta small{display:block;font-weight:500;font-size:13px;opacity:.75;margin-top:2px}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:16px;font-weight:700;margin-top:10px;min-height:52px;padding:12px}
+.card{margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:18px}
+.card h2{font:700 20px/1.2 Fraunces;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.steps b{width:32px;height:32px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font:700 15px/1 Fraunces;color:var(--acc)}
+.steps .ico{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--card2);border:1px solid var(--line);vertical-align:-7px;margin:0 2px}
+.install{margin-top:14px;width:100%}
+.perks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.perk{background:var(--card2);border-radius:16px;padding:12px;font-size:14px;display:grid;gap:4px}
+.perk span{font-size:22px}
+.perk b{font-weight:700}
+.perk small{color:var(--mut);font-size:12px;line-height:1.3}
+.svc{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.svc:last-child{border-bottom:0}
+.svc span{color:var(--mut);white-space:nowrap}
+.svc b{font:600 16px/1.2 Fraunces;color:var(--acc);white-space:nowrap}
+.team{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.tm{display:grid;justify-items:center;gap:6px;font-size:13px;width:64px;text-align:center}
+.av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:italic 700 20px/1 Fraunces;color:#fff;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.contact{margin-top:22px;display:grid;gap:8px;font-size:14px;color:var(--mut);text-align:center}
+.contact a{color:var(--ink)}
+.foot{margin-top:26px;text-align:center;font-size:11px;color:#6b6459}
+.ok{border-color:color-mix(in srgb,var(--acc) 50%,var(--line));background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.hidden{display:none!important}
+.skel{height:110px;border-radius:22px;background:var(--card);margin-top:22px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){
+  .fade{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+  .fade:nth-child(2){animation-delay:.06s}.fade:nth-child(3){animation-delay:.12s}.fade:nth-child(4){animation-delay:.18s}.fade:nth-child(n+5){animation-delay:.24s}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><div class="skel"></div><div class="skel"></div></main>
+<div class="powered" style="text-align:center;font-size:12px;opacity:.55;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));letter-spacing:.03em"><a id="privLink" href="ochrana.html" style="color:inherit">Ochrana osobných údajov</a> · Powered by <b>Azgard</b></div>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
+  const q = new URLSearchParams(location.search);
+  const BIZ = parseInt(q.get('b') || '0', 10);
+  try { document.getElementById('privLink').href = 'ochrana.html?b=' + BIZ; } catch (e) {}
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eur = n => new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
+  const initials = n => String(n || '?').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+  const ua = navigator.userAgent;
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const inApp = /Instagram|FBAN|FBAV|Messenger|TikTok|Snapchat/i.test(ua);
+  const iosOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  let info = null, deferred = null;
+  const T = (ty, vy) => (info && /tyk/i.test(info.tone || '') ? ty : vy);
+
+  // zákazník už má účet → rovno jeho appka
+  let accounts = {};
+  try { accounts = JSON.parse(localStorage.getItem('lp-accounts') || '{}'); } catch (e) {}
+  const token = accounts[BIZ];
+  if (token && /^[a-f0-9]{32,80}$/.test(token) && !q.has('stay')) { location.replace('ucet.html?t=' + token); return; }
+
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; const b = $('#installBtn'); if (b) b.classList.remove('hidden'); });
+
+  // je teraz otvorené? jednoduchý parser „Po–Pi 09:00–19:00, So 09:00–14:00, Ne zatvorené“
+  function openNow(text) {
+    if (!text) return null;
+    const days = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Prague' }));
+    const d = now.getDay(), m = now.getHours() * 60 + now.getMinutes();
+    for (const part of text.toLowerCase().split(/[,;]/)) {
+      const mm = part.match(/(po|ut|st|št|pi|so|ne)\s*(?:[–-]\s*(po|ut|st|št|pi|so|ne))?\s*(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/);
+      if (!mm) continue;
+      const a = days.indexOf(mm[1]), z = mm[2] ? days.indexOf(mm[2]) : a;
+      const inRange = a <= z ? d >= a && d <= z : d >= a || d <= z;
+      if (inRange) { const o = +mm[3] * 60 + +mm[4], c = +mm[5] * 60 + +mm[6]; return { open: m >= o && m < c, until: mm[5] + ':' + mm[6], from: mm[3] + ':' + mm[4] }; }
+    }
+    return { open: false };
+  }
+
+  function installCard() {
+    if (standalone) return `<section class="card ok fade"><h2>✅ ${T('Máš nás na ploche', 'Máte nás na ploche')}</h2><p>${T('Rezervuj si kedykoľvek. Po prvej rezervácii tu nájdeš aj svoje termíny, históriu a body.', 'Rezervujte si kedykoľvek. Po prvej rezervácii tu nájdete aj svoje termíny, históriu a body.')}</p></section>`;
+    let steps;
+    if (isIOS && (inApp || iosOtherBrowser)) steps = `<li><b>1</b><span>${T('Otvor túto stránku v <strong>Safari</strong>', 'Otvorte túto stránku v <strong>Safari</strong>')} (⋯ → „Otvoriť v Safari“)</span></li><li><b>2</b><span>Ťukni na <span class="ico">⬆️</span> Zdieľať</span></li><li><b>3</b><span>Vyber <strong>„Pridať na plochu“</strong></span></li>`;
+    else if (isIOS) steps = `<li><b>1</b><span>${T('Ťukni dole na', 'Ťuknite dole na')} <span class="ico">⬆️</span> <strong>Zdieľať</strong></span></li><li><b>2</b><span>${T('Posuň nižšie a vyber', 'Posuňte nižšie a vyberte')} <strong>„Pridať na plochu“</strong></span></li><li><b>3</b><span>${T('Potvrď', 'Potvrďte')} <strong>„Pridať“</strong> – hotovo 🎉</span></li>`;
+    else if (isAndroid) steps = `<li><b>1</b><span>${T('Ťukni hore na', 'Ťuknite hore na')} <span class="ico">⋮</span> menu</span></li><li><b>2</b><span>${T('Vyber', 'Vyberte')} <strong>„Pridať na plochu“</strong> ${T('alebo', 'alebo')} <strong>„Inštalovať aplikáciu“</strong></span></li>`;
+    else steps = `<li><b>1</b><span>${T('Naskenuj QR kód mobilom alebo otvor túto stránku v telefóne', 'Naskenujte QR kód mobilom alebo otvorte túto stránku v telefóne')}</span></li>`;
+    return `<section class="card fade"><h2>📲 ${T('Daj si nás do mobilu', 'Dajte si nás do mobilu')}</h2><p>${T('Bez sťahovania a registrácie – ikonka na ploche ako appka.', 'Bez sťahovania a registrácie – ikonka na ploche ako appka.')}</p>
+      <button id="installBtn" class="cta install hidden" data-act="install">${T('Nainštalovať appku', 'Nainštalovať appku')}</button>
+      <ol class="steps">${steps}</ol></section>`;
+  }
+
+  function render() {
+    const barber = info.business_type === 'barbershop';
+    const st = openNow(info.opening_hours);
+    document.title = info.name;
+    $('#appTitle').setAttribute('content', info.name.length > 14 ? info.name.split(' ').slice(0, 2).join(' ') : info.name);
+    if (info.brand_color) document.documentElement.style.setProperty('--acc', info.brand_color);
+    if (info.logo_url) $('#touchIcon').href = info.logo_url;
+    // manifest pre Android s názvom firmy (bez start_url → uloží sa táto adresa)
+    try {
+      const abs = p => new URL(p, location.href).href;
+      const m = { name: info.name, short_name: info.name.slice(0, 12), display: 'standalone', background_color: '#0f0e0c', theme_color: '#0f0e0c', start_url: location.href, scope: abs('./'),
+        icons: [{ src: info.logo_url || abs('icon-192.png'), sizes: '192x192', type: 'image/png' }, { src: abs('icon-512.png'), sizes: '512x512', type: 'image/png' }] };
+      const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m)); document.head.append(l);
+    } catch (e) {}
+    const chat = 'chat.html?b=' + BIZ;
+    const services = (info.services || []).slice(0, 8);
+    $('#app').innerHTML = `
+      <section class="hero fade">
+        <div class="logo">${info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(initials(info.name).slice(0, 1))}</div>
+        <div class="kicker">${barber ? T('Tvoj barbershop v mobile', 'Váš barbershop v mobile') : T('Tvoj detailing v mobile', 'Váš detailing v mobile')}</div>
+        <h1>${esc(info.name)}</h1>
+        ${st ? `<div class="open ${st.open ? '' : 'closed'}"><i></i>${st.open ? 'Teraz otvorené · do ' + esc(st.until) : 'Teraz zatvorené' + (st.from ? ' · otvárame o ' + esc(st.from) : '')}</div>` : ''}
+      </section>
+      <a class="cta fade" href="${esc(chat)}">${barber ? T('Rezervovať strih', 'Rezervovať strih') : T('Objednať auto', 'Objednať auto')}<small>${T('voľné termíny hneď, aj v noci', 'voľné termíny hneď, aj v noci')}</small></a>
+      ${installCard()}
+      <section class="card fade"><h2>✨ ${T('Čo v appke máš', 'Čo v appke máte')}</h2>
+        <div class="perks">
+          <div class="perk"><span>🗓️</span><b>Rezervácia 24/7</b><small>${T('bez volania, za pár ťuknutí', 'bez volania, za pár ťuknutí')}</small></div>
+          <div class="perk"><span>${barber ? '✂️' : '🚗'}</span><b>${barber ? 'Tvoje strihy' : 'Fotky auta'}</b><small>${barber ? T('fotky a poznámky „ako minule“', 'fotky a poznámky „ako minule“') : 'pred a po, čo sme robili'}</small></div>
+          <div class="perk"><span>🎁</span><b>Body a odmeny</b><small>${T('za každú návštevu', 'za každú návštevu')}</small></div>
+          <div class="perk"><span>🔔</span><b>Upozornenia</b><small>${T('termíny, akcie, novinky', 'termíny, akcie, novinky')}</small></div>
+        </div>
+      </section>
+      ${services.length ? `<section class="card fade"><h2>💈 Cenník</h2>${services.map(s => `<div class="svc"><div>${esc(s.name)} <span>· ${s.duration_minutes} min</span></div><b>${s.price_from ? 'od ' + eur(s.price_from) : ''}</b></div>`).join('')}</section>` : ''}
+      ${(info.staff || []).length > 1 ? `<section class="card fade"><h2>👋 ${barber ? 'Barberi' : 'Tím'}</h2><div class="team">${info.staff.map(p => `<div class="tm"><span class="av" style="background:${esc(p.color || '#555')}">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="">` : esc(initials(p.name))}</span>${esc(p.name)}</div>`).join('')}</div></section>` : ''}
+      <a class="cta ghost fade" href="${esc(chat)}">${barber ? T('Rezervovať strih →', 'Rezervovať strih →') : 'Objednať auto →'}</a>
+      <div class="contact fade">
+        ${info.opening_hours ? `<div>🕐 ${esc(info.opening_hours)}</div>` : ''}
+        ${info.address ? `<div>📍 <a href="https://maps.google.com/?q=${encodeURIComponent(info.address)}" target="_blank" rel="noopener">${esc(info.address)}</a></div>` : ''}
+        ${info.phone ? `<div>📞 <a href="tel:${esc(String(info.phone).replace(/[^\d+]/g, ''))}">${esc(info.phone)}</a></div>` : ''}
+      </div>
+      <div class="foot">Rezervačný systém LeadPilot · 🤖 s AI asistentom</div>`;
+    if (deferred) $('#installBtn')?.classList.remove('hidden');
+  }
+
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-act=install]'); if (!t || !deferred) return;
+    deferred.prompt(); try { await deferred.userChoice; } catch (er) {} deferred = null; t.classList.add('hidden');
+  });
+
+  (async () => {
+    if (!BIZ) { $('#app').innerHTML = '<div class="hero"><h1>Stránka sa nenašla</h1><p class="sub">Naskenuj prosím QR kód priamo v podniku.</p></div>'; return; }
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_info', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ }) });
+      info = await r.json();
+    } catch (e) {}
+    if (!info || !info.name) { $('#app').innerHTML = '<div class="hero"><h1>Nepodarilo sa načítať</h1><p class="sub">Skontroluj pripojenie a skús to znova.</p></div>'; return; }
+    info.staff = info.staff || []; info.services = info.services || [];
+    render();
+  })();
+})();
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>

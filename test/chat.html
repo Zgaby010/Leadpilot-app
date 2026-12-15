@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Rezervácia</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f0e0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,500..700&family=Archivo:wdth,wght@100..125,400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pokojný salón večer – teplé, sebavedomé, žiadny „softvér“.
+   IDEA: rozhovor s recepčnou, ktorá ti ukáže ľudí, potom služby, potom deň – vždy len jednu vec.
+   TYPE: Fraunces (názov, otázky) + Archivo (text). Farba = farba firmy na tmavom papieri. */
+:root{--bg:#0f0e0c;--paper:#171512;--card:#1f1c18;--card2:#29251f;--ink:#f4efe6;--mut:#a39b8d;--line:#332e27;--acc:#c8a24a;--accInk:#16130e;--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+.back{flex:none;width:40px;height:40px;margin-left:-6px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--ink);display:grid;place-items:center;padding:0}
+.back svg{width:22px;height:22px}
+.again{display:grid;gap:8px;width:100%;max-width:320px;margin:4px auto 0}
+.embed header{padding:14px 14px 12px}.embed .logo{width:44px;height:44px;font-size:20px}.embed #addr{display:none}
+.aitag{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;white-space:nowrap}
+header{padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 16px;border-bottom:1px solid var(--line);background:radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--acc) 22%, transparent) 0%, transparent 55%), var(--paper)}
+.top{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.logo{width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:italic 700 26px/1 Fraunces;flex:none;overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--acc)}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{font:700 clamp(22px,5.4vw,28px)/1.05 Fraunces;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;color:var(--mut);font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink)}
+.live i{width:8px;height:8px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 0 3px rgba(62,207,142,.18)}
+
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.inner{max-width:680px;margin:0 auto;padding:18px 16px 26px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:86%;padding:11px 15px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.42}
+.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.me{align-self:flex-end;background:var(--acc);color:var(--accInk);border-bottom-right-radius:6px;font-weight:500}
+.msg.err{align-self:flex-start;border:1px solid #e0574f;color:#f29b95;background:transparent}
+.q{align-self:flex-start;font:italic 600 20px/1.2 Fraunces;margin:10px 2px 2px}
+.typing{display:inline-flex;gap:5px;padding:15px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;width:100%}
+.barber{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px 10px 14px;display:grid;justify-items:center;gap:8px;text-align:center;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.av{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font:italic 700 28px/1 Fraunces;color:#fff;overflow:hidden;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line)}
+.av img{width:100%;height:100%;object-fit:cover}
+.barber b{font:700 17px/1.1 Fraunces}
+.barber small{font-size:12px;color:var(--mut);line-height:1.3}
+.barber.any .av{background:var(--card2);color:var(--acc)}
+
+.svcs{display:grid;gap:8px;width:100%}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.svc b{display:block;font-weight:600}
+.svc small{color:var(--mut);font-size:13px}
+.svc .price{font:700 20px/1 Fraunces;color:var(--acc);white-space:nowrap}
+
+.days{display:flex;gap:8px;overflow-x:auto;width:100%;padding:2px 0 4px;scrollbar-width:none}
+.day{flex:none;width:68px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 4px;display:grid;justify-items:center;gap:2px;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.day small{font-size:12px;color:var(--mut)}
+.day b{font:700 24px/1 Fraunces}
+.day:disabled{opacity:.28;cursor:not-allowed}
+.tlabel{grid-column:1/-1;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.bodies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.body{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 6px;display:grid;justify-items:center;gap:4px;font-weight:600;font-size:14px;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+.body span{font-size:28px;line-height:1}
+form.car{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px;width:100%}
+form.car label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+form.car input{background:var(--card2);border-radius:12px;padding:13px 14px}
+form.car.picked{opacity:.6;pointer-events:none}
+.wl-link{grid-column:1/-1;background:none;border:0;color:var(--acc);text-align:left;padding:8px 2px;font-size:14px;cursor:pointer}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;width:100%}
+.time{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 6px;font:700 20px/1 Fraunces;transition:border-color .2s,transform .15s,opacity .3s,filter .3s}
+
+@media (hover:hover){.body:hover,.time:hover,.barber:hover,.svc:hover,.day:not(:disabled):hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}}
+.body:active,.time:active,.barber:active,.svc:active,.day:active{transform:scale(.97)}
+.picked{pointer-events:none}
+.picked > :not(.chosen):not(.tlabel):not(.wl-link){opacity:.25;filter:grayscale(1)}
+.chosen{border-color:var(--acc)!important;background:var(--card2)!important}
+
+form.book{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px;width:100%}
+.sum{display:grid;gap:8px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+.sum div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.sum span{color:var(--mut)}
+.sum b{text-align:right}
+form.book label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+form.book input{background:var(--card2);border-radius:12px;padding:13px 14px}
+.ferr{color:#f29b95;font-size:13px;min-height:1em}
+.cta{display:block;text-align:center;text-decoration:none;border:0;border-radius:14px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:16px;padding:15px 18px;width:100%}
+form.book.picked{opacity:.6}
+.done{width:100%;text-align:center;border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 14%,var(--card)),var(--card));border-radius:22px;padding:24px 18px;display:grid;justify-items:center;gap:6px}
+.done .check{width:64px;height:64px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-size:32px;font-weight:800}
+.done h2{font:700 26px/1.1 Fraunces;margin:6px 0 0}
+.done p{margin:0;line-height:1.5}
+.done .addr,.done .small{color:var(--mut);font-size:13px}
+.done .cal{display:grid;gap:8px;width:100%;max-width:320px;margin-top:10px}
+.acc-slot{width:100%;max-width:320px;margin-top:6px}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+#form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
+.bar{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:center}
+input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:13px 18px;font-size:16px;color:var(--ink)}
+input::placeholder{color:var(--mut)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.send{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:var(--accInk);display:grid;place-items:center;flex:none}
+.send:disabled{opacity:.35}
+.send svg{width:20px;height:20px}
+.foot{max-width:680px;margin:6px auto 0;display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.foot button{background:none;border:0;color:var(--mut);text-decoration:underline;padding:0;font-size:12px}
+
+@media (prefers-reduced-motion:no-preference){
+  .in{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  .bodies > *,.times > *,.team > *,.svcs > *,.days > *{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+  .times > :nth-child(2),.team > :nth-child(2),.svcs > :nth-child(2),.days > :nth-child(2){animation-delay:.07s}
+  .times > :nth-child(3),.team > :nth-child(3),.svcs > :nth-child(3),.days > :nth-child(3){animation-delay:.14s}
+  .times > :nth-child(4),.team > :nth-child(4),.svcs > :nth-child(4),.days > :nth-child(4){animation-delay:.21s}
+  .times > :nth-child(5),.team > :nth-child(5),.svcs > :nth-child(5),.days > :nth-child(5){animation-delay:.28s}
+  .times > :nth-child(n+6),.team > :nth-child(n+6),.svcs > :nth-child(n+6),.days > :nth-child(n+6){animation-delay:.35s}
+  .typing i{animation:blink 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button type="button" class="back" id="back" aria-label="Späť do appky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="logo" id="logo">✂</div>
+    <div style="flex:1">
+      <h1 id="bizName">&nbsp;</h1>
+      <div class="meta"><span class="live"><i></i>Rezervácia 24/7</span><span class="aitag" title="Odpovedá umelá inteligencia">🤖 AI asistent</span><span id="addr"></span></div>
+    </div>
+  </div>
+</header>
+
+<div class="scroll" id="scroll"><div class="inner" id="feed" aria-live="polite"></div></div>
+
+<form id="form" autocomplete="off">
+  <div class="bar">
+    <input id="text" placeholder="Alebo napíš správu…" aria-label="Správa" enterkeyhint="send">
+    <button class="send" id="send" aria-label="Odoslať"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </div>
+  <div class="foot"><span>AI recepcia · powered by <b>Azgard</b></span><button type="button" id="reset">Začať odznova</button></div>
+</form>
+
+<script>
+(() => {
+  const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
+  const WEBHOOK = 'https://azgabur.app.n8n.cloud/webhook/message-v6';
+  const TZ = 'Europe/Prague';
+  const BIZ = parseInt(new URLSearchParams(location.search).get('b') || '3', 10);
+  const KEY = 'lp-chat2-' + BIZ;
+  const EMBED = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window; // bublina na webe klienta
+  const $ = s => document.querySelector(s);
+  const feed = $('#feed');
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eur = n => new Intl.NumberFormat('sk-SK', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
+  const initials = n => String(n || '?').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const fmt = (d, o) => new Intl.DateTimeFormat('sk-SK', { timeZone: TZ, ...o }).format(d);
+  const weekday = d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short' }).format(d));
+  const newSession = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+
+  let store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  if (!store.session) store.session = newSession();
+  if (!Array.isArray(store.log)) store.log = [];
+  store.pick = store.pick || {};
+  { const q = new URLSearchParams(location.search); if (q.get('ref') && /^[A-Za-z0-9]{4,10}$/.test(q.get('ref'))) store.ref = q.get('ref').toUpperCase();
+    if (q.get('n') || q.get('p')) store.contact = { ...(store.contact || {}), ...(q.get('n') ? { name: q.get('n') } : {}), ...(q.get('p') ? { phone: q.get('p') } : {}) }; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+  let info = null, busy = false;
+  const T = (ty, vy) => (info && /tyk/i.test(info.tone || '') ? ty : vy);
+  const isBarber = () => info && info.business_type === 'barbershop';
+
+  const scrollDown = () => requestAnimationFrame(() => { const s = $('#scroll'); s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); });
+  function bubble(role, text, keep = true) {
+    const el = document.createElement('div');
+    el.className = (role === 'q' ? 'q' : 'msg ' + role) + ' in';
+    el.textContent = text;
+    feed.append(el); scrollDown();
+    if (keep) { store.log.push({ role, text }); store.log = store.log.slice(-80); save(); }
+    return el;
+  }
+  function typing() { const t = document.createElement('div'); t.className = 'msg ai typing in'; t.innerHTML = '<i></i><i></i><i></i>'; feed.append(t); scrollDown(); return t; }
+  async function aiSay(text, delay = 550) { const t = typing(); await wait(delay); t.remove(); return bubble('ai', text); }
+  function block(html, cls) { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; feed.append(el); scrollDown(); return el; }
+  function lock(el, chosen) { el.classList.add('picked'); chosen.classList.add('chosen'); }
+
+  // ---------- krok 1: barber ----------
+  async function stepBarber() {
+    await wait(250);
+    bubble('q', isBarber() ? T('Ku komu chceš ísť?', 'Ku komu chcete ísť?') : T('Kto sa má postarať o tvoje auto?', 'Kto sa má postarať o vaše auto?'), false);
+    const list = [...info.staff, { id: 0, name: T('Hocikto', 'Ktokoľvek') }];
+    const el = block(list.map(s => `<button class="barber ${s.id ? '' : 'any'}" data-id="${s.id}">
+        <span class="av" style="${s.id ? `background:${esc(s.color || '#555')}` : ''}">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : (s.id ? esc(initials(s.name)) : '✦')}</span>
+        <b>${esc(s.name)}</b></button>`).join(''), 'team');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.barber'); if (!b || el.classList.contains('picked')) return;
+      const s = list.find(x => String(x.id) === b.dataset.id);
+      lock(el, b); store.pick.staff = s.id ? s.name : ''; store.pick.staffId = s.id || null; save();
+      bubble('me', s.id ? s.name : 'Je mi to jedno');
+      await aiSay(s.id ? T(`Výborne, ${s.name} sa o teba postará${isBarber() ? ' ✂️' : ''}`, `Výborne, ${s.name} sa o vás postará.`) : T('Jasné, nájdem ti prvý voľný termín.', 'Rozumiem, nájdem vám prvý voľný termín.'));
+      if (info.ask_vehicle) stepVehicle(); else stepService();
+    });
+  }
+
+  // ---------- krok: auto (detailing) ----------
+  const BODIES = [['Hatchback', '🚗'], ['Sedan', '🚘'], ['Kombi', '🚙'], ['SUV', '🛻'], ['Dodávka', '🚐'], ['Iné', '❔']];
+  async function stepVehicle() {
+    await wait(200);
+    bubble('q', T('Aké máš auto?', 'Aké máte auto?'), false);
+    const el = block(BODIES.map(([n, i]) => `<button class="body" data-b="${n}"><span>${i}</span>${n}</button>`).join(''), 'bodies');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.body'); if (!b || el.classList.contains('picked')) return;
+      lock(el, b); store.pick.body = b.dataset.b; save();
+      const form = document.createElement('form'); form.className = 'car in'; form.noValidate = true;
+      form.innerHTML = `<label>${T('Značka a model', 'Značka a model')}<input name="model" autocomplete="off" placeholder="napr. Škoda Octavia" value="${esc((store.contact || {}).model || '')}"></label>
+        <button class="cta" type="submit">Pokračovať</button>`;
+      feed.append(form); scrollDown(); form.model.focus({ preventScroll: true });
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault(); if (form.classList.contains('picked')) return;
+        const model = form.model.value.trim();
+        form.classList.add('picked');
+        store.contact = { ...(store.contact || {}), model };
+        store.pick.vehicle = (model ? model + ' · ' : '') + (store.pick.body === 'SUV' ? 'SUV' : store.pick.body.toLowerCase()); save();
+        bubble('me', (model || 'Auto') + ' · ' + store.pick.body);
+        if (/SUV|Dodávka/.test(store.pick.body)) await aiSay(T('Super. Pri väčších autách sa cena môže mierne líšiť podľa veľkosti a stavu – presnú ti potvrdíme.', 'Ďakujem. Pri väčších autách sa cena môže mierne líšiť podľa veľkosti a stavu – presnú vám potvrdíme.'));
+        else await aiSay(T('Super, poďme vybrať službu.', 'Ďakujem, poďme vybrať službu.'), 400);
+        stepService();
+      });
+    });
+  }
+
+  // ---------- krok 2: služba ----------
+  async function stepService() {
+    await wait(200);
+    bubble('q', T('Čo si dáš?', 'O akú službu máte záujem?'), false);
+    const el = block(info.services.map(s => `<button class="svc" data-id="${s.id}">
+        <span><b>${esc(s.name)}</b><small>${esc(s.duration_minutes)} min${s.avail ? ' · ' + esc(availText(s.avail)) : ''}</small></span><span class="price">${esc(eur(s.price_from))}</span></button>`).join(''), 'svcs');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.svc'); if (!b || el.classList.contains('picked')) return;
+      const s = info.services.find(x => String(x.id) === b.dataset.id);
+      lock(el, b); store.pick.service = s.name; save();
+      bubble('me', `${s.name} · ${eur(s.price_from)}`);
+      stepDay();
+    });
+  }
+
+  // ---------- krok 3: deň ----------
+  // otváracie hodiny z textu („Po–Pi 09:00–19:00, So 09:00–14:00“) → {deň: [od, do] v minútach}
+  function parseHours() {
+    const ORDER = [1, 2, 3, 4, 5, 6, 0], K = { po: 1, ut: 2, st: 3, 'št': 4, pi: 5, so: 6, ne: 0 };
+    const h = (info.opening_hours || '').toLowerCase(), out = {};
+    const re = /(po|ut|št|st|pi|so|ne)[a-zá-ž]*\.?(?:\s*[–-]\s*(po|ut|št|st|pi|so|ne)[a-zá-ž]*\.?)?\s*:?\s*(\d{1,2})[:.](\d{2})\s*[–-]\s*(\d{1,2})[:.](\d{2})/g;
+    let m;
+    while ((m = re.exec(h))) {
+      const a = ORDER.indexOf(K[m[1]]), b = m[2] ? ORDER.indexOf(K[m[2]]) : a;
+      for (let i = a; i <= b; i++) out[ORDER[i]] = [Number(m[3]) * 60 + Number(m[4]), Number(m[5]) * 60 + Number(m[6])];
+    }
+    if (!Object.keys(out).length) [1, 2, 3, 4, 5].forEach(d => out[d] = [9 * 60, 18 * 60]);
+    return out;
+  }
+  // služba len v určitých dňoch / časoch (nastavuje šéf): {days:[1..7 (po..ne)], from:'08:00', to:'12:00'}
+  const curSvc = () => info.services.find(x => x.name === store.pick.service) || {};
+  const DN = ['', 'Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+  const hm2m = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const availDayOk = (a, wd) => !a || !(a.days || []).length || a.days.includes(wd === 0 ? 7 : wd);
+  const availTimeOk = (a, m) => { if (!a) return true; const f = hm2m(a.from), t = hm2m(a.to); return (f == null || m >= f) && (t == null || m <= t); };
+  const availText = a => { if (!a) return ''; const d = (a.days || []).length ? a.days.map(i => DN[i]).join(', ') : ''; const t = a.from && a.to ? a.from + '–' + a.to : a.from ? 'od ' + a.from : a.to ? 'do ' + a.to : ''; return 'len ' + [d, t].filter(Boolean).join(' · '); };
+  function closedDays() { const o = parseHours(); return [0, 1, 2, 3, 4, 5, 6].filter(d => !o[d]); }
+  function pragueDate(dayKey, minutes) {
+    const [y, mo, d] = dayKey.split('-').map(Number);
+    const utc = Date.UTC(y, mo - 1, d, Math.floor(minutes / 60), minutes % 60);
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(utc)).map(x => [x.type, x.value]));
+    const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
+    return new Date(utc - (asUtc - utc));
+  }
+
+  async function stepDay() {
+    await wait(200);
+    bubble('q', 'Na kedy?', false);
+    const closed = closedDays(), days = [];
+    for (let i = 0; i < 10; i++) days.push(new Date(Date.now() + i * 864e5));
+    const el = block(days.map((d, i) => {
+      const label = i === 0 ? 'dnes' : i === 1 ? 'zajtra' : fmt(d, { weekday: 'short' });
+      const off = closed.includes(weekday(d)), na = !off && !availDayOk(curSvc().avail, weekday(d));
+      return `<button class="day" data-i="${i}" ${off || na ? `disabled title="${off ? 'zatvorené' : 'služba v tento deň nie je'}"` : ''}><small>${esc(label)}</small><b>${esc(fmt(d, { day: 'numeric' }))}</b><small>${off ? 'zatv.' : na ? '—' : esc(fmt(d, { month: 'short' }))}</small></button>`;
+    }).join(''), 'days');
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.day'); if (!b || b.disabled || el.classList.contains('picked')) return;
+      lock(el, b);
+      const d = days[Number(b.dataset.i)];
+      const dayText = fmt(d, { weekday: 'long', day: 'numeric', month: 'numeric' });
+      store.pick.day = dayText; save();
+      bubble('me', dayText.charAt(0).toUpperCase() + dayText.slice(1));
+      stepTime(d, dayText);
+    });
+  }
+
+  // ---------- krok 4: čas (voľné okná počíta chat sám) ----------
+  async function stepTime(d, dayText) {
+    const t = typing();
+    const dayKey = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(d);
+    const hours = parseHours()[weekday(d)];
+    let busyList = [];
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_busy', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_day: dayKey }) });
+      busyList = await r.json();
+      if (!Array.isArray(busyList)) busyList = [];
+    } catch (e) { busyList = []; }
+    await wait(350); t.remove();
+    const svc = info.services.find(x => x.name === store.pick.service) || { duration_minutes: 30 };
+    const dur = (Number(svc.duration_minutes) || 30) + (Number(svc.buffer_minutes) || 0);
+    const staffIds = store.pick.staffId ? [store.pick.staffId] : (info.staff.length ? info.staff.map(x => x.id) : [null]);
+    const slots = [];
+    if (hours) {
+      for (let m = Math.ceil(hours[0] / 30) * 30; m + dur <= hours[1]; m += 30) {
+        const st0 = pragueDate(dayKey, m), en0 = new Date(+st0 + dur * 60000);
+        if (+st0 < Date.now() + 30 * 60000) continue;
+        if (!availTimeOk(svc.avail, m)) continue;
+        const free = staffIds.some(sid => !busyList.some(b => (sid === null || b.staff_id === sid) && new Date(b.start) < en0 && new Date(b.end) > st0));
+        if (free) slots.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+      }
+    }
+    if (!slots.length) {
+      await aiSay(`${dayText.charAt(0).toUpperCase() + dayText.slice(1)} je už ${store.pick.staff ? store.pick.staff + ' ' : ''}plne obsadený 😕 ${T('Vyber iný deň, alebo sa daj na čakací zoznam – keď sa niečo uvoľní, ozveme sa.', 'Vyberte iný deň, alebo sa dajte na čakací zoznam – keď sa niečo uvoľní, ozveme sa.')}`);
+      waitlistOffer(dayKey); stepDay(); return;
+    }
+    bubble('q', 'O koľkej?', false);
+    const am = slots.filter(x => x < '12:00'), pm = slots.filter(x => x >= '12:00');
+    const grp = (lbl, l) => l.length ? `<div class="tlabel">${lbl}</div>${l.map(x => `<button class="time" data-t="${x}">${x}</button>`).join('')}` : '';
+    const el = block(grp('Doobeda', am) + grp('Poobede', pm) + `<button class="wl-link" type="button">${T('Nevyhovuje ti žiadny čas? Čakací zoznam →', 'Nevyhovuje vám žiadny čas? Čakací zoznam →')}</button>`, 'times');
+    el.querySelector('.wl-link').addEventListener('click', ev => { ev.stopPropagation(); if (!el.classList.contains('picked')) { el.classList.add('picked'); waitlistOffer(dayKey, true); } });
+    el.addEventListener('click', async e => {
+      const b = e.target.closest('.time'); if (!b || el.classList.contains('picked') || busy) return;
+      lock(el, b);
+      store.pick.time = b.dataset.t; store.pick.dayKey = dayKey; save();
+      bubble('me', 'O ' + b.dataset.t);
+      stepContact(dayText);
+    });
+  }
+
+  // ---------- krok 5: kontakt + zhrnutie (bez čakania na AI) ----------
+  async function stepContact(dayText) {
+    const svc = info.services.find(x => x.name === store.pick.service) || {};
+    await aiSay(T('Posledný krok – kto prídeš?', 'Posledný krok – na koho meno rezerváciu zapíšem?'), 400);
+    const c = store.contact || {};
+    const form = document.createElement('form'); form.className = 'book in'; form.noValidate = true;
+    form.innerHTML = `
+      <div class="sum">
+        <div><span>Služba</span><b>${esc(store.pick.service)}</b></div>
+        ${info.staff.length > 1 ? `<div><span>${isBarber() ? 'Barber' : 'Technik'}</span><b>${esc(store.pick.staff || 'ktokoľvek voľný')}</b></div>` : ''}
+        ${store.pick.vehicle ? `<div><span>Auto</span><b>${esc(store.pick.vehicle)}</b></div>` : ''}
+        <div><span>Termín</span><b>${esc(dayText)} o ${esc(store.pick.time)}</b></div>
+        <div><span>Cena od</span><b>${esc(eur(svc.price_from))}</b></div>
+      </div>
+      <label>Meno a priezvisko<input name="name" autocomplete="name" required value="${esc(c.name || '')}"></label>
+      <label>Telefón<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+420 …" value="${esc(c.phone || '')}"></label>
+      <div class="ferr" aria-live="polite"></div>
+      <button class="cta" type="submit">Rezervovať termín</button>`;
+    feed.append(form); scrollDown();
+    form.addEventListener('input', () => { form.querySelector('.ferr').textContent = ''; });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+      const name = form.name.value.trim(), phone = form.phone.value.trim();
+      if (name.length < 2) { form.querySelector('.ferr').textContent = 'Napíš prosím meno.'; return; }
+      if (phone.replace(/\D/g, '').length < 9) { form.querySelector('.ferr').textContent = 'Telefón musí mať aspoň 9 číslic.'; return; }
+      store.contact = { ...(store.contact || {}), name, phone }; save();
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_can_book', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_phone: phone }) });
+        const can = await r.json();
+        if (can === 'blocked') { form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.'); return; }
+        if (String(can).startsWith('limit')) { const n = String(can).split(':')[1] || '2'; form.querySelector('.ferr').textContent = T(`Už máš ${n} budúce termíny. Keď jeden prebehne, môžeš si dať ďalší – alebo nám zavolaj.`, `Už máte ${n} budúce termíny. Keď jeden prebehne, môžete si dať ďalší – alebo nám zavolajte.`); return; }
+      } catch (err) {}
+      form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
+      const who = store.pick.staff ? ` k ${isBarber() ? 'barberovi' : 'technikovi'} ${store.pick.staff}` : (info.staff.length > 1 ? ' (ku komukoľvek voľnému)' : '');
+      // rezervácia priamo v databáze (rýchlo a bez omylov AI); AI len ako záloha pri výpadku
+      const start = pragueDate(store.pick.dayKey, Number(store.pick.time.slice(0, 2)) * 60 + Number(store.pick.time.slice(3)));
+      let res = null;
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_book', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_business: BIZ, p_session: store.session, p_service: svc.id, p_staff: store.pick.staffId || null, p_start: start.toISOString(), p_name: name, p_phone: phone, p_vehicle: store.pick.vehicle || null }) });
+        if (r.ok) res = await r.json();
+      } catch (err) {}
+      const again = () => { form.classList.remove('picked'); form.querySelector('.cta').textContent = 'Rezervovať termín'; };
+      if (res && res.ok) {
+        if (store.ref) fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_set_ref', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_session: store.session, p_ref: store.ref }) }).catch(() => {});
+        if (!store.pick.staff && res.staff && info.staff.length > 1) store.pick.staff = res.staff;
+        save();
+        await aiSay(res.status === 'pending'
+          ? T('Ďakujeme! Žiadosť o termín sme prijali – potvrdíme ti ju čo najskôr.', 'Ďakujeme! Žiadosť o termín sme prijali – potvrdíme vám ju čo najskôr.')
+          : T(`Hotovo ✅ ${res.staff && info.staff.length > 1 ? res.staff + ' ťa čaká' : 'Tešíme sa na teba'} – ${dayText} o ${store.pick.time}.`, `Hotovo ✅ ${res.staff && info.staff.length > 1 ? res.staff + ' vás čaká' : 'Tešíme sa na vás'} – ${dayText} o ${store.pick.time}.`), 300);
+        showDone(dayText, svc);
+      } else if (res && res.reason === 'taken') {
+        again(); form.classList.add('picked');
+        await aiSay(T('Ups, tento čas medzitým niekto obsadil 😕 Vyber si prosím iný.', 'Prepáčte, tento čas medzitým niekto obsadil. Vyberte si prosím iný.'));
+        stepDay();
+      } else if (res && res.reason === 'limit') {
+        again(); form.querySelector('.ferr').textContent = T(`Už máš ${res.max} budúce termíny. Keď jeden prebehne, môžeš si dať ďalší – alebo nám zavolaj.`, `Už máte ${res.max} budúce termíny. Keď jeden prebehne, môžete si dať ďalší – alebo nám zavolajte.`);
+      } else if (res && res.reason === 'blocked') {
+        again(); form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.');
+      } else if (res && res.reason === 'avail') {
+        again(); form.classList.add('picked');
+        await aiSay(T('Túto službu v tento čas nerobíme 😕 Vyber si prosím iný termín.', 'Túto službu v tento čas neposkytujeme. Vyberte si prosím iný termín.'));
+        stepDay();
+      } else if (res && res.reason === 'time') {
+        again(); form.querySelector('.ferr').textContent = T('Tento čas už prešiel – vyber si prosím iný.', 'Tento čas už prešiel – vyberte si prosím iný.');
+      } else {
+        // záloha: požiadať AI
+        const reply = await ask(`Chcem rezervovať: ${store.pick.service}${who}, ${dayText} o ${store.pick.time}. ${store.pick.vehicle ? 'Auto: ' + store.pick.vehicle + '. ' : ''}Moje meno: ${name}, telefón: ${phone}. Všetko je dohodnuté, prosím rovno zarezervuj.`, false, true);
+        if (reply && /hotovo|rezervoval/i.test(reply)) showDone(dayText, svc); else again();
+      }
+    });
+  }
+
+  function showDone(dayText, svc) {
+    const start = pragueDate(store.pick.dayKey, Number(store.pick.time.slice(0, 2)) * 60 + Number(store.pick.time.slice(3)));
+    const end = new Date(+start + (Number(svc.duration_minutes) || 30) * 60000);
+    const z = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const title = store.pick.service + ' – ' + info.name;
+    const apple = SUPABASE_URL + '/functions/v1/ics?' + new URLSearchParams({ t: title, s: start.toISOString(), e: end.toISOString(), l: info.address || '' });
+    const google = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: title, dates: z(start) + '/' + z(end), location: info.address || '' });
+    block(`<div class="check">✓</div><h2>${info.require_approval ? T('Žiadosť odoslaná', 'Žiadosť odoslaná') : T('Máš to!', 'Hotovo, tešíme sa!')}</h2>
+      <p>${esc(store.pick.service)}${store.pick.staff ? ' · ' + esc(store.pick.staff) : ''}<br><b>${esc(dayText.charAt(0).toUpperCase() + dayText.slice(1))} o ${esc(store.pick.time)}</b></p>
+      <p class="addr">${esc(info.address || '')}</p>
+      <div class="cal"><a class="cta" href="${esc(apple)}" target="_blank" rel="noopener"> Pridať do kalendára</a><a class="cta ghost" href="${esc(google)}" target="_blank" rel="noopener">Google kalendár</a></div>
+      <p class="small">${T('Zmeniť alebo zrušiť termín môžeš kedykoľvek tu v chate.', 'Zmeniť alebo zrušiť termín môžete kedykoľvek tu v chate.')}</p>
+      <div class="acc-slot"></div>
+      <div class="again"><button type="button" class="cta ghost js-home">${EMBED ? '✕ Zavrieť' : '← ' + T('Späť do appky', 'Späť do appky')}</button></div>`, 'done in');
+    store.doneAt = Date.now(); save();
+    accountLink();
+  }
+
+  // odkaz na zákaznícky účet (len pre nového zákazníka – stálym ho pošle firma)
+  async function accountLink() {
+    const slot = [...feed.querySelectorAll('.acc-slot')].pop(); if (!slot) return;
+    let tok = null;
+    for (let i = 0; i < 3 && !tok; i++) {
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_portal_from_chat', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_session: store.session }) });
+        tok = await r.json();
+      } catch (e) {}
+      if (!tok) await wait(1500);
+    }
+    if (tok && tok !== 'ask' && /^[a-f0-9]{32,}$/.test(tok)) {
+      try { const a = JSON.parse(localStorage.getItem('lp-accounts') || '{}'); a[BIZ] = tok; localStorage.setItem('lp-accounts', JSON.stringify(a)); } catch (e) {}
+      slot.innerHTML = `<a class="cta ghost acclink" href="ucet.html?t=${tok}"${EMBED ? ' target="_blank" rel="noopener"' : ''}>👤 ${T('Tvoj účet – termíny a história', 'Váš účet – termíny a história')} →</a>`;
+    } else if (tok === 'ask') {
+      slot.innerHTML = `<p class="small">👤 ${T('Odkaz na svoj účet s históriou a fotkami dostaneš pri návšteve.', 'Odkaz na svoj účet s históriou a fotkami dostanete pri návšteve.')}</p>`;
+    }
+  }
+
+
+  // ---------- čakací zoznam ----------
+  function waitlistOffer(dayKey, direct) {
+    const c = store.contact || {};
+    const form = document.createElement('form'); form.className = 'book in'; form.noValidate = true;
+    form.innerHTML = `<div class="sum"><div><span>Čakací zoznam</span><b>${esc(fmt(new Date(dayKey + 'T12:00:00Z'), { weekday: 'long', day: 'numeric', month: 'numeric' }))}</b></div></div>
+      <label>Meno<input name="name" autocomplete="name" value="${esc(c.name || '')}"></label>
+      <label>Telefón<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+420 …" value="${esc(c.phone || '')}"></label>
+      <div class="ferr" aria-live="polite"></div>
+      <button class="cta" type="submit">${T('Daj ma na čakací zoznam', 'Pridať na čakací zoznam')}</button>`;
+    feed.append(form); scrollDown();
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); if (form.classList.contains('picked')) return;
+      const name = form.name.value.trim(), phone = form.phone.value.trim();
+      if (name.length < 2 || phone.replace(/\D/g, '').length < 9) { form.querySelector('.ferr').textContent = T('Napíš meno a telefón (aspoň 9 číslic).', 'Napíšte meno a telefón (aspoň 9 číslic).'); return; }
+      form.classList.add('picked'); store.contact = { ...(store.contact || {}), name, phone }; save();
+      const svc = info.services.find(x => x.name === store.pick.service) || {};
+      let res = 'err';
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_waitlist_add', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_business: BIZ, p_day: dayKey, p_service: svc.id || null, p_staff: store.pick.staffId || null, p_name: name, p_phone: phone }) });
+        res = await r.json();
+      } catch (err) {}
+      if (res === 'ok') await aiSay(T('Hotovo ⏳ Si na čakacom zozname. Keď sa termín uvoľní, ozveme sa ti.', 'Hotovo ⏳ Ste na čakacom zozname. Keď sa termín uvoľní, ozveme sa vám.'));
+      else if (res === 'limit') await aiSay(T('Na čakacom zozname už si viackrát – ozveme sa ti.', 'Na čakacom zozname už ste viackrát – ozveme sa vám.'));
+      else { form.classList.remove('picked'); form.querySelector('.ferr').textContent = 'Nepodarilo sa uložiť, skúste znova.'; }
+    });
+  }
+
+  // časy z odpovede AI → okienka na ťuknutie
+  function offerTimes(reply) {
+    if (/hotovo|rezervoval|zrušil|presunul/i.test(reply)) return;
+    const clean = reply.replace(/\b\d{1,2}[:.]\d{2}\s*[–-]\s*\d{1,2}[:.]\d{2}\b/g, ' ');
+    const found = [...clean.matchAll(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/g)].map(m => m[1].padStart(2, '0') + ':' + m[2]);
+    const uniq = [...new Set(found)];
+    if (uniq.length < 2) return;
+    const el = block(uniq.map(t => `<button class="time" data-t="${t}">${t}</button>`).join(''), 'times');
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.time'); if (!b || el.classList.contains('picked') || busy) return;
+      lock(el, b); ask(`O ${b.dataset.t}`);
+    });
+  }
+
+  // ---------- AI (n8n) ----------
+  async function ask(text, show = true) {
+    let out = null;
+    text = String(text || '').trim();
+    if (!text || busy) return;
+    busy = true; $('#send').disabled = true;
+    if (show) bubble('me', text);
+    const t = typing();
+    try {
+      const body = new URLSearchParams({ business_id: String(BIZ), phone: 'chat-' + store.session, message: text });
+      const r = await fetch(WEBHOOK, { method: 'POST', body });
+      const reply = (await r.text()).trim();
+      if (!r.ok || !reply) throw new Error('bad');
+      t.remove(); bubble('ai', reply); offerTimes(reply); out = reply;
+    } catch (e) {
+      t.remove(); bubble('err', 'Prepáč, správa sa nepodarila odoslať. Skús to prosím znova o chvíľu.', false);
+    } finally { busy = false; $('#send').disabled = false; }
+    return out;
+  }
+
+  // ---------- štart ----------
+  async function loadInfo() {
+    try {
+      const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_info', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ }) });
+      info = await r.json();
+    } catch (e) {}
+    if (!info || !info.name) { $('#bizName').textContent = 'Rezervácia'; return false; }
+    info.staff = info.staff || []; info.services = info.services || [];
+    document.title = info.name + ' – rezervácia';
+    $('#bizName').textContent = info.name;
+    $('#addr').textContent = info.address || '';
+    if (info.brand_color) document.documentElement.style.setProperty('--acc', info.brand_color);
+    $('#logo').innerHTML = info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(initials(info.name).slice(0, 1));
+    return true;
+  }
+
+  async function start(fresh) {
+    feed.innerHTML = '';
+    const ok = await loadInfo();
+    if (!fresh && store.log.length) {
+      // po rezervácii (do 12 h) ukáž rozhovor + možnosť novej rezervácie; rozrobený alebo starý rozhovor začni nanovo
+      if (store.doneAt && Date.now() - store.doneAt < 12 * 3600e3) {
+        store.log.forEach(m => bubble(m.role, m.text, false));
+        if (ok) block(`<div class="again"><button type="button" class="cta js-new">➕ ${T('Nová rezervácia', 'Nová rezervácia')}</button><button type="button" class="cta ghost js-home">${EMBED ? '✕ Zavrieť' : '← ' + T('Späť do appky', 'Späť do appky')}</button></div>`, 'in');
+        return;
+      }
+      store = { session: newSession(), log: [], pick: {}, ...(store.contact ? { contact: store.contact } : {}), ...(store.ref ? { ref: store.ref } : {}) }; save();
+    }
+    if (!ok) { bubble('err', 'Nepodarilo sa načítať údaje firmy.', false); return; }
+    const hasStaff = info.staff.length > 0;
+    await aiSay(T(`Čau! ${isBarber() ? '💈 ' : ''}Vitaj v ${info.name}.`, `Dobrý deň, vitajte v ${info.name}.`), 450);
+    await aiSay(T('Som AI asistent 🤖 – termín ti zarezervujem za pár ťuknutí. Keď budeš chcieť človeka, napíš „chcem hovoriť s človekom“.', 'Som AI asistent 🤖 – termín vám zarezervujem za pár ťuknutí. Ak budete chcieť hovoriť s človekom, napíšte to.'), 550);
+    if (store.ref) await aiSay(T('🎁 Prišiel si na odporúčanie kamaráta – po prvej návšteve dostanete obaja bonusové body.', '🎁 Prišli ste na odporúčanie – po prvej návšteve dostanete vy aj váš známy bonusové body.'), 500);
+    $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
+    if (info.staff.length > 1) stepBarber();
+    else { if (info.staff.length === 1) { store.pick.staffId = info.staff[0].id; store.pick.staff = ''; save(); } if (info.ask_vehicle) stepVehicle(); else if (info.services.length) stepService(); }
+  }
+
+  $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#text').value; $('#text').value = ''; ask(v); });
+  const restart = () => { if (busy) return; store = { session: newSession(), log: [], pick: {}, ...(store.contact ? { contact: store.contact } : {}), ...(store.ref ? { ref: store.ref } : {}) }; save(); start(true); };
+  $('#reset').addEventListener('click', restart);
+  // späť do appky barbershopu / účtu zákazníka (v appke z plochy nie je tlačidlo Späť prehliadača)
+  function goHome() {
+    if (EMBED) { window.parent.postMessage({ lp: 'close' }, '*'); return; }
+    let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin && !/chat\.html/.test(document.referrer); } catch (e) {}
+    if (same && history.length > 1) { history.back(); setTimeout(() => { location.href = 'app.html?b=' + BIZ; }, 600); return; }
+    location.href = 'app.html?b=' + BIZ;
+  }
+  $('#back').addEventListener('click', goHome);
+  if (EMBED) {
+    document.documentElement.classList.add('embed');
+    $('#back').setAttribute('aria-label', 'Zavrieť');
+    $('#back').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  }
+  feed.addEventListener('click', e => { if (e.target.closest('.js-home')) goHome(); else if (e.target.closest('.js-new')) restart(); });
+  start(false);
+})();
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>
