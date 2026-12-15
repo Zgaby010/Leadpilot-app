@@ -59,6 +59,12 @@ section{padding:110px 0}
 .price .pilot{margin-top:22px;border:0;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;background:var(--mint-soft);border-radius:var(--r-md);padding:18px 24px;font-size:16.5px}
 .price .pilot b{display:inline;font-size:inherit;color:#08724f}
 .price .pilot span{color:var(--ink);font-size:inherit}
+.addons{margin-top:22px;background:#fff;border:1.5px solid var(--line);border-radius:var(--r-md);padding:20px 24px}
+.addons h3{font-size:19px;margin:0 0 4px}
+.addons p{color:var(--muted);margin:0 0 12px;font-size:15.5px}
+.addons ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
+.addons li{display:flex;justify-content:space-between;gap:12px;font-size:15.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.addons li b{white-space:nowrap}
 .price .fine{color:var(--muted);font-size:14.5px;margin-top:14px}
 
 /* nav */
@@ -594,6 +600,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
           <li>Vernostný program, kupóny a akcie</li>
           <li>Fotky pred a po, mesačný prehľad tržieb</li>
           <li class="plus">Ďalší človek za 15 € mesačne</li>
+          <li class="plus">Premium funkcie si dokúpite aj jednotlivo</li>
         </ul>
         <a class="btn primary" href="#kontakt">Chcem Profi</a>
       </div>
@@ -604,13 +611,25 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <p class="setup">nastavenie 690 €</p>
         <ul>
           <li>Všetko z Profi, ľudia bez obmedzenia</li>
-          <li>SMS a e-maily, 300 SMS v cene</li>
-          <li>Google recenzie, kampane, „Chýbaš nám“</li>
+          <li>Google recenzie po každej návšteve</li>
+          <li>„Chýbaš nám“ a report, čo vám LeadPilot zarobil</li>
           <li>Last-minute ponuky na voľné termíny</li>
-          <li>Vlastná adresa a mesačné doladenie s nami</li>
+          <li>Mesačné doladenie s nami</li>
+          <li class="plus">Pripravujeme: SMS a e-maily (300 SMS), kampane, vlastná adresa</li>
         </ul>
         <a class="btn ghost" href="#kontakt">Chcem Premium</a>
       </div>
+    </div>
+    <div class="addons">
+      <h3>Doplnky k balíku Profi</h3>
+      <p>Nepotrebujete celé Premium? Dokúpte si k Profi len to, čo vám zarobí.</p>
+      <ul>
+        <li>Google recenzie po návšteve <b>19 € / mes</b></li>
+        <li>„Chýbaš nám“ pre stratených zákazníkov <b>29 € / mes</b></li>
+        <li>Last-minute ponuky na zrušené termíny <b>19 € / mes</b></li>
+        <li>Report v peniazoch <b>15 € / mes</b></li>
+        <li>Mesačné doladenie s nami <b>49 € / mes</b></li>
+      </ul>
     </div>
     <div class="pilot"><span><b>Prvé firmy:</b> nastavenie zadarmo a prvé 3 mesiace za polovicu.</span><span>Pri ročnej platbe 2 mesiace zadarmo.</span></div>
     <p class="fine">Ceny sú uvedené bez DPH. <a href="../balicky.html" style="color:var(--cobalt);font-weight:600">Pozrite si rozdiel medzi balíkmi naživo</a> – tri ukážkové barbershopy.</p>
