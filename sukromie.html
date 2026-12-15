@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ochrana osobných údajov</title>
+<style>
+:root{--acc:#2b3cff;--ink:#16181d;--muted:#5b6270;--line:#e3e6ec}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px calc(48px + env(safe-area-inset-bottom,0px))}
+.back{display:inline-block;margin-bottom:18px;color:var(--acc);text-decoration:none;font-weight:600}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 26px}
+h2{font-size:19px;margin:30px 0 8px}
+p{margin:0 0 10px}
+ul{margin:0 0 10px;padding-left:20px}
+li{margin-bottom:4px}
+a{color:var(--acc)}
+.box{background:#f5f6f9;border-radius:14px;padding:14px 16px;margin:8px 0 12px}
+.t{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 10px}
+.t th,.t td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.t th{font-size:13px;color:var(--muted);font-weight:600}
+@media(max-width:560px){.t thead{display:none}.t tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.t td{display:block;border:0;padding:2px 0}.t td:first-child{font-weight:600}.t td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
+.foot{margin-top:36px;color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap" id="out"></div>
+<script>
+// ===== Údaje prevádzkovateľa – IČO a adresu doplniť po založení živnosti =====
+const OWNER = {
+  meno: 'Artur Zgabur',
+  znacka: 'Azgard',
+  adresa: '',   // napr. 'Hlavná 1, 069 01 Snina'
+  ico: '',
+  email: 'a.zgabur@icloud.com',   // po spustení zmeniť na artur@azgard.sk
+  telefon: '+421 915 801 717',
+};
+const PLATNE_OD = '15. 12. 2026';
+// ============================================================================
+
+const WEBS = {
+  lp: { nazov: 'LeadPilot', acc: '#2b3cff', spat: 'web/#kontakt',
+        co: 'meno, názov a typ prevádzky, telefón, e-mail a vaša správa',
+        naco: 'ozvať sa vám, odpovedať na otázky a dohodnúť ukážku alebo spoluprácu',
+        zaklad: 'opatrenia pred uzavretím zmluvy na vašu žiadosť (čl. 6 ods. 1 písm. b GDPR)' },
+  mm: { nazov: 'Mud & Mountains', acc: '#a8602a', spat: 'mudandmountains/#prihlaska',
+        co: 'meno, telefón, e-mail, či máte vlastný stroj a aký, čo vás zaujíma a vaša poznámka',
+        naco: 'poslať vám informácie o termíne a programe výjazdov, na ktoré ste sa prihlásili',
+        zaklad: 'opatrenia pred uzavretím zmluvy na vašu žiadosť (čl. 6 ods. 1 písm. b GDPR)' },
+};
+const w = WEBS[new URLSearchParams(location.search).get('w')] || WEBS.lp;
+document.documentElement.style.setProperty('--acc', w.acc);
+document.title = 'Ochrana osobných údajov – ' + w.nazov;
+const kto = [OWNER.meno + ' – ' + OWNER.znacka, OWNER.adresa, OWNER.ico ? 'IČO ' + OWNER.ico : ''].filter(Boolean).join('<br>');
+document.getElementById('out').innerHTML = `
+  <a class="back" href="${w.spat}">← Späť na ${w.nazov}</a>
+  <h1>Ochrana osobných údajov</h1>
+  <p class="sub">Web ${w.nazov} · ako spracúvame údaje z formulára</p>
+
+  <h2>Kto spracúva vaše údaje</h2>
+  <div class="box"><b>${kto}</b><br><a href="mailto:${OWNER.email}">${OWNER.email}</a>, <a href="tel:${OWNER.telefon.replace(/\s/g, '')}">${OWNER.telefon}</a></div>
+
+  <h2>Aké údaje, na čo a ako dlho</h2>
+  <table class="t">
+    <thead><tr><th>Údaje</th><th>Na čo</th><th>Právny základ</th><th>Ako dlho</th></tr></thead>
+    <tbody><tr><td>${w.co}</td><td data-l="Na čo">${w.naco}</td><td data-l="Základ">${w.zaklad}</td><td data-l="Ako dlho">12 mesiacov od odoslania, potom sa automaticky zmažú</td></tr></tbody>
+  </table>
+  <p>Ak sa dohodneme na spolupráci alebo sa zúčastníte výjazdu, ďalej údaje spracúvame podľa zmluvy a zákonov o účtovníctve a daniach.</p>
+  <p>Údaje vypĺňate dobrovoľne. Bez mena a kontaktu sa vám nemáme ako ozvať.</p>
+
+  <h2>Kto sa k údajom dostane</h2>
+  <ul>
+    <li><b>Supabase</b> – databáza, v ktorej sú prihlášky uložené, server v EÚ (Štokholm).</li>
+    <li><b>Hetzner</b> – náš server v Nemecku, ktorý nám pošle upozornenie na novú prihlášku (len meno a krátky popis, bez telefónu a e-mailu).</li>
+    <li><b>OpenAI</b> (USA) – náš interný AI asistent, ktorý nám prihlášky zhrnie (tiež len meno a krátky popis).</li>
+    <li><b>GitHub</b> (USA) – hosting tohto webu; pri návšteve spracúva technické údaje, napríklad IP adresu.</li>
+    <li><b>Google Fonts</b> (USA) – písmo na webe; pri načítaní stránky dostane vašu IP adresu.</li>
+  </ul>
+  <p>Pri prenose mimo EÚ platia záruky podľa GDPR (rámec ochrany údajov EÚ–USA alebo štandardné zmluvné doložky). Údaje nikomu nepredávame a nepoužívame ich na reklamu.</p>
+
+  <h2>Cookies a meranie</h2>
+  <p>Web nepoužíva reklamné ani analytické cookies a nesleduje vás.</p>
+
+  <h2>Vaše práva</h2>
+  <ul>
+    <li>prístup k údajom, oprava a vymazanie,</li>
+    <li>obmedzenie spracúvania, prenos údajov a námietka.</li>
+  </ul>
+  <p>Stačí napísať na <a href="mailto:${OWNER.email}">${OWNER.email}</a>, odpovieme do 30 dní. Sťažnosť môžete podať na Úrad na ochranu osobných údajov SR, Hraničná 12, 820 07 Bratislava.</p>
+
+  <p class="foot">Platné od ${PLATNE_OD}.</p>`;
+</script>
+</body>
+</html>
