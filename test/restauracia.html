@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rezervácie">
 <link rel="manifest" href="restauracia.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="lp-version" content="t20261216112128">
+<meta name="lp-version" content="t20261216113506">
 <script src="update.js" defer></script>
 <style>
 :root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
@@ -106,7 +106,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px
 .hours{display:grid;gap:6px}
 .hours .hr{display:grid;grid-template-columns:90px 1fr 1fr 80px;gap:8px;align-items:center}
 .net{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:98;background:#b42318;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px -10px rgba(0,0,0,.4);max-width:calc(100vw - 24px)}
-.net button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}
+.net[hidden]{display:none}.net button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}
 .net.ok{background:#1f7a4d}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:99}
 .login{max-width:380px;margin:12vh auto;background:#fff;border-radius:18px;padding:24px;display:grid;gap:12px}

@@ -146,11 +146,15 @@ label.check input{width:22px;height:22px;accent-color:var(--acc)}
 .card select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#141414;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
 @media(prefers-reduced-motion:no-preference){.fade{animation:f .22s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
+.net{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:98;background:#b42318;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px -10px rgba(0,0,0,.4);max-width:calc(100vw - 24px)}
+.net[hidden]{display:none}.net button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}
+.net.ok{background:#1f7a4d}
 </style>
-<meta name="lp-version" content="t20261216112128">
+<meta name="lp-version" content="t20261216113506">
 <script src="update.js" defer></script>
 </head>
 <body>
+<div class="net" id="net" role="status" aria-live="polite" hidden></div>
 
 <section id="loginView" class="login hidden">
   <form id="loginForm" autocomplete="on">
@@ -201,7 +205,10 @@ label.check input{width:22px;height:22px;accent-color:var(--acc)}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// knižnica z dvoch zdrojov: keď má jeden výpadok, appka sa načíta z druhého
+let createClient;
+try { ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2')); }
+catch (e) { ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')); }
 
 const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
@@ -211,7 +218,13 @@ const DEMOS = {
   jakub: ['jakub@leskdetailing.test', 'Detail2026!'], martin: ['martin@leskdetailing.test', 'Detail2026!'],
 };
 const TZ = 'Europe/Prague';
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+// každá požiadavka má časový limit 15 s – zaseknuté spojenie (napr. po uspaní mobilu) nezamrazí appku
+const tfetch = (u, o = {}) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  if (o.signal) o.signal.addEventListener('abort', () => c.abort());
+  return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t));
+};
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: tfetch } });
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -313,11 +326,59 @@ async function start() {
   setInterval(() => { if (!document.hidden && !st.busy) refresh(true); }, 60000);
 }
 
-async function refresh(quiet) {
-  if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.22'); render(); }
-  catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
+// ---------- spoľahlivosť: výpadky, uspaný mobil, rozpísané formuláre ----------
+let refreshing = null, lastOk = 0, fails = 0, retryT = 0, netOkT = 0, dirty = false;
+document.addEventListener('input', e => { if (e.target.closest('form')) dirty = true; });
+const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.readOnly; };
+// tiché obnovenie neprekreslí obrazovku, keď je otvorený formulár alebo sa do niečoho píše
+const canRender = () => !st.form && !st.confirm && !dirty && !typing() && !st.busy;
+function net(ok, msg) {
+  const el = $('#net'); if (!el) return;
+  if (ok) {
+    if (el.hidden || el.classList.contains('ok')) return;
+    el.className = 'net ok'; el.textContent = 'Spojenie obnovené ✓'; clearTimeout(netOkT); netOkT = setTimeout(() => { el.hidden = true; }, 1800); return;
+  }
+  el.hidden = false; el.className = 'net';
+  el.innerHTML = `<span>${esc(msg || 'Bez spojenia – skúšam znova…')}</span><button type="button">Obnoviť</button>`;
+  el.querySelector('button').onclick = () => (msg && /pokazilo/.test(msg)) ? location.reload() : refresh(false);
 }
+function refresh(quiet) { if (!refreshing) refreshing = doRefresh(quiet).finally(() => { refreshing = null; }); return refreshing; }
+async function doRefresh(quiet) {
+  if (!quiet) setStatus('Načítavam…');
+  try {
+    try { await loadAll(); }
+    catch (e) {
+      // vypršané prihlásenie po uspaní mobilu → potichu obnoviť a skúsiť znova
+      if (!/jwt|token|401/i.test(String(e && e.message || e))) throw e;
+      const r = await sb.auth.refreshSession().then(x => x, x => ({ error: x }));
+      if (r.error && /refresh|invalid|expired|not found/i.test(String(r.error.message))) { showLogin(); $('#loginErr').textContent = 'Prihlásenie vypršalo, prihláste sa znova.'; return; }
+      await loadAll();
+    }
+    fails = 0; lastOk = Date.now(); clearTimeout(retryT); net(true);
+    setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.23');
+    if (!quiet || canRender()) render();
+  } catch (e) {
+    fails++; net(false);
+    setStatus('Nepodarilo sa načítať dáta – skúšam znova…');
+    clearTimeout(retryT); retryT = setTimeout(() => refresh(true), Math.min(60000, 4000 * fails));
+  }
+}
+const wake = () => {
+  if (document.hidden) { sb.auth.stopAutoRefresh(); return; }
+  sb.auth.startAutoRefresh();
+  if (st.me && !st.busy) { refresh(true); syncPush(); }
+};
+addEventListener('pageshow', e => { if (e.persisted) wake(); });
+addEventListener('online', () => { if (st.me) refresh(true); });
+addEventListener('offline', () => net(false, 'Bez internetu – dáta sa obnovia, keď sa pripojíte'));
+// strážca: 3 min bez čerstvých dát = pás; 10 min (a nič sa nepíše) = appka sa sama znova načíta
+setInterval(() => {
+  if (document.hidden || !st.me || !lastOk) return;
+  const age = Date.now() - lastOk;
+  if (age > 10 * 60000 && canRender()) location.reload();
+  else if (age > 3 * 60000) net(false);
+}, 30000);
+addEventListener('error', e => { if (e.filename && e.filename.includes(location.host)) net(false, 'Niečo sa pokazilo – ťuknite Obnoviť'); });
 
 // ---------- pomocné ----------
 const svc = id => st.services.find(s => s.id === id) || {};
@@ -786,6 +847,7 @@ function viewForm() {
 }
 
 function render() {
+  dirty = false;
   renderTabs();
   if (st.form) { $('#view').innerHTML = viewForm(); return; }
   const v = { dnes: viewDnes, kalendar: viewKalendar, trzba: viewTrzba, zakaznici: viewZakaznici, tim: viewTim, firma: viewFirma }[st.tab] || viewDnes;
@@ -1188,7 +1250,7 @@ document.addEventListener('change', e => {
   if (c && ph && !ph.value) ph.value = c.contact_phone || (c.phone && !/^(chat|app|demo)-/.test(c.phone) ? c.phone : '');
 });
 document.addEventListener('keydown', e => { const t = e.target.closest('[data-cust]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCustomer(Number(t.dataset.cust)); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && st.me && !st.busy) { refresh(true); syncPush(); } });
+document.addEventListener('visibilitychange', wake);
 
 (async () => {
   const key = new URLSearchParams(location.search).get('demo');
