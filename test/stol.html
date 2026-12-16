@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rezervácia stola</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Rezervujte si stôl online – vyberte počet osôb, deň a čas.">
+<style>
+:root{--brand:#2f6b4f;--brand-ink:#fff;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f5f6f7;--bad:#b42318;--r:16px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px calc(40px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:14px;margin:6px 0 22px}
+header .logo{width:52px;height:52px;border-radius:14px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;overflow:hidden}
+header .logo img{width:100%;height:100%;object-fit:cover}
+header h1{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+h2{font-size:15px;margin:26px 0 10px;font-weight:700}
+.party{display:flex;align-items:center;gap:14px}
+.party button{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:24px;line-height:1;cursor:pointer;color:var(--ink)}
+.party button:disabled{opacity:.35}
+.party output{font-size:28px;font-weight:800;min-width:110px;text-align:center}
+.party output small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;margin:0 -18px;padding-left:18px;padding-right:18px}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:64px;border:1.5px solid var(--line);border-radius:14px;padding:8px 0;text-align:center;background:#fff;cursor:pointer;color:var(--ink);font:inherit}
+.day b{display:block;font-size:20px;line-height:1.2}
+.day span{font-size:12px;color:var(--muted)}
+.day[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.day[aria-pressed="true"] span{color:inherit;opacity:.85}
+.day.closed{opacity:.4}
+.times h3{font-size:13px;color:var(--muted);font-weight:600;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+.t{border:1.5px solid var(--line);border-radius:12px;padding:10px 0;text-align:center;background:#fff;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.t:disabled{color:#b3b8be;text-decoration:line-through;cursor:default;background:var(--soft);border-color:var(--soft)}
+.t[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.empty{background:var(--soft);border-radius:var(--r);padding:16px;color:var(--muted);font-size:15px}
+form{display:grid;gap:12px;margin-top:8px}
+label{display:grid;gap:5px;font-size:14px;font-weight:600}
+label small{font-weight:400;color:var(--muted)}
+input,textarea{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;width:100%;color:var(--ink);background:#fff}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 35%,transparent);outline-offset:1px;border-color:var(--brand)}
+textarea{min-height:70px;resize:vertical}
+.sum{background:var(--soft);border-radius:var(--r);padding:14px 16px;font-size:15px}
+.sum b{font-size:17px}
+.note{font-size:14px;color:var(--muted)}
+.dep{background:#fff7e6;border:1px solid #f3d9a4;border-radius:var(--r);padding:12px 14px;font-size:14.5px}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;gap:8px;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:800;font-size:17px;background:var(--brand);color:var(--brand-ink);cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:700;font-size:16px}
+.err{color:var(--bad);font-size:14.5px;min-height:1em}
+.done{text-align:center;padding-top:10px}
+.done .ic{width:64px;height:64px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:30px;margin:10px auto 14px}
+.done h2{font-size:24px;margin:0 0 6px}
+.card{border:1.5px solid var(--line);border-radius:var(--r);padding:16px;text-align:left;margin:18px 0;display:grid;gap:6px}
+.card div{display:flex;justify-content:space-between;gap:12px}
+.card span{color:var(--muted)}
+.acts{display:grid;gap:10px}
+.ask{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+.ask summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.ask summary::-webkit-details-marker{display:none}
+.ask summary::after{content:"+";font-size:22px;color:var(--muted)}
+.ask[open] summary::after{content:"–"}
+.feed{display:grid;gap:8px;margin:12px 0}
+.mb{max-width:85%;padding:9px 13px;border-radius:16px;font-size:15px;white-space:pre-wrap}
+.mb.me{justify-self:end;background:var(--brand);color:var(--brand-ink);border-bottom-right-radius:5px}
+.mb.ai{justify-self:start;background:var(--soft);border-bottom-left-radius:5px}
+.askf{display:flex;gap:8px}
+.askf button{flex:none;border:0;border-radius:12px;padding:0 16px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:700}
+.hello{background:var(--soft);border-radius:var(--r);padding:12px 14px;font-size:14.5px;color:var(--muted);margin:-8px 0 4px}
+footer{margin-top:34px;text-align:center;font-size:12.5px;color:#9aa1a9}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" id="logo">·</div>
+    <div><h1 id="bname">Rezervácia stola</h1><p id="baddr"></p></div>
+  </header>
+
+  <main id="book" hidden>
+    <p class="hello" id="gnote" hidden></p>
+    <h2>Koľko vás bude?</h2>
+    <div class="party">
+      <button type="button" id="minus" aria-label="Menej osôb">−</button>
+      <output id="pcount" aria-live="polite">2<small>osoby</small></output>
+      <button type="button" id="plus" aria-label="Viac osôb">+</button>
+    </div>
+    <p class="note" id="bigNote" hidden></p>
+
+    <h2>Kedy?</h2>
+    <div class="days" id="days" role="group" aria-label="Deň"></div>
+
+    <div class="times" id="times" aria-live="polite"></div>
+
+    <section id="form" hidden>
+      <h2>Na koho rezervujeme?</h2>
+      <div class="sum" id="sum"></div>
+      <div class="dep" id="dep" hidden></div>
+      <form id="f" novalidate>
+        <label>Meno<input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Telefón<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+421 …"></label>
+        <label>E-mail <small>(nepovinné)</small><input name="email" type="email" autocomplete="email" inputmode="email"></label>
+        <label>Poznámka <small>(oslava, detská stolička, alergie…)</small><textarea name="note" maxlength="300"></textarea></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" id="go" type="submit">Rezervovať stôl</button>
+        <p class="note" style="margin:0">Odoslaním súhlasíte so spracovaním údajov na účely rezervácie. <a id="privacy" href="#">Ochrana osobných údajov</a></p>
+      </form>
+    </section>
+  </main>
+
+  <main id="done" hidden></main>
+  <details class="ask" id="ask" hidden>
+    <summary>Máte otázku? Opýtajte sa nás</summary>
+    <div class="feed" id="feed"><div class="mb ai">Dobrý deň! Pýtajte sa na menu, parkovanie, terasu či alergény – odpoviem hneď.</div></div>
+    <form class="askf" id="askf"><input id="askt" placeholder="Napíšte otázku…" aria-label="Otázka" enterkeyhint="send" maxlength="500"><button type="submit">Poslať</button></form>
+  </details>
+  <div id="msg" class="empty" hidden></div>
+
+  <footer>Rezervácie cez LeadPilot · Powered by <b>Azgard</b></footer>
+</div>
+
+<script>
+(() => {
+  const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
+  const q = new URLSearchParams(location.search);
+  const BIZ = Number(q.get('b')) || 0;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rpc = (fn, body) => fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+  const WD = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
+  const MON = ['januára', 'februára', 'marca', 'apríla', 'mája', 'júna', 'júla', 'augusta', 'septembra', 'októbra', 'novembra', 'decembra'];
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const osoby = n => n === 1 ? 'osoba' : n <= 4 ? 'osoby' : 'osôb';
+  const nice = d => `${['nedeľa', 'pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota'][d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}`;
+  // čas v Prahe -> ISO (UTC) cez offset Europe/Prague pre daný deň
+  function pragueISO(day, hm) {
+    const guess = new Date(day + 'T' + hm + ':00Z');
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(guess);
+    const [h, m] = p.split(':').map(Number), [H, M] = hm.split(':').map(Number);
+    return new Date(guess.getTime() - ((h * 60 + m) - (H * 60 + M)) * 60000).toISOString();
+  }
+  let info, cfg, party = 2, day = null, time = null, slotsReq = 0;
+
+  function show(el, txt) { $('#msg').hidden = !txt; $('#msg').innerHTML = txt || ''; }
+
+  async function init() {
+    if (q.get('t') && q.get('r')) return manage(q.get('t'), Number(q.get('r')));
+    if (!BIZ) return show(null, 'Chýba označenie reštaurácie v odkaze.');
+    try { info = await rpc('lp_rest_public_info', { p_business: BIZ }); } catch (e) { info = null; }
+    if (!info || !info.name) return show(null, 'Online rezervácia tu momentálne nie je dostupná. Zavolajte nám, prosím.');
+    brand(info);
+    cfg = info.cfg || {};
+    $('#privacy').href = 'ochrana.html?b=' + BIZ;
+    $('#book').hidden = false;
+    if (cfg.note) { $('#gnote').textContent = cfg.note; $('#gnote').hidden = false; }
+    $('#ask').hidden = false;
+    buildDays(); setParty(2);
+  }
+  function brand(b) {
+    if (b.brand_color) { document.documentElement.style.setProperty('--brand', b.brand_color); document.querySelector('meta[name=theme-color]').content = '#ffffff'; }
+    $('#bname').textContent = b.name; $('#baddr').textContent = b.address || '';
+    $('#logo').innerHTML = b.logo_url ? `<img src="${esc(b.logo_url)}" alt="">` : esc((b.name || '?').trim()[0].toUpperCase());
+    document.title = 'Rezervácia stola – ' + b.name;
+  }
+  function setParty(n) {
+    const max = Number(cfg.max_party) || 10;
+    party = Math.max(1, Math.min(max, n));
+    $('#pcount').innerHTML = `${party}<small>${osoby(party)}</small>`;
+    $('#minus').disabled = party <= 1; $('#plus').disabled = party >= max;
+    $('#bigNote').hidden = party < max;
+    $('#bigNote').innerHTML = `Väčšiu skupinu ako ${max} ${osoby(max)} rezervujeme telefonicky${info.phone ? `: <a href="tel:${esc(info.phone.replace(/\s/g, ''))}">${esc(info.phone)}</a>` : ''}.`;
+    time = null; loadSlots();
+  }
+  $('#minus').addEventListener('click', () => setParty(party - 1));
+  $('#plus').addEventListener('click', () => setParty(party + 1));
+
+  function buildDays() {
+    const hours = cfg.hours || {}, n = Math.min(Number(cfg.days_ahead) || 30, 30);
+    const now = new Date(); let html = '';
+    for (let i = 0; i <= n; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      const iso = d.getDay() || 7, open = Array.isArray(hours[iso]);
+      html += `<button type="button" class="day${open ? '' : ' closed'}" data-d="${ymd(d)}" aria-pressed="false" ${open ? '' : 'disabled'}>
+        <span>${i === 0 ? 'dnes' : i === 1 ? 'zajtra' : WD[d.getDay()]}</span><b>${d.getDate()}</b><span>${d.getMonth() + 1}.</span></button>`;
+    }
+    $('#days').innerHTML = html;
+    $('#days').querySelectorAll('.day').forEach(b => b.addEventListener('click', () => pickDay(b.dataset.d)));
+    const first = $('#days .day:not([disabled])'); if (first) pickDay(first.dataset.d, true);
+  }
+  function pickDay(d, silent) {
+    day = d; time = null;
+    $('#days').querySelectorAll('.day').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
+    if (!silent) loadSlots();
+  }
+  async function loadSlots() {
+    if (!day) return;
+    const my = ++slotsReq;
+    $('#form').hidden = true;
+    $('#times').innerHTML = '<div class="empty">Hľadám voľné stoly…</div>';
+    let r; try { r = await rpc('lp_rest_slots', { p_business: BIZ, p_date: day, p_party: party }); } catch (e) { r = null; }
+    if (my !== slotsReq) return;
+    if (!r || r.error) { $('#times').innerHTML = '<div class="empty">Voľné časy sa nepodarilo načítať. Skúste to znova.</div>'; return; }
+    if (r.too_big) { $('#times').innerHTML = ''; return; }
+    const S = r.slots || [];
+    if (r.closed || !S.length) { $('#times').innerHTML = '<div class="empty">V tento deň už online rezervácia nie je možná. Vyberte iný deň.</div>'; return; }
+    const free = S.filter(s => s.ok).length;
+    const part = (label, list) => list.length ? `<h3>${label}</h3><div class="grid">${list.map(s => `<button type="button" class="t" data-t="${s.t}" ${s.ok ? '' : 'disabled aria-label="' + s.t + ' obsadené"'}>${s.t}</button>`).join('')}</div>` : '';
+    $('#times').innerHTML = `<h2>Čas <span class="note" style="font-weight:400">· ${free ? free + ' voľných' : 'všetko obsadené'}</span></h2>` +
+      (free ? '' : '<div class="empty" style="margin-bottom:10px">Pre tento počet osôb je deň plný. Skúste iný deň alebo nám zavolajte.</div>') +
+      part('Obed', S.filter(s => s.t < '15:00')) + part('Popoludnie a večer', S.filter(s => s.t >= '15:00'));
+    $('#times').querySelectorAll('.t:not([disabled])').forEach(b => b.addEventListener('click', () => pickTime(b.dataset.t, r)));
+  }
+  function pickTime(t, r) {
+    time = t;
+    $('#times').querySelectorAll('.t').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+    const d = new Date(day + 'T12:00:00');
+    $('#sum').innerHTML = `<b>${nice(d)} o ${t}</b><br>${party} ${osoby(party)} · stôl na cca ${Math.round((r.dur || 90) / 15) * 15 >= 120 ? (r.dur / 60) + ' h' : r.dur + ' min'}`;
+    const dep = r.deposit;
+    $('#dep').hidden = !dep;
+    if (dep) $('#dep').innerHTML = `Pri skupine od ${cfg.deposit_from} osôb potvrdzujeme rezerváciu po zaplatení zálohy <b>${cfg.deposit_eur} € na osobu</b> (spolu ${cfg.deposit_eur * party} €). Ozveme sa vám s pokynmi. Záloha sa odpočíta z účtu.`;
+    $('#go').textContent = dep ? 'Odoslať žiadosť o rezerváciu' : 'Rezervovať stôl';
+    $('#form').hidden = false;
+    setTimeout(() => $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+
+  const ERR = { contact: 'Napíšte meno a telefónne číslo (aspoň 9 číslic).', email: 'Skontrolujte e-mail.', taken: 'Tento čas sa práve obsadil. Vyberte, prosím, iný.',
+    time: 'Tento čas už nie je dostupný. Vyberte iný.', too_big: 'Pre takú veľkú skupinu nám zavolajte.', blocked: 'Online rezervácia nie je možná. Zavolajte nám, prosím.',
+    limit: 'Na toto číslo už máte viac rezervácií dopredu. Ak potrebujete ďalšiu, zavolajte nám.', business: 'Online rezervácia momentálne nie je dostupná.' };
+  $('#f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, v = k => f.elements[k].value.trim();
+    $('#err').textContent = '';
+    if (v('name').length < 2) { $('#err').textContent = 'Napíšte, prosím, meno.'; f.elements.name.focus(); return; }
+    if (v('phone').replace(/\D/g, '').length < 9) { $('#err').textContent = ERR.contact; f.elements.phone.focus(); return; }
+    $('#go').disabled = true;
+    let r; try { r = await rpc('lp_rest_book', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party, p_name: v('name'), p_phone: v('phone'), p_email: v('email') || null, p_note: v('note') || null, p_source: 'web' }); } catch (e2) { r = null; }
+    $('#go').disabled = false;
+    if (!r || !r.ok) { $('#err').textContent = r ? (ERR[r.reason] || 'Nepodarilo sa to. Skúste znova.') : 'Nepodarilo sa odoslať. Skontrolujte pripojenie.'; if (r && (r.reason === 'taken' || r.reason === 'time')) loadSlots(); return; }
+    try { localStorage.setItem('lp-rest-' + BIZ, JSON.stringify({ t: r.token, r: r.booking_id })); } catch (e3) {}
+    history.replaceState(null, '', 'stol.html?b=' + BIZ + '&t=' + r.token + '&r=' + r.booking_id);
+    manage(r.token, r.booking_id, true);
+  });
+
+  async function manage(tok, id, fresh) {
+    let g; try { g = await rpc('lp_rest_guest', { p_token: tok, p_booking: id }); } catch (e) { g = null; }
+    if (!g || !g.id) return show(null, 'Rezervácia sa nenašla. Skontrolujte odkaz alebo nám zavolajte.');
+    brand(g.business);
+    $('#book').hidden = true;
+    const s = new Date(g.start), e = new Date(g.end);
+    const hm = s.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Prague' });
+    const when = nice(new Date(s.toLocaleString('en-US', { timeZone: 'Europe/Prague' }))) + ' o ' + hm;
+    const st = g.status;
+    const head = st === 'cancelled' ? ['✕', 'Rezervácia je zrušená', 'Ak chcete prísť inokedy, vytvorte si novú.']
+      : st === 'pending' ? ['⏳', 'Žiadosť sme prijali', g.deposit === 'required' ? `Rezerváciu potvrdíme po zaplatení zálohy ${g.deposit_eur} €. Ozveme sa vám s pokynmi.` : 'Rezerváciu ešte potvrdíme a ozveme sa vám.']
+      : st === 'completed' ? ['✓', 'Ďakujeme za návštevu', 'Tešíme sa nabudúce.']
+      : st === 'no_show' ? ['!', 'Rezervácia prepadla', 'Ak sa niečo stalo, zavolajte nám.']
+      : ['✓', fresh ? 'Stôl je rezervovaný' : 'Vaša rezervácia', 'Tešíme sa na vás. Ak nemôžete prísť, rezerváciu, prosím, zrušte.'];
+    const cal = SUPABASE_URL + '/functions/v1/ics?' + new URLSearchParams({ t: 'Stôl – ' + g.business.name, s: s.toISOString(), e: e.toISOString(), l: g.business.address || '' });
+    const active = st === 'confirmed' || st === 'pending';
+    $('#done').innerHTML = `<div class="done"><div class="ic">${head[0]}</div><h2>${head[1]}</h2><p class="note">${head[2]}</p></div>
+      <div class="card"><div><span>Kedy</span><b>${esc(when)}</b></div><div><span>Počet osôb</span><b>${g.party}</b></div><div><span>Na meno</span><b>${esc(g.name || '')}</b></div>
+      ${g.note ? `<div><span>Poznámka</span><b>${esc(g.note)}</b></div>` : ''}${g.business.address ? `<div><span>Adresa</span><b>${esc(g.business.address)}</b></div>` : ''}</div>
+      <div class="acts">
+        ${active ? `<a class="btn" href="${cal}">Pridať do kalendára</a>` : `<a class="btn" href="stol.html?b=${g.business.id}">Nová rezervácia</a>`}
+        ${g.business.phone ? `<a class="btn ghost" href="tel:${esc(g.business.phone.replace(/\s/g, ''))}">Zavolať ${esc(g.business.phone)}</a>` : ''}
+        ${active ? `<button class="btn ghost" id="cancel" type="button" style="color:var(--bad)">Zrušiť rezerváciu</button>` : ''}
+        <p class="err" id="cerr" role="alert"></p>
+      </div>
+      ${fresh && active ? '<p class="note">Odkaz na túto stránku si uložte – cez neho rezerváciu kedykoľvek zrušíte.</p>' : ''}`;
+    $('#done').hidden = false; show(null, '');
+    const c = $('#cancel');
+    if (c) c.addEventListener('click', async () => {
+      if (!confirm('Naozaj zrušiť rezerváciu?')) return;
+      c.disabled = true;
+      let r; try { r = await fetch(SUPABASE_URL + '/functions/v1/portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: tok, action: 'cancel', booking: id }) }).then(x => x.json()); } catch (e) { r = null; }
+      const res = r && r.result;
+      if (res === 'ok') return manage(tok, id);
+      c.disabled = false;
+      $('#cerr').textContent = res === 'late' ? 'Menej ako 2 hodiny pred príchodom sa rezervácia ruší telefonicky. Zavolajte nám, prosím.' : 'Nepodarilo sa zrušiť. Zavolajte nám, prosím.';
+    });
+  }
+  // otázky na AI recepciu (rovnaká AI ako v chate LeadPilot)
+  const WEBHOOK = 'https://azgabur.app.n8n.cloud/webhook/message-v6';
+  let sess; try { sess = localStorage.getItem('lp-rest-sess') || ''; } catch (e) { sess = ''; }
+  if (!sess) { sess = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join(''); try { localStorage.setItem('lp-rest-sess', sess); } catch (e) {} }
+  const bubble = (who, t) => { const d = document.createElement('div'); d.className = 'mb ' + who; d.textContent = t; $('#feed').append(d); d.scrollIntoView({ block: 'nearest' }); return d; };
+  $('#askf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = $('#askt').value.trim(); if (!t) return;
+    $('#askt').value = ''; bubble('me', t);
+    const w = bubble('ai', '…');
+    try {
+      const r = await fetch(WEBHOOK, { method: 'POST', body: new URLSearchParams({ business_id: String(BIZ), phone: 'chat-' + sess, message: t }) });
+      const reply = (await r.text()).trim();
+      if (!r.ok || !reply) throw new Error();
+      w.textContent = reply;
+    } catch (err) { w.textContent = 'Prepáčte, odpoveď sa nepodarilo načítať. Skúste to znova alebo nám zavolajte.'; }
+  });
+  init();
+})();
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>

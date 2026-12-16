@@ -147,7 +147,7 @@ label.check input{width:22px;height:22px;accent-color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#141414;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
 @media(prefers-reduced-motion:no-preference){.fade{animation:f .22s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
 </style>
-<meta name="lp-version" content="t20261216095542">
+<meta name="lp-version" content="t20261216101753">
 <script src="update.js" defer></script>
 </head>
 <body>
@@ -302,6 +302,7 @@ async function start() {
   const { data: me, error } = await sb.from('staff').select('id,name,role,color,business_id,businesses(id,name,business_type,brand_color,opening_hours,plan,addons)').eq('user_id', session.user.id).maybeSingle();
   if (error || !me) { await sb.auth.signOut(); showLogin(); $('#loginErr').textContent = 'Tento účet nie je priradený k žiadnej firme.'; return; }
   st.me = me; st.biz = me.businesses;
+  if (st.biz && st.biz.business_type === 'restaurant') { location.replace('restauracia.html'); return; }
   if (st.biz.brand_color) document.documentElement.style.setProperty('--acc', st.biz.brand_color);
   $('#bizName').textContent = st.biz.name; $('#bizType').textContent = isOwner() ? 'Šéf · LeadPilot' : 'Tím · LeadPilot';
   $('#meName').textContent = me.name + (isOwner() ? ' · šéf' : ''); $('#meDot').style.background = me.color || 'var(--acc)';

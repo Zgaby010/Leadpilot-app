@@ -527,6 +527,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       info = await r.json();
     } catch (e) {}
     if (!info || !info.name) { $('#bizName').textContent = 'Rezervácia'; return false; }
+    if (info.business_type === 'restaurant') { location.replace('stol.html' + location.search); return false; }
     info.staff = info.staff || []; info.services = info.services || [];
     document.title = info.name + ' – rezervácia';
     $('#bizName').textContent = info.name;

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rezervácie – obsluha</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rezervácie">
+<link rel="manifest" href="restauracia.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="lp-version" content="t20261216101753">
+<script src="update.js" defer></script>
+<style>
+:root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--soft);color:var(--ink);font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{font-size:17px;margin:0;flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.datebar{display:flex;align-items:center;gap:6px}
+.datebar b{min-width:150px;text-align:center;font-size:15px}
+.ib{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:18px;line-height:1}
+.btn{border:0;border-radius:11px;padding:10px 14px;font-weight:700;background:var(--brand);color:#fff;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{padding:7px 11px;font-size:14px}
+.btn.bad{background:#fff;color:var(--bad);border:1.5px solid #f1c7c2}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:var(--soft);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+main{padding:14px;max-width:1300px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.stat{background:#fff;border-radius:var(--r);padding:10px 14px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:13px}
+.slot{margin-bottom:14px}
+.slot h3{font-size:13px;color:var(--muted);margin:0 0 6px;font-weight:700}
+.bk{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border-radius:var(--r);padding:12px 14px;margin-bottom:6px;border-left:5px solid var(--brand);cursor:pointer}
+.bk.completed{border-left-color:#9aa3ab;opacity:.75}
+.bk.pending{border-left-color:var(--warn)}
+.bk.no_show{border-left-color:var(--bad);opacity:.7}
+.bk .tm{font-weight:800;font-size:17px}
+.bk .tm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.bk .nm{font-weight:700;font-size:16px}
+.bk .meta{color:var(--muted);font-size:13.5px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-right:4px;background:var(--soft)}
+.tag.vip{background:#efe6ff;color:#5b2bb5}.tag.warn{background:#fff3dc;color:#8a5200}.tag.bad{background:#fde8e6;color:var(--bad)}.tag.ok{background:#e3f4ea;color:var(--ok)}
+.acts{display:flex;gap:6px}
+.empty{background:#fff;border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
+/* stoly – časová os */
+.tl{background:#fff;border-radius:var(--r);overflow:auto;-webkit-overflow-scrolling:touch}
+.tlg{position:relative;min-width:900px}
+.tlh,.tlr{display:grid;grid-template-columns:110px 1fr}
+.tlh{position:sticky;top:0;background:#fff;z-index:2;border-bottom:1px solid var(--line)}
+.tlh .hrs{position:relative;height:30px}
+.tlh .hrs span{position:absolute;top:7px;font-size:12px;color:var(--muted);transform:translateX(-50%)}
+.tlr{border-bottom:1px solid var(--soft);min-height:52px}
+.tlr .tn{padding:8px 10px;border-right:1px solid var(--line);font-weight:700;position:sticky;left:0;background:#fff;z-index:1}
+.tlr .tn small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.lane{position:relative;cursor:copy}
+.lane .now{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:1;pointer-events:none}
+.bar{position:absolute;top:6px;bottom:6px;border-radius:9px;background:var(--seat);border:1.5px solid var(--brand);padding:3px 7px;font-size:12.5px;line-height:1.25;overflow:hidden;cursor:pointer;white-space:nowrap}
+.bar b{font-size:13px}
+.bar.pending{background:#fff3dc;border-color:var(--warn)}
+.bar.completed{background:#eceff2;border-color:#9aa3ab}
+.bar.no_show{background:#fde8e6;border-color:var(--bad);text-decoration:line-through}
+.hint{color:var(--muted);font-size:13px;margin:8px 2px}
+/* dialóg */
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 20px 60px -20px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(15,18,22,.45)}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h2{margin:0;font-size:20px}
+.dlg .x{position:absolute;right:12px;top:12px}
+label{display:grid;gap:4px;font-size:13.5px;font-weight:700}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;width:100%;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:15px}
+.kv span{color:var(--muted)}
+.wrapbtn{display:flex;flex-wrap:wrap;gap:8px}
+.err{color:var(--bad);font-size:14px;min-height:1em;margin:0}
+/* nastavenia */
+.card{background:#fff;border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 10px}
+.tbl{display:grid;gap:6px}
+.tbl .tr{display:grid;grid-template-columns:1.2fr .8fr .8fr 1.2fr 36px;gap:6px;align-items:center}
+.tbl .th{font-size:12px;color:var(--muted);font-weight:700}
+.hours{display:grid;gap:6px}
+.hours .hr{display:grid;grid-template-columns:90px 1fr 1fr 80px;gap:8px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:99}
+.login{max-width:380px;margin:12vh auto;background:#fff;border-radius:18px;padding:24px;display:grid;gap:12px}
+.login h1{margin:0;font-size:22px}
+@media(max-width:620px){.bk{grid-template-columns:54px minmax(0,1fr)}.bk .acts{grid-column:1/-1}.datebar b{min-width:110px}.two{grid-template-columns:1fr}}
+@media print{.top,.acts,.tabs{display:none}}
+</style>
+</head>
+<body>
+<form class="login" id="login" hidden>
+  <h1>Rezervácie</h1>
+  <p class="hint" style="margin:0">Prihlásenie pre obsluhu reštaurácie.</p>
+  <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+  <label>Heslo<input id="password" type="password" autocomplete="current-password" required></label>
+  <p class="err" id="lerr"></p>
+  <button class="btn" type="submit">Prihlásiť sa</button>
+  <div class="wrapbtn"><button type="button" class="btn ghost sm" data-demo="pavol">Ukážka: šéf Pavol</button><button type="button" class="btn ghost sm" data-demo="lucia">Ukážka: čašníčka Lucia</button></div>
+</form>
+
+<div id="app" hidden>
+  <div class="top">
+    <div class="row">
+      <h1 id="bname">Rezervácie</h1>
+      <div class="datebar"><button class="ib" id="prev" aria-label="Predchádzajúci deň">‹</button><b id="dlabel"></b><button class="ib" id="next" aria-label="Ďalší deň">›</button></div>
+      <button class="btn ghost sm" id="today">Dnes</button>
+      <button class="btn sm" id="newb">+ Rezervácia</button>
+      <button class="btn ghost sm" id="walkin">Hosť bez rezervácie</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-v="list" aria-selected="true">Zoznam</button>
+      <button role="tab" data-v="tables" aria-selected="false">Stoly</button>
+      <button role="tab" data-v="week" aria-selected="false">Týždeň</button>
+      <button role="tab" data-v="setup" aria-selected="false" id="setupTab">Nastavenia</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost sm" id="pushBtn" hidden>🔔 Upozornenia</button>
+      <button class="btn ghost sm" id="logout">Odhlásiť</button>
+    </div>
+  </div>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
+const DEMOS = { pavol: ['pavol@bistrolipa.test', 'Barber2026!'], lucia: ['lucia@bistrolipa.test', 'Barber2026!'] };
+const TZ = 'Europe/Prague';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hm = d => new Intl.DateTimeFormat('sk-SK', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(d));
+const dayKey = d => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(new Date(d));
+const mins = d => { const [h, m] = hm(d).split(':').map(Number); return h * 60 + m; };
+const osoby = n => n === 1 ? 'osoba' : n <= 4 ? 'osoby' : 'osôb';
+const DAYS = ['Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa'];
+function pragueISO(day, t) {
+  const guess = new Date(day + 'T' + t + ':00Z');
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(guess);
+  const [h, m] = p.split(':').map(Number), [H, M] = t.split(':').map(Number);
+  return new Date(guess.getTime() - ((h * 60 + m) - (H * 60 + M)) * 60000).toISOString();
+}
+const addDays = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return dayKey(d); };
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2400); }
+
+const st = { day: dayKey(new Date()), view: 'list', data: null };
+
+// ---------- prihlásenie ----------
+async function boot() {
+  const demo = new URLSearchParams(location.search).get('demo');
+  if (demo && DEMOS[demo]) { await sb.auth.signOut({ scope: 'local' }); await sb.auth.signInWithPassword({ email: DEMOS[demo][0], password: DEMOS[demo][1] }); history.replaceState(null, '', location.pathname); }
+  const { data } = await sb.auth.getSession();
+  if (!data.session) return showLogin();
+  $('#login').hidden = true; $('#app').hidden = false;
+  load();
+}
+function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#lerr').textContent = msg || ''; }
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#password').value });
+  if (error) { $('#lerr').textContent = 'Nesprávny e-mail alebo heslo.'; return; }
+  boot();
+});
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', async () => { const [e, p] = DEMOS[b.dataset.demo]; await sb.auth.signInWithPassword({ email: e, password: p }); boot(); }));
+$('#logout').addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); showLogin(); });
+
+// ---------- upozornenia do mobilu ----------
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const b64ToBytes = b => { const p = '='.repeat((4 - b.length % 4) % 4); const s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+let swReg = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; checkPush(); }).catch(() => {});
+async function checkPush() {
+  const ok = 'PushManager' in window && 'Notification' in window;
+  const sub = ok && swReg ? await swReg.pushManager.getSubscription() : null;
+  $('#pushBtn').hidden = !!(sub && Notification.permission === 'granted');
+}
+$('#pushBtn').addEventListener('click', async () => {
+  if (isIOS && !standalone()) { alert('Na iPhone a iPade: ťuknite Zdieľať → Pridať na plochu, otvorte appku z plochy a potom zapnite upozornenia.'); return; }
+  if (!('PushManager' in window)) { toast('Tento prehliadač upozornenia nepodporuje'); return; }
+  if (await Notification.requestPermission() !== 'granted') { toast('Upozornenia sú zakázané v nastaveniach'); return; }
+  try {
+    const reg = swReg || await navigator.serviceWorker.ready;
+    const { data: key, error } = await sb.rpc('lp_vapid_public'); if (error) throw error;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) });
+    const j = sub.toJSON(), { data: { session } } = await sb.auth.getSession();
+    const { data: me } = await sb.from('staff').select('id,business_id').eq('user_id', session.user.id).maybeSingle();
+    await sb.from('push_subscriptions').delete().eq('endpoint', j.endpoint);
+    const { error: e2 } = await sb.from('push_subscriptions').insert({ business_id: me.business_id, staff_id: me.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+    if (e2) throw e2;
+    toast('Upozornenia zapnuté 🔔'); checkPush();
+  } catch (err) { toast('Nepodarilo sa zapnúť: ' + (err.message || err)); }
+});
+
+// ---------- dáta ----------
+async function load(quiet) {
+  const { data, error } = await sb.rpc('lp_rest_day', { p_date: st.day });
+  if (error) {
+    if (/not staff|JWT|auth/i.test(error.message)) return showLogin('Tento účet nemá prístup k rezerváciám reštaurácie.');
+    if (!quiet) $('#main').innerHTML = `<div class="empty">Nepodarilo sa načítať: ${esc(error.message)}</div>`;
+    return;
+  }
+  st.data = data;
+  if (data.business.brand_color) document.documentElement.style.setProperty('--brand', data.business.brand_color);
+  $('#bname').textContent = data.business.name + (data.business.is_demo ? ' · ukážka' : '');
+  $('#setupTab').hidden = !data.is_owner;
+  render();
+}
+setInterval(() => { if (document.visibilityState === 'visible' && !$('#dlg').open) load(true); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data) load(true); });
+
+function setDay(k) { st.day = k; load(); }
+$('#prev').addEventListener('click', () => setDay(addDays(st.day, -1)));
+$('#next').addEventListener('click', () => setDay(addDays(st.day, 1)));
+$('#today').addEventListener('click', () => setDay(dayKey(new Date())));
+document.querySelectorAll('.tabs [data-v]').forEach(b => b.addEventListener('click', () => {
+  st.view = b.dataset.v; document.querySelectorAll('.tabs [data-v]').forEach(x => x.setAttribute('aria-selected', x === b)); render();
+}));
+$('#newb').addEventListener('click', () => openNew({}));
+$('#walkin').addEventListener('click', () => openNew({ walkin: true }));
+
+const tblName = id => { const t = (st.data.tables || []).find(x => x.id === id); return t ? 'Stôl ' + t.name : 'bez stola'; };
+function tags(b) {
+  let s = '';
+  if (b.deposit === 'required') s += '<span class="tag warn">čaká na zálohu</span>';
+  else if (b.status === 'pending') s += '<span class="tag warn">na potvrdenie</span>';
+  if (b.deposit === 'paid') s += '<span class="tag ok">záloha ✓</span>';
+  if (b.noshows > 0) s += `<span class="tag bad">${b.noshows}× neprišiel</span>`;
+  if (b.visits >= 3) s += `<span class="tag vip">stály hosť · ${b.visits}×</span>`;
+  if (b.source === 'chat') s += '<span class="tag">AI chat</span>'; else if (b.source === 'web') s += '<span class="tag">web</span>';
+  return s;
+}
+
+// ---------- vykreslenie ----------
+function render() {
+  const d = new Date(st.day + 'T12:00:00'), today = dayKey(new Date());
+  $('#dlabel').textContent = (st.day === today ? 'Dnes, ' : st.day === addDays(today, 1) ? 'Zajtra, ' : DAYS[(d.getDay() + 6) % 7] + ' ') + d.getDate() + '. ' + (d.getMonth() + 1) + '.';
+  const v = st.view;
+  if (v === 'setup') return renderSetup();
+  if (v === 'week') return renderWeek();
+  const B = st.data.bookings || [];
+  const live = B.filter(b => b.status !== 'no_show');
+  const guests = live.reduce((s, b) => s + b.party, 0);
+  const nowM = mins(new Date());
+  const seated = st.day === today ? B.filter(b => b.status === 'completed' && mins(b.start) <= nowM && mins(b.end) > nowM).reduce((s, b) => s + b.party, 0) : null;
+  const pend = B.filter(b => b.status === 'pending').length;
+  const stats = `<div class="stats">
+    <div class="stat"><b>${live.length}</b><span>rezervácií</span></div>
+    <div class="stat"><b>${guests}</b><span>hostí spolu</span></div>
+    ${seated !== null ? `<div class="stat"><b>${seated}</b><span>práve sedí</span></div>` : ''}
+    <div class="stat"><b style="color:${pend ? 'var(--warn)' : 'inherit'}">${pend}</b><span>čaká na potvrdenie</span></div>
+    ${st.data.cancelled ? `<div class="stat"><b>${st.data.cancelled}</b><span>zrušených</span></div>` : ''}
+  </div>`;
+  $('#main').innerHTML = stats + (v === 'tables' ? tablesHtml(B) : listHtml(B));
+  wire();
+}
+function listHtml(B) {
+  if (!B.length) return '<div class="empty">Na tento deň zatiaľ nie sú žiadne rezervácie.</div>';
+  const groups = {};
+  B.forEach(b => { const k = hm(b.start); (groups[k] = groups[k] || []).push(b); });
+  return Object.entries(groups).map(([t, L]) => `<div class="slot"><h3>${t} · ${L.reduce((s, b) => s + b.party, 0)} hostí</h3>${L.map(b => `
+    <div class="bk ${b.status}" data-b="${b.id}">
+      <div class="tm">${hm(b.start)}<small>do ${hm(b.end)}</small></div>
+      <div><div class="nm">${esc(b.name || 'Hosť')} · ${b.party} ${osoby(b.party)}</div>
+        <div class="meta">${tblName(b.table_id)}${b.phone ? ' · ' + esc(b.phone) : ''}</div>
+        <div style="margin-top:4px">${tags(b)}${b.note ? `<span class="meta">📝 ${esc(b.note)}</span>` : ''}</div></div>
+      <div class="acts">${b.status === 'confirmed' ? `<button class="btn ok sm" data-a="arrived" data-id="${b.id}">Prišli</button><button class="btn bad sm" data-a="noshow" data-id="${b.id}">Neprišli</button>`
+        : b.status === 'pending' ? `<button class="btn sm" data-open="${b.id}">Vybaviť</button>`
+        : b.status === 'completed' ? '<span class="tag ok">sedia / boli</span>' : '<span class="tag bad">neprišli</span>'}</div>
+    </div>`).join('')}</div>`).join('');
+}
+function tablesHtml(B) {
+  const T = (st.data.tables || []).filter(t => t.active);
+  if (!T.length) return '<div class="empty">Reštaurácia ešte nemá nastavené stoly. Šéf ich pridá v Nastaveniach.</div>';
+  const h = st.data.cfg.hours[((new Date(st.day + 'T12:00:00').getDay() + 6) % 7) + 1] || ['11:00', '23:00'];
+  const toM = x => { const [a, b] = x.split(':').map(Number); return a * 60 + b; };
+  const s0 = Math.floor(toM(h[0]) / 60) * 60, s1 = Math.ceil(toM(h[1]) / 60) * 60;
+  const span = s1 - s0, pct = m => ((m - s0) / span * 100).toFixed(3) + '%';
+  let hrs = ''; for (let m = s0; m <= s1; m += 60) hrs += `<span style="left:${pct(m)}">${m / 60}:00</span>`;
+  const nowM = mins(new Date()), isToday = st.day === dayKey(new Date());
+  const rows = T.map(t => `<div class="tlr"><div class="tn">${esc(t.name)}<small>${t.seats} miest${t.area ? ' · ' + esc(t.area) : ''}</small></div>
+    <div class="lane" data-table="${t.id}" data-s0="${s0}" data-span="${span}">${isToday && nowM > s0 && nowM < s1 ? `<div class="now" style="left:${pct(nowM)}"></div>` : ''}
+    ${B.filter(b => b.table_id === t.id).map(b => { const a = Math.max(s0, mins(b.start)), z = Math.min(s1, mins(b.end) || s1);
+      return `<div class="bar ${b.status}" data-open="${b.id}" style="left:${pct(a)};width:calc(${((z - a) / span * 100).toFixed(3)}% - 3px)"><b>${hm(b.start)}</b> ${esc((b.name || 'Hosť').split(' ')[0])} · ${b.party}</div>`; }).join('')}</div></div>`).join('');
+  return `<div class="tl"><div class="tlg"><div class="tlh"><div></div><div class="hrs">${hrs}</div></div>${rows}</div></div><p class="hint">Ťuknite na voľné miesto pri stole a pridáte rezerváciu na ten čas. Ťuknutím na rezerváciu ju otvoríte.</p>`;
+}
+function renderWeek() {
+  const U = st.data.upcoming || [];
+  const B = st.data.bookings || [];
+  const live = B.filter(b => b.status !== 'no_show');
+  $('#main').innerHTML = `<div class="card"><h2>Najbližších 7 dní</h2>${U.length ? U.map(u => { const d = new Date(u.day + 'T12:00:00');
+    return `<div class="bk" data-day="${u.day}" style="border-left-color:var(--brand)"><div class="tm">${d.getDate()}.${d.getMonth() + 1}.<small>${DAYS[(d.getDay() + 6) % 7].slice(0, 2)}</small></div><div><div class="nm">${u.n} rezervácií</div><div class="meta">${u.guests} hostí</div></div><div></div></div>`; }).join('')
+    : '<div class="empty">Na ďalší týždeň zatiaľ nič.</div>'}<p class="hint">Vybraný deň: ${live.length} rezervácií. Ťuknutím na deň ho otvoríte.</p></div>`;
+  document.querySelectorAll('[data-day]').forEach(el => el.addEventListener('click', () => { st.view = 'list'; document.querySelectorAll('.tabs [data-v]').forEach(x => x.setAttribute('aria-selected', x.dataset.v === 'list')); setDay(el.dataset.day); }));
+}
+function wire() {
+  document.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); act(+b.dataset.id, b.dataset.a); }));
+  document.querySelectorAll('.bk[data-b]').forEach(el => el.addEventListener('click', () => openBooking(+el.dataset.b)));
+  document.querySelectorAll('[data-open]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); openBooking(+el.dataset.open); }));
+  document.querySelectorAll('.lane').forEach(l => l.addEventListener('click', e => {
+    if (e.target !== l) return;
+    const r = l.getBoundingClientRect(), m = +l.dataset.s0 + (e.clientX - r.left) / r.width * +l.dataset.span;
+    const q = Math.round(m / 15) * 15;
+    openNew({ table: +l.dataset.table, time: String(Math.floor(q / 60)).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0') });
+  }));
+}
+async function act(id, a, msg) {
+  const { data, error } = await sb.rpc('lp_rest_set_status', { p_booking: id, p_action: a });
+  if (error || data !== 'ok') { toast('Nepodarilo sa: ' + (error ? error.message : data)); return; }
+  toast(msg || { arrived: 'Hostia prišli ✓', noshow: 'Označené: neprišli', cancel: 'Rezervácia zrušená', confirm: 'Potvrdené ✓', deposit_paid: 'Záloha prijatá ✓', deposit_waive: 'Potvrdené bez zálohy', undo: 'Vrátené späť' }[a]);
+  $('#dlg').open && $('#dlg').close();
+  load(true);
+}
+
+// ---------- detail rezervácie ----------
+function openBooking(id) {
+  const b = st.data.bookings.find(x => x.id === id); if (!b) return;
+  const T = st.data.tables.filter(t => t.active);
+  $('#dlgBody').innerHTML = `<h2>${esc(b.name || 'Hosť')} · ${b.party} ${osoby(b.party)}</h2>
+    <div>${tags(b)}</div>
+    <div class="kv"><span>Čas</span><b>${hm(b.start)} – ${hm(b.end)}</b><span>Stôl</span><b>${tblName(b.table_id)}</b>
+      ${b.phone ? `<span>Telefón</span><b><a href="tel:${esc(b.phone.replace(/\s/g, ''))}">${esc(b.phone)}</a></b>` : ''}
+      ${b.note ? `<span>Poznámka</span><b>${esc(b.note)}</b>` : ''}<span>Návštevy</span><b>${b.visits}× prišiel${b.noshows ? ', ' + b.noshows + '× neprišiel' : ''}</b></div>
+    ${b.deposit === 'required' ? `<div class="card" style="background:#fff7e6;margin:0">Veľká skupina – rezervácia čaká na zálohu <b>${(st.data.cfg.deposit_eur || 0) * b.party} €</b>. Keď hosť zaplatí (prevodom alebo na mieste), označte ju.</div>
+      <div class="wrapbtn"><button class="btn" data-x="deposit_paid">Záloha prijatá</button><button class="btn ghost" data-x="deposit_waive">Potvrdiť bez zálohy</button></div>`
+      : b.status === 'pending' ? `<div class="wrapbtn"><button class="btn" data-x="confirm">Potvrdiť rezerváciu</button></div>` : ''}
+    <div class="wrapbtn">
+      ${b.status === 'confirmed' ? '<button class="btn ok" data-x="arrived">Prišli</button><button class="btn bad" data-x="noshow">Neprišli</button>' : ''}
+      ${b.status === 'completed' || b.status === 'no_show' ? '<button class="btn ghost" data-x="undo">Vrátiť na „čaká sa“</button>' : ''}
+    </div>
+    <div class="two"><label>Presunúť na stôl<select id="mvT">${T.map(t => `<option value="${t.id}" ${t.id === b.table_id ? 'selected' : ''}>Stôl ${esc(t.name)} (${t.seats} miest)</option>`).join('')}</select></label>
+      <label>Čas<input id="mvS" type="time" step="900" value="${hm(b.start)}"></label></div>
+    <p class="err" id="derr"></p>
+    <div class="wrapbtn"><button class="btn ghost" id="mvGo">Uložiť zmenu</button><span style="flex:1"></span>
+      ${b.status !== 'cancelled' ? '<button class="btn bad" data-x="cancel">Zrušiť rezerváciu</button>' : ''}<button class="btn ghost" id="dclose">Zavrieť</button></div>`;
+  $('#dlgBody').querySelectorAll('[data-x]').forEach(x => x.addEventListener('click', () => {
+    if (x.dataset.x === 'cancel' && !confirm('Zrušiť túto rezerváciu?')) return;
+    act(b.id, x.dataset.x);
+  }));
+  $('#dclose').addEventListener('click', () => $('#dlg').close());
+  $('#mvGo').addEventListener('click', async () => {
+    const { data, error } = await sb.rpc('lp_rest_move', { p_booking: b.id, p_table: +$('#mvT').value, p_start: pragueISO(st.day, $('#mvS').value) });
+    if (error || data !== 'ok') { $('#derr').textContent = data === 'taken' ? 'Stôl je v tom čase obsadený.' : 'Nepodarilo sa: ' + (error ? error.message : data); return; }
+    toast('Presunuté ✓'); $('#dlg').close(); load(true);
+  });
+  $('#dlg').showModal();
+}
+
+// ---------- nová rezervácia / hosť bez rezervácie ----------
+function openNew(o) {
+  const T = st.data.tables.filter(t => t.active);
+  const now = new Date(), q = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
+  const t0 = o.time || (o.walkin ? String(Math.floor(q / 60) % 24).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0') : '19:00');
+  const day = o.walkin ? dayKey(now) : st.day;
+  $('#dlgBody').innerHTML = `<h2>${o.walkin ? 'Hosť bez rezervácie' : 'Nová rezervácia'}</h2>
+    <div class="two"><label>Deň<input id="nD" type="date" value="${day}"></label><label>Čas<input id="nT" type="time" step="900" value="${t0}"></label></div>
+    <div class="two"><label>Počet osôb<input id="nP" type="number" min="1" max="40" value="2" inputmode="numeric"></label>
+      <label>Stôl<select id="nS"><option value="">vybrať automaticky</option>${T.map(t => `<option value="${t.id}" ${t.id === o.table ? 'selected' : ''}>Stôl ${esc(t.name)} (${t.seats} miest)</option>`).join('')}</select></label></div>
+    <label>Meno<input id="nN" autocomplete="off" placeholder="${o.walkin ? 'nepovinné' : ''}"></label>
+    <label>Telefón ${o.walkin ? '<span class="hint">(nepovinné)</span>' : ''}<input id="nF" type="tel" inputmode="tel"></label>
+    <label>Poznámka<input id="nO" maxlength="300"></label>
+    <p class="err" id="nerr"></p>
+    <div class="wrapbtn"><button class="btn" id="nGo">${o.walkin ? 'Usadiť' : 'Uložiť rezerváciu'}</button><button class="btn ghost" id="nX">Zrušiť</button></div>`;
+  $('#nX').addEventListener('click', () => $('#dlg').close());
+  $('#nGo').addEventListener('click', async () => {
+    const p = +$('#nP').value;
+    if (!o.walkin && $('#nN').value.trim().length < 2) { $('#nerr').textContent = 'Napíšte meno hosťa.'; return; }
+    if (!p) { $('#nerr').textContent = 'Zadajte počet osôb.'; return; }
+    $('#nGo').disabled = true;
+    const { data, error } = await sb.rpc('lp_rest_staff_book', { p_start: pragueISO($('#nD').value, $('#nT').value), p_party: p, p_name: $('#nN').value.trim() || null,
+      p_phone: $('#nF').value.trim() || null, p_note: $('#nO').value.trim() || null, p_table: $('#nS').value ? +$('#nS').value : null, p_walkin: !!o.walkin });
+    $('#nGo').disabled = false;
+    if (error || !data.ok) { $('#nerr').textContent = data && data.reason === 'taken' ? 'Na tento čas nie je voľný vhodný stôl. Vyberte iný čas alebo stôl.' : 'Nepodarilo sa: ' + (error ? error.message : data.reason); return; }
+    toast(o.walkin ? 'Hostia usadení ✓' : 'Rezervácia uložená ✓'); $('#dlg').close();
+    if ($('#nD').value !== st.day) setDay($('#nD').value); else load(true);
+  });
+  $('#dlg').showModal();
+}
+
+// ---------- nastavenia (šéf) ----------
+function renderSetup() {
+  const c = st.data.cfg, T = st.data.tables.filter(t => t.active);
+  const link = new URL('stol.html?b=' + st.data.business.id, location.href).href;
+  $('#main').innerHTML = `
+  <div class="card"><h2>Odkaz na rezerváciu pre hostí</h2>
+    <p class="hint" style="margin-top:0">Dajte ho na web, Google, Instagram aj do správ. Hosť si vyberie počet osôb, deň a čas a stôl sa mu pridelí sám.</p>
+    <div class="wrapbtn"><input readonly value="${esc(link)}" style="flex:1;min-width:220px"><button class="btn ghost" id="cp">Kopírovať</button><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener" style="text-decoration:none">Otvoriť ↗</a></div></div>
+  <div class="card"><h2>Stoly</h2>
+    <div class="tbl" id="tbl"><div class="tr th"><span>Názov</span><span>Miest</span><span>Min. osôb</span><span>Časť</span><span></span></div>
+      ${T.map(t => trow(t)).join('')}</div>
+    <div class="wrapbtn" style="margin-top:10px"><button class="btn ghost sm" id="addT">+ Pridať stôl</button><button class="btn" id="saveT">Uložiť stoly</button></div>
+    <p class="hint">„Min. osôb“ zabráni, aby si dvojica zabrala veľký stôl. Systém vždy pridelí najmenší vhodný voľný stôl.</p></div>
+  <div class="card"><h2>Otváracie hodiny a pravidlá</h2>
+    <div class="hours">${DAYS.map((n, i) => { const h = c.hours[i + 1]; return `<div class="hr"><b>${n}</b><input type="time" data-h="${i + 1}" data-k="0" value="${h ? h[0] : ''}" ${h ? '' : 'disabled'}><input type="time" data-h="${i + 1}" data-k="1" value="${h ? h[1] : ''}" ${h ? '' : 'disabled'}><label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" data-closed="${i + 1}" ${h ? '' : 'checked'} style="width:auto"> zatvorené</label></div>`; }).join('')}</div>
+    <div class="two" style="margin-top:12px">
+      <label>Stôl pre malú skupinu (min)<input id="sD" type="number" min="30" step="15" value="${c.dur}"></label>
+      <label>Stôl pre veľkú skupinu (min)<input id="sDB" type="number" min="30" step="15" value="${c.dur_big}"></label>
+      <label>Veľká skupina od (osôb)<input id="sBF" type="number" min="2" value="${c.big_from}"></label>
+      <label>Online najviac osôb<input id="sMP" type="number" min="1" max="40" value="${c.max_party}"></label>
+      <label>Záloha od (osôb)<input id="sDF" type="number" min="1" value="${c.deposit_from}"></label>
+      <label>Záloha na osobu (€)<input id="sDE" type="number" min="0" value="${c.deposit_eur}"></label>
+      <label>Posledná rezervácia pred zatvorením (min)<input id="sLC" type="number" min="0" step="15" value="${c.last_before_close}"></label>
+      <label>Najskôr pred príchodom (min)<input id="sLM" type="number" min="0" step="15" value="${c.lead_min}"></label>
+      <label>Po koľkých „neprišli“ potvrdzujete ručne<input id="sNS" type="number" min="1" value="${c.noshow_limit}"></label>
+      <label>Dopredu najviac (dní)<input id="sDA" type="number" min="1" max="365" value="${c.days_ahead}"></label>
+    </div>
+    <label style="margin-top:10px">Poznámka pre hostí<input id="sNote" maxlength="200" value="${esc(c.note || '')}"></label>
+    <p class="err" id="serr"></p>
+    <button class="btn" id="saveS">Uložiť nastavenia</button></div>`;
+  $('#cp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast('Skopírované ✓'); } catch (e) { prompt('Skopírujte:', link); } });
+  $('#addT').addEventListener('click', () => { $('#tbl').insertAdjacentHTML('beforeend', trow({ name: String(T.length + 1), seats: 4, min_seats: 1, area: '' })); wireRows(); });
+  wireRows();
+  $('#saveT').addEventListener('click', async () => {
+    const rows = [...document.querySelectorAll('#tbl .tr:not(.th)')].map(r => ({ id: r.dataset.id ? +r.dataset.id : null, name: r.querySelector('[data-f=name]').value.trim(), seats: +r.querySelector('[data-f=seats]').value, min_seats: +r.querySelector('[data-f=min]').value || 1, area: r.querySelector('[data-f=area]').value.trim() }))
+      .filter(r => r.name && r.seats > 0);
+    const { error } = await sb.rpc('lp_rest_tables_save', { p_tables: rows });
+    if (error) { toast('Nepodarilo sa: ' + error.message); return; }
+    toast('Stoly uložené ✓'); load(true);
+  });
+  document.querySelectorAll('[data-closed]').forEach(cb => cb.addEventListener('change', () => document.querySelectorAll(`[data-h="${cb.dataset.closed}"]`).forEach(i => { i.disabled = cb.checked; if (!cb.checked && !i.value) i.value = i.dataset.k === '0' ? '11:00' : '22:00'; })));
+  $('#saveS').addEventListener('click', async () => {
+    const hours = {};
+    for (let i = 1; i <= 7; i++) { const cl = document.querySelector(`[data-closed="${i}"]`).checked; hours[i] = cl ? null : [document.querySelector(`[data-h="${i}"][data-k="0"]`).value, document.querySelector(`[data-h="${i}"][data-k="1"]`).value]; }
+    const n = id => Number($(id).value);
+    const cfg = { hours, dur: n('#sD'), dur_big: n('#sDB'), big_from: n('#sBF'), max_party: n('#sMP'), deposit_from: n('#sDF'), deposit_eur: n('#sDE'), last_before_close: n('#sLC'), lead_min: n('#sLM'), noshow_limit: n('#sNS'), days_ahead: n('#sDA'), note: $('#sNote').value.trim() };
+    if (Object.values(hours).some(h => h && (!h[0] || !h[1] || h[0] >= h[1]))) { $('#serr').textContent = 'Skontrolujte otváracie hodiny – zatvára sa neskôr, ako sa otvára.'; return; }
+    const { error } = await sb.rpc('lp_rest_settings_save', { p_cfg: cfg });
+    if (error) { $('#serr').textContent = 'Nepodarilo sa: ' + error.message; return; }
+    toast('Nastavenia uložené ✓'); load(true);
+  });
+}
+const trow = t => `<div class="tr" ${t.id ? `data-id="${t.id}"` : ''}><input data-f="name" value="${esc(t.name)}" maxlength="30"><input data-f="seats" type="number" min="1" max="40" value="${t.seats}"><input data-f="min" type="number" min="1" max="40" value="${t.min_seats || 1}"><input data-f="area" value="${esc(t.area || '')}" placeholder="napr. Terasa" maxlength="30"><button class="ib" data-del aria-label="Odstrániť stôl">✕</button></div>`;
+function wireRows() { document.querySelectorAll('#tbl [data-del]').forEach(b => { b.onclick = () => b.closest('.tr').remove(); }); }
+
+boot();
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>
