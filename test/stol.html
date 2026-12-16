@@ -71,16 +71,24 @@ textarea{min-height:70px;resize:vertical}
 .askf button{flex:none;border:0;border-radius:12px;padding:0 16px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:700}
 .hello{background:var(--soft);border-radius:var(--r);padding:12px 14px;font-size:14.5px;color:var(--muted);margin:-8px 0 4px}
 .map{margin-top:6px}
-.map .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:2px 0 10px}
-.map .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid}
-.map .plan{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.map .plan .lpplan{min-width:580px}
-.map .scrollhint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
-@media(min-width:600px){.map .scrollhint{display:none}}
-.map .pick{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:15px}
-.map .pick b{font-size:16px}
-.map .auto{white-space:nowrap;flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.map .mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.map .mhead p{margin:2px 0 10px;color:var(--muted);font-size:14px}
+.map .plan{position:relative;background:#2f3439;border-radius:22px;padding:4px;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 18px 40px -24px rgba(20,14,8,.55)}
+.map .plan .lpplan{min-width:var(--zw,560px);transition:min-width .25s}
+.map .zoom{display:flex;gap:6px}
+.map .zoom button{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+.map .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:10px 2px 0}
+.map .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.map .chosen{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:12px;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;background:#fff;transition:border-color .2s,background .2s}
+.map .chosen.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,#fff)}
+.map .chosen .num{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:18px;color:var(--muted)}
+.map .chosen.on .num{background:var(--brand);color:var(--brand-ink)}
+.map .chosen b{display:block;font-size:16px}
+.map .chosen span{font-size:13.5px;color:var(--muted)}
+.map .auto{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
 .map .auto[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+@media(min-width:600px){.map .zoom{display:none}.map .plan .lpplan{min-width:0}}
+@media(min-width:900px){.map{width:820px;margin-left:-130px}}
 footer{margin-top:34px;text-align:center;font-size:12.5px;color:#9aa1a9}
 footer a{color:inherit}
 </style>
@@ -109,11 +117,11 @@ footer a{color:inherit}
 
     <section id="form" hidden>
       <div class="map" id="map" hidden>
-        <h2>Vyberte si stôl</h2>
-        <div class="legend"><span><i style="background:color-mix(in srgb,var(--brand) 14%,#fff);border-color:var(--brand)"></i>voľný pre vás</span><span><i style="background:#eceef0;border-color:#c5c9ce"></i>obsadený</span><span><i style="background:#fff;border-color:#d5d9de;opacity:.6"></i>iný počet osôb</span></div>
+        <div class="mhead"><div><h2 style="margin-bottom:0">Vyberte si stôl</h2><p id="mapSub"></p></div>
+          <div class="zoom"><button type="button" id="zOut" aria-label="Oddialiť">−</button><button type="button" id="zIn" aria-label="Priblížiť">+</button></div></div>
         <div class="plan" id="plan"></div>
-        <p class="scrollhint">Plánik sa dá posúvať do strany.</p>
-        <div class="pick"><span id="pickTxt">Stôl vyberieme za vás – vždy ten najvhodnejší.</span><button type="button" class="auto" id="auto" aria-pressed="true">Vyberte za mňa</button></div>
+        <div class="legend"><span><i style="background:var(--brand)"></i>voľný pre vás</span><span><i style="background:#d5cec4"></i>obsadený</span><span><i style="background:#e4ded5;opacity:.6"></i>pre iný počet osôb</span></div>
+        <div class="chosen" id="chosen"><div class="num" id="chNum">?</div><div><b id="chTitle">Stôl vyberieme za vás</b><span id="chSub">Vždy ten najvhodnejší pre váš počet osôb.</span></div><button type="button" class="auto" id="auto" aria-pressed="true">Vyberte za mňa</button></div>
       </div>
       <h2>Na koho rezervujeme?</h2>
       <div class="sum" id="sum"></div>
@@ -249,26 +257,37 @@ footer a{color:inherit}
   }
 
   // ---------- výber stola na plániku ----------
+  let zoomW = 560;
   async function loadMap() {
     const on = cfg.map_enabled && Array.isArray(info.tables) && info.tables.length && window.LPPlan;
     $('#map').hidden = !on;
     if (!on) return;
-    $('#plan').innerHTML = '<div class="empty">Načítavam plánik…</div>';
     let f; try { f = await rpc('lp_rest_tables_free', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party }); } catch (e) { f = []; }
     const state = {}; (f || []).forEach(x => { state[x.id] = x.ok ? 'ok' : x.why === 'taken' ? 'taken' : 'off'; });
     if (table && state[table] !== 'ok') table = null;
+    const nOk = Object.values(state).filter(x => x === 'ok').length;
+    $('#mapSub').textContent = nOk ? `${nOk} ${nOk === 1 ? 'stôl je voľný' : nOk < 5 ? 'stoly sú voľné' : 'stolov je voľných'} pre ${party} ${osoby(party)} o ${time}` : `O ${time} je plánik plný – vyberieme vám najvhodnejší stôl.`;
+    let first = true;
     const draw = () => {
-      $('#plan').innerHTML = LPPlan.svg({ plan: cfg.plan, tables: info.tables, state, selected: table });
+      $('#plan').innerHTML = LPPlan.svg({ plan: cfg.plan, tables: info.tables, state, selected: table, intro: first });
+      first = false;
       const t = info.tables.find(x => x.id === table);
-      $('#pickTxt').innerHTML = t ? `Vybraný <b>stôl ${esc(t.name)}</b>${t.area ? ' · ' + esc(t.area) : ''} · ${t.seats} miest` : (Object.values(state).includes('ok') ? 'Ťuknite na zelený stôl, alebo ho vyberieme za vás.' : 'Na plániku teraz nie je voľný stôl, vyberieme vám najvhodnejší.');
-      $('#auto').setAttribute('aria-pressed', !table);
+      $('#chosen').classList.toggle('on', !!t);
+      $('#chNum').textContent = t ? t.name.slice(0, 3) : '?';
+      $('#chTitle').textContent = t ? (/^\d+$/.test(t.name) ? 'Stôl ' + t.name : t.name) : 'Stôl vyberieme za vás';
+      $('#chSub').textContent = t ? [t.area, t.seats + ' miest', t.shape === 'round' ? 'okrúhly stôl' : null].filter(Boolean).join(' · ') : 'Vždy ten najvhodnejší pre váš počet osôb.';
+      $('#auto').setAttribute('aria-pressed', !t);
+      $('#auto').textContent = t ? 'Zrušiť výber' : 'Vyberte za mňa';
       $('#plan').querySelectorAll('.tbl.ok').forEach(g => {
-        const pick = () => { table = +g.dataset.table; draw(); };
+        const pick = () => { table = table === +g.dataset.table ? null : +g.dataset.table; draw(); };
         g.addEventListener('click', pick); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
       });
     };
     draw();
     $('#auto').onclick = () => { table = null; draw(); };
+    const zoom = d => { zoomW = Math.max(360, Math.min(1100, zoomW + d)); $('#plan').style.setProperty('--zw', zoomW + 'px'); };
+    $('#zIn').onclick = () => zoom(160); $('#zOut').onclick = () => zoom(-160);
+    zoom(0);
   }
 
   const ERR = { contact: 'Napíšte meno a telefónne číslo (aspoň 9 číslic).', email: 'Skontrolujte e-mail.', taken: 'Tento čas sa práve obsadil. Vyberte, prosím, iný.',

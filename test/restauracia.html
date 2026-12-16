@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rezervácie">
 <link rel="manifest" href="restauracia.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="lp-version" content="t20261216104221">
+<meta name="lp-version" content="t20261216105047">
 <script src="update.js" defer></script>
 <style>
 :root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
@@ -74,7 +74,7 @@ main{padding:14px;max-width:1300px;margin:0 auto}
 .seg{display:inline-flex;background:#fff;border-radius:999px;padding:3px;gap:2px;margin-bottom:10px}
 .seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.mapbox{background:#fff;border-radius:var(--r);padding:10px;overflow-x:auto}
+.mapbox{background:#2f3439;border-radius:22px;padding:4px;overflow-x:auto;box-shadow:0 18px 40px -24px rgba(20,14,8,.5)}
 .mapbox .lpplan{min-width:700px}
 .maptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .maptools input[type=time]{width:auto}
@@ -323,23 +323,23 @@ function mapTime() {
   return '19:00';
 }
 function mapState(B) {
-  const [H, M] = mapTime().split(':').map(Number), T = H * 60 + M, state = {}, badge = {}, at = {};
+  const [H, M] = mapTime().split(':').map(Number), T = H * 60 + M, state = {}, badge = {}, at = {}, prog = {};
   for (const t of st.data.tables) {
     const L = B.filter(b => b.table_id === t.id && b.status !== 'no_show');
     const cur = L.find(b => mins(b.start) <= T && mins(b.end) > T);
-    if (cur) { at[t.id] = cur.id; state[t.id] = cur.status === 'completed' ? 'seated' : cur.status === 'pending' ? 'pending' : 'soon'; badge[t.id] = t.w >= 110 ? (cur.name || 'Hosť').split(' ')[0] + ' · ' + cur.party + ' · do ' + hm(cur.end) : (cur.name || 'Hosť').split(' ')[0] + ' · ' + cur.party; continue; }
+    if (cur) { at[t.id] = cur.id; if (cur.status === 'completed') prog[t.id] = (T - mins(cur.start)) / Math.max(1, mins(cur.end) - mins(cur.start)); state[t.id] = cur.status === 'completed' ? 'seated' : cur.status === 'pending' ? 'pending' : 'soon'; badge[t.id] = t.w >= 110 ? (cur.name || 'Hosť').split(' ')[0] + ' · do ' + hm(cur.end) : (cur.name || 'Hosť').split(' ')[0]; continue; }
     state[t.id] = 'free';
     const next = L.filter(b => mins(b.start) > T).sort((a, b) => mins(a.start) - mins(b.start))[0];
     if (next) badge[t.id] = (t.w >= 110 ? 'voľný do ' : 'do ') + hm(next.start);
   }
-  return { state, badge, at, T };
+  return { state, badge, at, T, prog };
 }
 function mapHtml(B) {
   const m = mapState(B);
   const free = Object.values(m.state).filter(x => x === 'free').length;
   return `<div class="maptools"><b>Stav o</b><input type="time" id="mapT" step="900" value="${mapTime()}"><button class="btn ghost sm" id="mapNow">Teraz</button><span class="hint" style="margin:0">${free} voľných stolov</span></div>
-    <div class="mapbox">${LPPlan.svg({ plan: st.data.cfg.plan, tables: st.data.tables.filter(t => t.active), state: m.state, badge: m.badge, clickAll: true })}</div>
-    <div class="legend"><span><i style="background:#fff;border-color:var(--brand)"></i>voľný</span><span><i style="background:#fff1d6;border-color:#d08a12"></i>rezervovaný, hostia ešte neprišli</span><span><i style="background:#fde4df;border-color:#c0563e"></i>sedia</span></div>
+    <div class="mapbox">${LPPlan.svg({ plan: st.data.cfg.plan, tables: st.data.tables.filter(t => t.active), state: m.state, badge: m.badge, progress: m.prog, clickAll: true })}</div>
+    <div class="legend"><span><i style="background:#fff;border-color:var(--brand)"></i>voľný</span><span><i style="background:#fff1d6;border-color:#d08a12"></i>rezervovaný, hostia ešte neprišli</span><span><i style="background:#fde4df;border-color:#c0563e"></i>sedia (krúžok = koľko času už uplynulo)</span></div>
     <p class="hint">Ťuknite na obsadený stôl a otvoríte rezerváciu. Ťuknite na voľný stôl a usadíte hostí alebo pridáte rezerváciu na zvolený čas.</p>`;
 }
 function wireMap(B) {
@@ -508,7 +508,7 @@ function renderSetup() {
   });
 }
 // ---------- editor plániku ----------
-const ZK = { window: 'Okno', bar: 'Bar', kitchen: 'Kuchyňa', room: 'Miestnosť', terrace: 'Terasa', entrance: 'Vchod', wc: 'WC', wall: 'Stena', label: 'Text' };
+const ZK = { window: 'Okno', bar: 'Bar', kitchen: 'Kuchyňa', room: 'Miestnosť', terrace: 'Terasa', entrance: 'Vchod', wc: 'WC', wall: 'Stena', plant: 'Rastlina', label: 'Text' };
 const snap = v => Math.round(v / 10) * 10;
 function planEditor() {
   const c = st.data.cfg;
@@ -572,8 +572,8 @@ function planEditor() {
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
   };
   document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.add, size = { window: [300, 14], wall: [200, 12], entrance: [110, 30], label: [160, 40], wc: [90, 90], bar: [180, 100], kitchen: [180, 160], room: [300, 200], terrace: [260, 300] }[k] || [150, 100];
-    ed.items.push({ k, x: 60, y: 60, w: size[0], h: size[1], label: ZK[k] === 'Miestnosť' ? 'Salónik' : ZK[k] === 'Stena' ? '' : ZK[k] });
+    const k = b.dataset.add, size = { window: [300, 14], wall: [200, 12], entrance: [110, 30], label: [160, 40], wc: [90, 90], bar: [180, 100], kitchen: [180, 160], room: [300, 200], terrace: [260, 300], plant: [40, 40] }[k] || [150, 100];
+    ed.items.push({ k, x: 60, y: 60, w: size[0], h: size[1], label: k === 'room' ? 'Salónik' : k === 'wall' || k === 'plant' ? '' : ZK[k] });
     ed.sel = { t: 'z', id: ed.items.length - 1 }; draw();
   }));
   $('#savePlan').addEventListener('click', async () => {
