@@ -146,11 +146,15 @@ label.check input{width:22px;height:22px;accent-color:var(--acc)}
 .card select{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#141414;padding:10px 16px;border-radius:12px;font-weight:600;z-index:20}
 @media(prefers-reduced-motion:no-preference){.fade{animation:f .22s ease}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
+.net{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:98;background:#b42318;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px -10px rgba(0,0,0,.4);max-width:calc(100vw - 24px)}
+.net[hidden]{display:none}.net button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}
+.net.ok{background:#1f7a4d}
 </style>
-<meta name="lp-version" content="202612160955">
+<meta name="lp-version" content="202612161246">
 <script src="update.js" defer></script>
 </head>
 <body>
+<div class="net" id="net" role="status" aria-live="polite" hidden></div>
 
 <section id="loginView" class="login hidden">
   <form id="loginForm" autocomplete="on">
@@ -201,7 +205,10 @@ label.check input{width:22px;height:22px;accent-color:var(--acc)}
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// knižnica z dvoch zdrojov: keď má jeden výpadok, appka sa načíta z druhého
+let createClient;
+try { ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2')); }
+catch (e) { ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')); }
 
 const SUPABASE_URL = 'https://cxgjwxajmnbvmojefxqz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
@@ -211,7 +218,13 @@ const DEMOS = {
   jakub: ['jakub@leskdetailing.test', 'Detail2026!'], martin: ['martin@leskdetailing.test', 'Detail2026!'],
 };
 const TZ = 'Europe/Prague';
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+// každá požiadavka má časový limit 15 s – zaseknuté spojenie (napr. po uspaní mobilu) nezamrazí appku
+const tfetch = (u, o = {}) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  if (o.signal) o.signal.addEventListener('abort', () => c.abort());
+  return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t));
+};
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: tfetch } });
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -278,12 +291,12 @@ async function loadAll() {
   st.staff = staff.data; st.services = services.data; st.bookings = bookings.data.filter(b => !(b.status === 'cancelled' && !b.service_id));
   const [wl, cs] = await Promise.all([
     sb.from('waitlist').select('id,staff_id,service_id,day,name,phone,status,created_at').in('status', ['waiting', 'contacted']).gte('day', dayKey(Date.now())).order('day'),
-    sb.from('customers').select('id,name,contact_phone,phone,notes,blocked,birthday').order('id', { ascending: false }).limit(1500),
+    sb.from('customers').select('id,name,contact_phone,phone,email,notes,blocked,birthday').order('id', { ascending: false }).limit(1500),
   ]);
   st.waitlist = wl.error ? [] : wl.data; st.customers = cs.error ? [] : cs.data;
   if (isOwner()) {
     st._ownerLoad = await Promise.all([
-      sb.from('businesses').select('id,name,address,phone,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits,loyalty_enabled,points_per_eur,ref_bonus,double_days,birthday_bonus,business_type,plan,addons,google_review_url,winback_weeks,lastminute_discount').eq('id', st.biz.id).single(),
+      sb.from('businesses').select('id,name,address,phone,email,opening_hours,description,ai_rules,communication_tone,telegram_chat_id,brand_color,is_demo,require_approval,max_future_bookings,trusted_after_visits,loyalty_enabled,points_per_eur,ref_bonus,double_days,birthday_bonus,business_type,plan,addons,google_review_url,winback_weeks,lastminute_discount').eq('id', st.biz.id).single(),
       sb.from('knowledge_base').select('id,question,answer').order('id'),
       sb.from('loyalty_rewards').select('id,name,description,points,active').order('points'),
       sb.from('offers').select('id,title,body,valid_until,active').order('id', { ascending: false }),
@@ -302,6 +315,7 @@ async function start() {
   const { data: me, error } = await sb.from('staff').select('id,name,role,color,business_id,businesses(id,name,business_type,brand_color,opening_hours,plan,addons)').eq('user_id', session.user.id).maybeSingle();
   if (error || !me) { await sb.auth.signOut(); showLogin(); $('#loginErr').textContent = 'Tento účet nie je priradený k žiadnej firme.'; return; }
   st.me = me; st.biz = me.businesses;
+  if (st.biz && st.biz.business_type === 'restaurant') { location.replace('restauracia.html'); return; }
   if (st.biz.brand_color) document.documentElement.style.setProperty('--acc', st.biz.brand_color);
   $('#bizName').textContent = st.biz.name; $('#bizType').textContent = isOwner() ? 'Šéf · LeadPilot' : 'Tím · LeadPilot';
   $('#meName').textContent = me.name + (isOwner() ? ' · šéf' : ''); $('#meDot').style.background = me.color || 'var(--acc)';
@@ -312,11 +326,59 @@ async function start() {
   setInterval(() => { if (!document.hidden && !st.busy) refresh(true); }, 60000);
 }
 
-async function refresh(quiet) {
-  if (!quiet) setStatus('Načítavam…');
-  try { await loadAll(); setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.22'); render(); }
-  catch (e) { setStatus('Nepodarilo sa načítať dáta: ' + (e.message || e)); }
+// ---------- spoľahlivosť: výpadky, uspaný mobil, rozpísané formuláre ----------
+let refreshing = null, lastOk = 0, fails = 0, retryT = 0, netOkT = 0, dirty = false;
+document.addEventListener('input', e => { if (e.target.closest('form')) dirty = true; });
+const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !a.readOnly; };
+// tiché obnovenie neprekreslí obrazovku, keď je otvorený formulár alebo sa do niečoho píše
+const canRender = () => !st.form && !st.confirm && !dirty && !typing() && !st.busy;
+function net(ok, msg) {
+  const el = $('#net'); if (!el) return;
+  if (ok) {
+    if (el.hidden || el.classList.contains('ok')) return;
+    el.className = 'net ok'; el.textContent = 'Spojenie obnovené ✓'; clearTimeout(netOkT); netOkT = setTimeout(() => { el.hidden = true; }, 1800); return;
+  }
+  el.hidden = false; el.className = 'net';
+  el.innerHTML = `<span>${esc(msg || 'Bez spojenia – skúšam znova…')}</span><button type="button">Obnoviť</button>`;
+  el.querySelector('button').onclick = () => (msg && /pokazilo/.test(msg)) ? location.reload() : refresh(false);
 }
+function refresh(quiet) { if (!refreshing) refreshing = doRefresh(quiet).finally(() => { refreshing = null; }); return refreshing; }
+async function doRefresh(quiet) {
+  if (!quiet) setStatus('Načítavam…');
+  try {
+    try { await loadAll(); }
+    catch (e) {
+      // vypršané prihlásenie po uspaní mobilu → potichu obnoviť a skúsiť znova
+      if (!/jwt|token|401/i.test(String(e && e.message || e))) throw e;
+      const r = await sb.auth.refreshSession().then(x => x, x => ({ error: x }));
+      if (r.error && /refresh|invalid|expired|not found/i.test(String(r.error.message))) { showLogin(); $('#loginErr').textContent = 'Prihlásenie vypršalo, prihláste sa znova.'; return; }
+      await loadAll();
+    }
+    fails = 0; lastOk = Date.now(); clearTimeout(retryT); net(true);
+    setStatus('Aktualizované ' + fmtTime(Date.now()) + ' · verzia 3.23');
+    if (!quiet || canRender()) render();
+  } catch (e) {
+    fails++; net(false);
+    setStatus('Nepodarilo sa načítať dáta – skúšam znova…');
+    clearTimeout(retryT); retryT = setTimeout(() => refresh(true), Math.min(60000, 4000 * fails));
+  }
+}
+const wake = () => {
+  if (document.hidden) { sb.auth.stopAutoRefresh(); return; }
+  sb.auth.startAutoRefresh();
+  if (st.me && !st.busy) { refresh(true); syncPush(); }
+};
+addEventListener('pageshow', e => { if (e.persisted) wake(); });
+addEventListener('online', () => { if (st.me) refresh(true); });
+addEventListener('offline', () => net(false, 'Bez internetu – dáta sa obnovia, keď sa pripojíte'));
+// strážca: 3 min bez čerstvých dát = pás; 10 min (a nič sa nepíše) = appka sa sama znova načíta
+setInterval(() => {
+  if (document.hidden || !st.me || !lastOk) return;
+  const age = Date.now() - lastOk;
+  if (age > 10 * 60000 && canRender()) location.reload();
+  else if (age > 3 * 60000) net(false);
+}, 30000);
+addEventListener('error', e => { if (e.filename && e.filename.includes(location.host)) net(false, 'Niečo sa pokazilo – ťuknite Obnoviť'); });
 
 // ---------- pomocné ----------
 const svc = id => st.services.find(s => s.id === id) || {};
@@ -530,6 +592,7 @@ function viewZakaznici() {
       <div class="note">${tel ? `<a href="${esc(telHref(tel))}">📞 ${esc(tel)}</a>` : 'telefón nevieme'}</div>
       ${(() => { const full = (st.customers || []).find(x => x.id === st.cust) || c; return `<form class="card" data-form="note" data-id="${st.cust}" style="margin-top:12px"><label>📝 Poznámka (vidíš len ty a tím)<textarea name="notes" rows="2" placeholder="napr. fade 2 mm, kávu bez cukru">${esc(full.notes || '')}</textarea></label><button class="btn sm acc">Uložiť poznámku</button></form>
       <form class="card bar2" data-form="bday" data-id="${st.cust}" style="align-items:end"><label style="flex:1">🎂 Narodeniny (body na narodeniny)<input name="birthday" type="date" value="${esc(full.birthday || '')}"></label><button class="btn sm">Uložiť</button></form>
+      <form class="card bar2" data-form="cemail" data-id="${st.cust}" style="align-items:end"><label style="flex:1">✉️ E-mail (potvrdenia a pripomienky)<input name="email" type="email" inputmode="email" value="${esc(full.email || '')}" placeholder="nepovinné"></label><button class="btn sm">Uložiť</button></form>
       <div class="bar2" style="margin-top:10px"><button class="btn sm acc" data-act="portal" data-id="${st.cust}">📲 Účet zákazníka – poslať odkaz</button></div>
       ${st.custLoy ? `<div class="card"><b>🎁 ${st.custLoy.balance} ${st.custLoy.balance === 1 ? 'bod' : st.custLoy.balance >= 2 && st.custLoy.balance <= 4 ? 'body' : 'bodov'}</b><div class="note">získal ${st.custLoy.earned} · minul ${st.custLoy.spent}${st.custLoy.referrals ? ' · priviedol kamarátov: ' + st.custLoy.referrals : ''}</div>
         ${(st.custLoy.vouchers || []).map(v => `<div class="bar2" style="align-items:center;margin:0"><span>🎟️ ${esc(v.name)} · <b style="letter-spacing:.12em">${esc(v.code)}</b></span><button class="btn sm acc" data-act="use-voucher" data-code="${esc(v.code)}">Uplatniť</button></div>`).join('')}
@@ -620,6 +683,7 @@ function viewFirma() {
     <label>Názov<input name="name" value="${esc(b.name)}" required></label>
     <label>Adresa<input name="address" value="${esc(b.address)}"></label>
     <label>Telefón<input name="phone" value="${esc(b.phone)}"></label>
+    <label>E-mail firmy <small style="font-weight:500;opacity:.7">(sem prídu odpovede zákazníkov na potvrdenia e-mailom)</small><input name="email" type="email" inputmode="email" value="${esc(b.email)}" placeholder="napr. info@vasafirma.sk"></label>
     <label>Otváracie hodiny (AI podľa nich rezervuje)<textarea name="opening_hours" rows="2">${esc(b.opening_hours)}</textarea></label>
     <label>Popis firmy pre AI<textarea name="description" rows="3">${esc(b.description)}</textarea></label>
     <label>Pravidlá pre AI (čo má a nemá robiť)<textarea name="ai_rules" rows="3">${esc(b.ai_rules)}</textarea></label>
@@ -763,13 +827,14 @@ function viewForm() {
       <datalist id="custlist">${(st.customers || []).filter(c => c.name).slice(0, 400).map(c => `<option value="${esc(c.name)}">${esc(c.contact_phone || '')}</option>`).join('')}</datalist>
       <div class="two"><label>Meno zákazníka<input name="name" list="custlist" required autocomplete="off"></label>
       <label>Telefón<input name="phone" type="tel" inputmode="tel" placeholder="+420 …"></label></div>
+      <label>E-mail zákazníka <small style="font-weight:500;opacity:.7">(nepovinné – príde mu potvrdenie a pripomienka)</small><input name="email" type="email" inputmode="email" autocomplete="off" placeholder="napr. jan@gmail.com"></label>
       <label>Služba<select name="service" required>${st.services.map(x => `<option value="${x.id}">${esc(x.name)} · ${esc(x.duration_minutes)} min · ${esc(eur(x.price_from))}</option>`).join('')}</select></label>
       ${staffSel.length > 1 ? `<label>${staffWord() === 'barber' ? 'Barber' : 'Kto'}<select name="staff">${staffSel.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>` : `<input type="hidden" name="staff" value="${staffSel[0] ? staffSel[0].id : 0}">`}
       <div class="two"><label>Dátum<input name="day" type="date" value="${dflt}" required></label><label>Čas<input name="time" type="time" step="900" value="${tm}" required></label></div>
       ${repeat}
       <label>Poznámka k termínu<input name="note" placeholder="nepovinné"></label>
       <button class="btn acc">Uložiť rezerváciu</button>
-      <p class="note">Ručne zapísané rezervácie neposielajú notifikáciu – vieš o nich.</p>
+      <p class="note">Tebe ani tímu notifikácia nepríde – vieš o nej. Ak vyplníš e-mail, zákazníkovi príde potvrdenie a deň vopred pripomienka.</p>
     </form>`;
   return `<div style="margin-top:14px"><button class="btn sm" data-act="form-cancel">← Späť</button></div><h2>Blokovať čas</h2>
     <form class="card" data-form="block">
@@ -785,6 +850,7 @@ function viewForm() {
 }
 
 function render() {
+  dirty = false;
   renderTabs();
   if (st.form) { $('#view').innerHTML = viewForm(); return; }
   const v = { dnes: viewDnes, kalendar: viewKalendar, trzba: viewTrzba, zakaznici: viewZakaznici, tim: viewTim, firma: viewFirma }[st.tab] || viewDnes;
@@ -875,6 +941,10 @@ document.addEventListener('submit', async e => {
       const { error } = await sb.rpc('lp_set_customer_birthday', { p_customer: id, p_date: v.birthday || null });
       ok = await rpcErr(error, v.birthday ? 'Narodeniny uložené 🎂' : 'Narodeniny zmazané');
       if (ok) { const cu = (st.customers || []).find(x => x.id === id); if (cu) cu.birthday = v.birthday || null; ok = false; }
+    } else if (kind === 'cemail') {
+      const { data: r, error } = await sb.rpc('lp_set_customer_email', { p_customer: id, p_email: v.email || '' });
+      if (!error && r === 'email') { toast('Skontroluj e-mail'); ok = false; }
+      else { ok = await rpcErr(error, v.email ? 'E-mail uložený ✓' : 'E-mail zmazaný'); if (ok) { const cu = (st.customers || []).find(x => x.id === id); if (cu) cu.email = (v.email || '').trim().toLowerCase() || null; ok = false; } }
     } else if (kind === 'note') {
       const { error } = await sb.rpc('lp_set_customer_note', { p_customer: id, p_note: v.notes || '' });
       ok = await rpcErr(error, 'Poznámka uložená ✓');
@@ -882,7 +952,7 @@ document.addEventListener('submit', async e => {
       const { error } = await sb.from('staff').update({ bio: v.bio || null }).eq('id', id);
       ok = await rpcErr(error, 'Popis uložený ✓'); if (ok) st.bioFor = null;
     } else if (kind === 'biz') {
-      const { error } = await sb.from('businesses').update({ ...v, telegram_chat_id: v.telegram_chat_id || null, require_approval: !!v.require_approval, max_future_bookings: Math.max(1, Number(v.max_future_bookings) || 2), trusted_after_visits: Math.max(0, Number(v.trusted_after_visits) || 0) }).eq('id', st.biz.id);
+      const { error } = await sb.from('businesses').update({ ...v, email: (v.email || '').trim() || null, telegram_chat_id: v.telegram_chat_id || null, require_approval: !!v.require_approval, max_future_bookings: Math.max(1, Number(v.max_future_bookings) || 2), trusted_after_visits: Math.max(0, Number(v.trusted_after_visits) || 0) }).eq('id', st.biz.id);
       ok = await rpcErr(error, 'Uložené ✓');
       if (ok) { st.biz.name = v.name; $('#bizName').textContent = v.name; document.documentElement.style.setProperty('--acc', v.brand_color); }
     } else if (kind === 'svc') {
@@ -1084,19 +1154,24 @@ function pushCard() {
 
 // ---------- ručná rezervácia a blokovanie ----------
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
-async function findOrCreateCustomer(name, phone) {
-  const key = phoneKey(phone);
+async function findOrCreateCustomer(name, phone, email) {
+  const key = phoneKey(phone), em = (email || '').trim().toLowerCase() || null;
   let c = key ? (st.customers || []).find(x => phoneKey(x.contact_phone || x.phone) === key) : null;
   if (!c && !key) c = (st.customers || []).find(x => (x.name || '').trim().toLowerCase() === name.trim().toLowerCase());
-  if (c) return c.id;
-  const { data, error } = await sb.from('customers').insert({ business_id: st.biz.id, name: name.trim(), contact_phone: phone || null, phone: phone ? phone.trim() : 'app-' + Date.now() }).select('id').single();
+  if (c) {
+    // e-mail doplnený pri rezervácii sa uloží k zákazníkovi (potvrdenia a pripomienky)
+    if (em && em !== (c.email || '').toLowerCase()) { await sb.rpc('lp_set_customer_email', { p_customer: c.id, p_email: em }); c.email = em; }
+    return c.id;
+  }
+  const { data, error } = await sb.from('customers').insert({ business_id: st.biz.id, name: name.trim(), contact_phone: phone || null, phone: phone ? phone.trim() : 'app-' + Date.now(), email: em }).select('id').single();
   if (error) throw error;
   return data.id;
 }
 async function saveBooking(v) {
   try {
     const sv = st.services.find(x => x.id === Number(v.service)); if (!sv) throw new Error('Vyber službu');
-    const cid = await findOrCreateCustomer(v.name, v.phone);
+    if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email.trim())) throw new Error('Skontroluj e-mail zákazníka');
+    const cid = await findOrCreateCustomer(v.name, v.phone, v.email);
     const n = Number(v.repeat) ? Math.min(26, Math.max(2, Number(v.times) || 2)) : 1, step = Number(v.repeat) || 0;
     let okN = 0; const skipped = [];
     for (let i = 0; i < n; i++) {
@@ -1185,9 +1260,10 @@ document.addEventListener('change', e => {
   const n = e.target.closest('form[data-form=booking] input[name=name]'); if (!n) return;
   const c = (st.customers || []).find(x => (x.name || '') === n.value); const ph = n.form.phone;
   if (c && ph && !ph.value) ph.value = c.contact_phone || (c.phone && !/^(chat|app|demo)-/.test(c.phone) ? c.phone : '');
+  const em = n.form.email; if (c && em && !em.value && c.email) em.value = c.email;
 });
 document.addEventListener('keydown', e => { const t = e.target.closest('[data-cust]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openCustomer(Number(t.dataset.cust)); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && st.me && !st.busy) { refresh(true); syncPush(); } });
+document.addEventListener('visibilitychange', wake);
 
 (async () => {
   const key = new URLSearchParams(location.search).get('demo');

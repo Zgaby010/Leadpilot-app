@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
     const { data: sec } = await sb.rpc("lp_push_secrets");
     if (!sec || req.headers.get("x-hook") !== sec.push_hook) return new Response("unauthorized", { status: 401 });
     const { booking_id, kind, old_start } = await req.json();
-    const { data: b } = await sb.from("bookings").select("id,business_id,customer_id,service_id,staff_id,table_id,start_at,end_at,status,party_size,vehicle,deposit_status").eq("id", booking_id).single();
+    const { data: b } = await sb.from("bookings").select("*").eq("id", booking_id).single();
     if (!b?.customer_id) return new Response("no booking");
     const { data: c } = await sb.from("customers").select("name,email,portal_token").eq("id", b.customer_id).single();
     const to = (c?.email || "").trim();
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     const { error: dup } = await sb.from("email_log").insert({ booking_id: b.id, kind: key, to_email: to });
     if (dup) return new Response("already sent");
 
-    const { data: z } = await sb.from("businesses").select("id,name,address,phone,email,business_type,brand_color,rest_settings").eq("id", b.business_id).single();
+    const { data: z } = await sb.from("businesses").select("*").eq("id", b.business_id).single();
     const rest = z?.business_type === "restaurant";
     const [svc, st, tb] = await Promise.all([
       b.service_id ? sb.from("services").select("name").eq("id", b.service_id).maybeSingle() : Promise.resolve({ data: null }),
