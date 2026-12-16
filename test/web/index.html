@@ -320,6 +320,9 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
 .sv .meta{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:650}
 .sv .meta .go{color:var(--cobalt)}
 .sv .meta .price{color:var(--muted);font-weight:500}
+.sv.wide{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:18px}
+.sv.wide h3,.sv.wide p{margin:0}.sv.wide .meta{margin:0;padding:0}
+@media(max-width:560px){.sv.wide{display:flex}}
 .sv .tag{position:absolute;top:18px;right:18px;font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--mint-soft);color:#08744f}
 .sv .tag.soon{background:#fff3d6;color:#8a5a00}
 .sv.dim{background:var(--mist);border-style:dashed}
@@ -363,7 +366,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <a class="btn primary" href="../chat.html?b=3" target="_blank" rel="noopener">Vyskúšať si rezerváciu</a>
         <a class="btn ghost" href="#kontakt">Chcem to pre svoju firmu</a>
       </div>
-      <p class="fit">Pre barbershopy, detailing, salóny, chaty a ďalšie prevádzky na Slovensku a v Česku.</p>
+      <p class="fit">Pre barbershopy, reštaurácie, detailing, salóny, chaty a ďalšie prevádzky na Slovensku a v Česku.</p>
     </div>
     <div class="stage" aria-label="Ukážka: zákazník si večer cez chat zarezervuje strih a majiteľovi príde upozornenie">
       <div class="phone">
@@ -400,10 +403,11 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
     <div class="svc">
       <a class="sv" href="../barber.html"><span class="ico" aria-hidden="true">💈</span><h3>Barbershopy</h3><p>Zákazník si vyberie barbera aj čas, šéf vidí celý tím a tržbu. Vernostné body, fotky strihov, appka vo vašich farbách.</p><span class="meta"><span class="go">Prečítať si viac →</span><span class="price">od 69 € / mes</span></span></a>
       <a class="sv" href="../detailing.html"><span class="ico" aria-hidden="true">🚗</span><h3>Detailing a autoservisy</h3><p>Objednávka sa spýta na auto, nepustí dve autá na jeden čas a vy máte ruky voľné na prácu.</p><span class="meta"><span class="go">Prečítať si viac →</span><span class="price">Ukážka naživo</span></span></a>
+      <a class="sv" href="https://zgaby010.github.io/Leadpilot-app/test/test/stol.html?b=108" target="_blank" rel="noopener"><span class="tag">nové</span><span class="ico" aria-hidden="true">🍽️</span><h3>Reštaurácie</h3><p>Hosť si vyberie stôl na plániku vašej reštaurácie, počet osôb aj dĺžku návštevy. Obsluha vidí celú sálu v mobile.</p><span class="meta"><span class="go">Vyskúšať naživo ↗</span><span class="price">plánik stolov</span></span></a>
       <a class="sv" href="../chaty.html"><span class="tag">nové</span><span class="ico" aria-hidden="true">🏡</span><h3>Chaty a chalupy</h3><p>Rezervácie bez provízie, záloha pri rezervácii, jeden kalendár s Bookingom aj Airbnb a appka chaty pre hosťa.</p><span class="meta"><span class="go">Prečítať si viac →</span><span class="price">od 49 € / mes</span></span></a>
       <a class="sv" href="#kontakt"><span class="ico" aria-hidden="true">💅</span><h3>Kozmetika a salóny</h3><p>Dlhšie služby, stále klientky, poznámky a fotky výsledku. Ukážku pripravíme s vaším cenníkom.</p><span class="meta"><span class="go">Chcem ukážku →</span></span></a>
       <div class="sv dim"><span class="tag soon">pripravujeme</span><span class="ico" aria-hidden="true">🏕️</span><h3>Výjazdy, kurzy a akcie</h3><p>Rezervácia miesta na akcii s kapacitou, údaje účastníkov a čakací zoznam.</p><span class="meta"><a class="go" href="#kontakt" style="text-decoration:none">Ozvite sa →</a></span></div>
-      <a class="sv" href="#kontakt"><span class="ico" aria-hidden="true">✨</span><h3>Niečo iné?</h3><p>Fitness, fyzio, jazyková škola či čokoľvek s rezerváciami. Povedzte, ako to u vás funguje, a postavíme to.</p><span class="meta"><span class="go">Napíšte nám →</span></span></a>
+      <a class="sv wide" href="#kontakt"><span class="ico" aria-hidden="true">✨</span><span><h3>Niečo iné?</h3><p>Fitness, fyzio, jazyková škola či čokoľvek s rezerváciami. Povedzte, ako to u vás funguje, a postavíme to.</p></span><span class="meta"><span class="go">Napíšte nám →</span></span></a>
     </div>
     <p class="svc-more">Chcete si všetko rovno vyskúšať? <a href="../demo.html">Všetky živé ukážky →</a></p>
   </div>
@@ -444,6 +448,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
     <p class="sub">Jeden systém, ale každá prevádzka ho dostane po svojom: vaše služby, vaši ľudia, vaše hodiny a váš tón.</p>
     <div class="tabs" role="tablist" aria-label="Obor">
       <button role="tab" aria-selected="true" aria-controls="seg" data-seg="barber">Barbershop</button>
+      <button role="tab" aria-selected="false" aria-controls="seg" data-seg="rest">Reštaurácie</button>
       <button role="tab" aria-selected="false" aria-controls="seg" data-seg="detail">Detailing a autoservis</button>
       <button role="tab" aria-selected="false" aria-controls="seg" data-seg="beauty">Kozmetika a salóny</button>
       <button role="tab" aria-selected="false" aria-controls="seg" data-seg="chaty">Chaty a chalupy</button>
@@ -561,15 +566,20 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
           <div><b>Opakované termíny a blokovanie času</b><span>Stály zákazník na mesiace dopredu, dovolenka jedným ťuknutím.</span></div>
           <div><b>Ochrana pred zneužitím</b><span>Limit termínov na číslo, poplach pri podozrivom nápore, blokovanie.</span></div>
           <div><b>QR plagát a nálepky</b><span>Vytlačíte, nalepíte k pokladni a zákazníci sa objednávajú sami.</span></div>
+          <div><b>Potvrdenia a pripomienky e-mailom</b><span>Hneď po rezervácii, pri zmene aj deň pred termínom. S tlačidlom do kalendára.</span></div>
+          <div><b>Žiadosť o Google recenziu</b><span>Po návšteve, keď je zákazník najspokojnejší.</span></div>
+          <div><b>„Chýbaš nám“ a last-minute ponuky</b><span>Pripomienka tým, čo dlho neprišli, a ponuka na termín, ktorý sa práve uvoľnil.</span></div>
+          <div><b>Rezervácia stolov s plánikom</b><span>Pre reštaurácie: hosť si vyberie stôl, obsluha vidí celú sálu.</span></div>
+          <div><b>Spoľahlivosť</b><span>Funguje aj pri slabom signáli a server stráži výpadky každých 5 minút.</span></div>
         </div>
       </div>
       <div>
         <h3><span class="dot amber"></span>Pripravujeme</h3>
         <div class="flist soonl">
           <div><b>WhatsApp a Instagram</b><span>Odpovede tam, kde vám zákazníci píšu najčastejšie.</span></div>
-          <div><b>SMS a e-mailové pripomienky</b><span>Deň pred termínom, aby nikto nezabudol.</span></div>
+          <div><b>SMS pripomienky</b><span>Deň pred termínom, aj pre tých, čo nemajú e-mail.</span></div>
           <div><b>Zálohy kartou</b><span>Pri vybraných službách proti tým, čo neprídu.</span></div>
-          <div><b>Žiadosť o Google recenziu</b><span>Po návšteve, keď je zákazník najspokojnejší.</span></div>
+          <div><b>Čakačka a spájanie stolov</b><span>Pre reštaurácie: hostia z ulice v poradí a veľké skupiny na spojených stoloch.</span></div>
           <div><b>Ranný prehľad dňa</b><span>Ráno v mobile, kto dnes príde a aká bola včerajšia tržba.</span></div>
           <div><b>AI na telefóne</b><span>Zdvihne hovor, keď vy nemôžete.</span></div>
         </div>
@@ -612,7 +622,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <ul>
           <li>AI asistent a rezervácie 24/7</li>
           <li>Appka pre vás: kalendár, zákazníci, štatistiky</li>
-          <li>Upozornenia do mobilu a pripomienky deň vopred</li>
+          <li>Upozornenia do mobilu, potvrdenia a pripomienky e-mailom</li>
           <li>QR plagát a rezervačná bublina na váš web</li>
           <li>1 človek v appke</li>
           <li class="plus">Vernostný program za 29 € mesačne</li>
@@ -648,7 +658,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
           <li>„Chýbaš nám“ a report, čo vám LeadPilot zarobil</li>
           <li>Last-minute ponuky na voľné termíny</li>
           <li>Mesačné doladenie s nami</li>
-          <li class="plus">Pripravujeme: SMS a e-maily (300 SMS), kampane, vlastná adresa</li>
+          <li class="plus">Pripravujeme: SMS (300 SMS v cene), kampane, vlastná adresa</li>
         </ul>
         <a class="btn ghost" href="#kontakt" data-plan="premium">Chcem Premium</a>
       </div>
@@ -823,6 +833,9 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
     barber: { more: '../barber.html', h: 'Barbershop so šéfom a tímom', p: 'Zákazník si vyberie barbera aj čas, šéf vidí celý tím a každý barber svoje termíny a tržbu.',
       l: ['Výber barbera alebo „ktokoľvek voľný“', 'Tržba po barberoch a štatistiky tímu', 'Fotky strihov v histórii zákazníka', 'Body, odmeny a „priveď kamaráta“', 'QR plagát k pokladni a nálepky na zrkadlo'],
       t: [['Rezervácia ako zákazník', 'chat demo barbershopu', '../chat.html?b=3'], ['Appka šéfa', 'prihlási sa ako Marek', '../?demo=marek'], ['Appka barbera', 'prihlási sa ako Filip', '../?demo=filip'], ['Appka zákazníka', 'body, odmeny a história', '../ucet.html?t=4ca63161608952430e8aa999fc5749e4']] },
+    rest: { h: 'Reštaurácie a kaviarne', p: 'Hosť si stôl rezervuje sám, kedykoľvek. Vyberie si počet osôb, dĺžku návštevy a pri zapnutom plániku aj konkrétny stôl – pri okne, na terase alebo v salóniku.',
+      l: ['Plánik vašej reštaurácie – hosť si vyberie stôl ako sedadlo na štadióne', 'Počet osôb, dĺžka návštevy a len skutočne voľné časy', 'Appka pre obsluhu: plánik sály, časová os, hostia bez rezervácie', 'Záloha pri veľkých skupinách a ochrana proti „neprišli“', 'Potvrdenie a pripomienka e-mailom, AI odpovie na menu a parkovanie'],
+      t: [['Rezervácia stola', 'hosť si vyberie stôl na plániku', 'https://zgaby010.github.io/Leadpilot-app/test/test/stol.html?b=108'], ['Appka šéfa', 'plánik, zoznam a nastavenia', 'https://zgaby010.github.io/Leadpilot-app/test/test/restauracia.html?demo=planik'], ['Appka obsluhy', 'čo vidí čašníčka', 'https://zgaby010.github.io/Leadpilot-app/test/test/restauracia.html?demo=planik-lucia']] },
     detail: { more: '../detailing.html', h: 'Detailing a autoservis', p: 'Rezervácia sa pýta, aké auto príde, a systém nepustí dve autá na jeden čas. Ideálne, keď robíte sám a máte ruky v pene.',
       l: ['Otázka na auto pri rezervácii', 'Prestávka medzi službami na prípravu', 'Fotky auta a poznámka k zákazníkovi', 'Opakované termíny pre stálych klientov', 'Upozornenie do mobilu pri každej objednávke'],
       t: [['Objednávka ako zákazník', 'chat demo detailingu', '../chat.html?b=4'], ['Appka majiteľa', 'prihlási sa ako Jakub', '../?demo=jakub'], ['Appka zákazníka', 'história áut a fotky', '../ucet.html?t=a82d12b9221074f7ada4344e2053b165']] },
