@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rezervácie">
 <link rel="manifest" href="restauracia.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="lp-version" content="t20261216104210">
+<meta name="lp-version" content="t20261216104221">
 <script src="update.js" defer></script>
 <style>
 :root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
@@ -120,7 +120,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px
   <label>Heslo<input id="password" type="password" autocomplete="current-password" required></label>
   <p class="err" id="lerr"></p>
   <button class="btn" type="submit">Prihlásiť sa</button>
-  <div class="wrapbtn"><button type="button" class="btn ghost sm" data-demo="pavol">Ukážka: šéf Pavol</button><button type="button" class="btn ghost sm" data-demo="lucia">Ukážka: čašníčka Lucia</button></div>
+  <div class="wrapbtn"><button type="button" class="btn ghost sm" data-demo="pavol">Ukážka: šéf Pavol</button><button type="button" class="btn ghost sm" data-demo="lucia">Ukážka: čašníčka Lucia</button><button type="button" class="btn ghost sm" data-demo="planik">Ukážka s plánikom: šéf</button></div>
 </form>
 
 <div id="app" hidden>
@@ -152,7 +152,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
-const DEMOS = { pavol: ['pavol@bistrolipa.test', 'Barber2026!'], lucia: ['lucia@bistrolipa.test', 'Barber2026!'] };
+const DEMOS = { pavol: ['pavol@bistrolipa.test', 'Barber2026!'], lucia: ['lucia@bistrolipa.test', 'Barber2026!'], planik: ['planik@bistrolipa.test', 'Barber2026!'], 'planik-lucia': ['lucia.planik@bistrolipa.test', 'Barber2026!'] };
 const TZ = 'Europe/Prague';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 const $ = s => document.querySelector(s);
