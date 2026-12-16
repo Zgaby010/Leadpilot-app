@@ -893,8 +893,8 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
   planSel.addEventListener('change', syncNote);
 
   // lead form
-  const URL_ = 'https://cxgjwxajmnbvmojefxqz.supabase.co/rest/v1/rpc/lp_web_signup';
-  const KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
+  const URL_ = 'https://dwthyhgwpcqrsyrshini.supabase.co/rest/v1/rpc/lp_web_signup';
+  const KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
   const f = $('#lead'), msg = $('#msg'), btn = $('#send');
   const ERR = { name: 'Doplňte prosím meno.', contact: 'Nechajte nám telefón alebo e-mail, aby sme sa vám vedeli ozvať.', email: 'E-mail nemá správny tvar.', phone: 'Telefónne číslo nemá správny tvar.', busy: 'Práve je tu veľa správ. Skúste to o chvíľu alebo nám zavolajte.' };
   const fail = t => { msg.className = 'msg err'; msg.textContent = t; };
@@ -919,5 +919,5 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
   });
 })();
 </script>
-</body>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
 </html>
