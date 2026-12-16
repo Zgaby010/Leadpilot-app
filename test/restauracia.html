@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rezervácie">
 <link rel="manifest" href="restauracia.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="lp-version" content="t20261216105047">
+<meta name="lp-version" content="t20261216105922">
 <script src="update.js" defer></script>
 <style>
 :root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
@@ -473,6 +473,7 @@ function renderSetup() {
       <label>Stôl pre malú skupinu (min)<input id="sD" type="number" min="30" step="15" value="${c.dur}"></label>
       <label>Stôl pre veľkú skupinu (min)<input id="sDB" type="number" min="30" step="15" value="${c.dur_big}"></label>
       <label>Veľká skupina od (osôb)<input id="sBF" type="number" min="2" value="${c.big_from}"></label>
+      <label>Hosť si môže zvoliť najviac<select id="sMD">${[120, 150, 180, 240, 300].map(m => `<option value="${m}" ${(c.max_dur || 180) == m ? 'selected' : ''}>${m % 60 ? (m / 60).toString().replace('.', ',') : m / 60} h</option>`).join('')}</select></label>
       <label>Online najviac osôb<input id="sMP" type="number" min="1" max="40" value="${c.max_party}"></label>
       <label>Záloha od (osôb)<input id="sDF" type="number" min="1" value="${c.deposit_from}"></label>
       <label>Záloha na osobu (€)<input id="sDE" type="number" min="0" value="${c.deposit_eur}"></label>
@@ -500,7 +501,7 @@ function renderSetup() {
     const hours = {};
     for (let i = 1; i <= 7; i++) { const cl = document.querySelector(`[data-closed="${i}"]`).checked; hours[i] = cl ? null : [document.querySelector(`[data-h="${i}"][data-k="0"]`).value, document.querySelector(`[data-h="${i}"][data-k="1"]`).value]; }
     const n = id => Number($(id).value);
-    const cfg = { hours, dur: n('#sD'), dur_big: n('#sDB'), big_from: n('#sBF'), max_party: n('#sMP'), deposit_from: n('#sDF'), deposit_eur: n('#sDE'), last_before_close: n('#sLC'), lead_min: n('#sLM'), noshow_limit: n('#sNS'), days_ahead: n('#sDA'), note: $('#sNote').value.trim() };
+    const cfg = { hours, dur: n('#sD'), dur_big: n('#sDB'), big_from: n('#sBF'), max_dur: n('#sMD'), max_party: n('#sMP'), deposit_from: n('#sDF'), deposit_eur: n('#sDE'), last_before_close: n('#sLC'), lead_min: n('#sLM'), noshow_limit: n('#sNS'), days_ahead: n('#sDA'), note: $('#sNote').value.trim() };
     if (Object.values(hours).some(h => h && (!h[0] || !h[1] || h[0] >= h[1]))) { $('#serr').textContent = 'Skontrolujte otváracie hodiny – zatvára sa neskôr, ako sa otvára.'; return; }
     const { error } = await sb.rpc('lp_rest_settings_save', { p_cfg: cfg });
     if (error) { $('#serr').textContent = 'Nepodarilo sa: ' + error.message; return; }

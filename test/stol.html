@@ -73,10 +73,13 @@ textarea{min-height:70px;resize:vertical}
 .map{margin-top:6px}
 .map .mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .map .mhead p{margin:2px 0 10px;color:var(--muted);font-size:14px}
-.map .plan{position:relative;background:#2f3439;border-radius:22px;padding:4px;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 18px 40px -24px rgba(20,14,8,.55)}
-.map .plan .lpplan{min-width:var(--zw,560px);transition:min-width .25s}
-.map .zoom{display:flex;gap:6px}
-.map .zoom button{width:38px;height:38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+.map .plan{position:relative;background:#2f3439;border-radius:22px;padding:4px;box-shadow:0 18px 40px -24px rgba(20,14,8,.55)}
+.map .plan .lpplan{display:block;width:100%;height:auto}
+.durs{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px;margin-bottom:6px;max-width:460px}
+.durs button{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:9px 4px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink);min-height:44px}
+.durs button small{display:block;font-size:10px;white-space:nowrap;font-weight:600;color:var(--muted);margin-top:1px}
+.durs button[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.durs button[aria-pressed="true"] small{color:inherit;opacity:.85}
 .map .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:10px 2px 0}
 .map .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 .map .chosen{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:12px;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;background:#fff;transition:border-color .2s,background .2s}
@@ -87,8 +90,7 @@ textarea{min-height:70px;resize:vertical}
 .map .chosen span{font-size:13.5px;color:var(--muted)}
 .map .auto{white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
 .map .auto[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-@media(min-width:600px){.map .zoom{display:none}.map .plan .lpplan{min-width:0}}
-@media(min-width:900px){.map{width:820px;margin-left:-130px}}
+@media(min-width:760px){.map{--mw:min(1100px,calc(100vw - 48px),calc((100vh - 150px) * 1.4));width:var(--mw);position:relative;left:50%;margin-left:calc(var(--mw) / -2)}.map .mhead,.map .legend{max-width:560px;margin-left:auto;margin-right:auto}.map .chosen{max-width:560px;margin-left:auto;margin-right:auto}}
 footer{margin-top:34px;text-align:center;font-size:12.5px;color:#9aa1a9}
 footer a{color:inherit}
 </style>
@@ -110,6 +112,9 @@ footer a{color:inherit}
     </div>
     <p class="note" id="bigNote" hidden></p>
 
+    <h2>Ako dlho zostanete?</h2>
+    <div class="durs" id="durs" role="group" aria-label="Dĺžka návštevy"></div>
+
     <h2>Kedy?</h2>
     <div class="days" id="days" role="group" aria-label="Deň"></div>
 
@@ -118,7 +123,7 @@ footer a{color:inherit}
     <section id="form" hidden>
       <div class="map" id="map" hidden>
         <div class="mhead"><div><h2 style="margin-bottom:0">Vyberte si stôl</h2><p id="mapSub"></p></div>
-          <div class="zoom"><button type="button" id="zOut" aria-label="Oddialiť">−</button><button type="button" id="zIn" aria-label="Priblížiť">+</button></div></div>
+</div>
         <div class="plan" id="plan"></div>
         <div class="legend"><span><i style="background:var(--brand)"></i>voľný pre vás</span><span><i style="background:#d5cec4"></i>obsadený</span><span><i style="background:#e4ded5;opacity:.6"></i>pre iný počet osôb</span></div>
         <div class="chosen" id="chosen"><div class="num" id="chNum">?</div><div><b id="chTitle">Stôl vyberieme za vás</b><span id="chSub">Vždy ten najvhodnejší pre váš počet osôb.</span></div><button type="button" class="auto" id="auto" aria-pressed="true">Vyberte za mňa</button></div>
@@ -171,7 +176,8 @@ footer a{color:inherit}
     const [h, m] = p.split(':').map(Number), [H, M] = hm.split(':').map(Number);
     return new Date(guess.getTime() - ((h * 60 + m) - (H * 60 + M)) * 60000).toISOString();
   }
-  let info, cfg, party = 2, day = null, time = null, slotsReq = 0, table = null, lastSlots = null;
+  let info, cfg, party = 2, day = null, time = null, slotsReq = 0, table = null, lastSlots = null, mins = null, minsSet = false;
+  const hodiny = m => (m % 60 ? String(m / 60).replace('.', ',') : m / 60) + ' h';
 
   function show(el, txt) { $('#msg').hidden = !txt; $('#msg').innerHTML = txt || ''; }
 
@@ -201,7 +207,25 @@ footer a{color:inherit}
     $('#minus').disabled = party <= 1; $('#plus').disabled = party >= max;
     $('#bigNote').hidden = party < max;
     $('#bigNote').innerHTML = `Väčšiu skupinu ako ${max} ${osoby(max)} rezervujeme telefonicky${info.phone ? `: <a href="tel:${esc(info.phone.replace(/\s/g, ''))}">${esc(info.phone)}</a>` : ''}.`;
+    buildDurs();
     time = null; loadSlots();
+  }
+  // dĺžka návštevy: odporúčaná podľa počtu osôb, hosť môže zmeniť (60 min … max_dur, po 30 min)
+  function defMins() {
+    const d = party >= (Number(cfg.big_from) || 99) ? Number(cfg.dur_big) || Number(cfg.dur) || 120 : Number(cfg.dur) || 90;
+    return Math.max(60, Math.min(Number(cfg.max_dur) || 180, Math.round(d / 30) * 30));
+  }
+  function buildDurs() {
+    const max = Number(cfg.max_dur) || 180, rec = defMins();
+    if (!minsSet) mins = rec;
+    let html = '';
+    for (let m = 60; m <= max; m += 30) html += `<button type="button" data-m="${m}" aria-pressed="${m === mins}">${hodiny(m)}<small>${m === rec ? 'odporúčame' : m === 60 ? 'rýchlo' : m >= 180 ? 'oslava' : '&nbsp;'}</small></button>`;
+    $('#durs').innerHTML = html;
+    $('#durs').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      mins = +b.dataset.m; minsSet = true;
+      $('#durs').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.m === mins));
+      time = null; loadSlots();
+    }));
   }
   $('#minus').addEventListener('click', () => setParty(party - 1));
   $('#plus').addEventListener('click', () => setParty(party + 1));
@@ -229,7 +253,7 @@ footer a{color:inherit}
     const my = ++slotsReq;
     $('#form').hidden = true;
     $('#times').innerHTML = '<div class="empty">Hľadám voľné stoly…</div>';
-    let r; try { r = await rpc('lp_rest_slots', { p_business: BIZ, p_date: day, p_party: party }); } catch (e) { r = null; }
+    let r; try { r = await rpc('lp_rest_slots', { p_business: BIZ, p_date: day, p_party: party, p_minutes: mins }); } catch (e) { r = null; }
     if (my !== slotsReq) return;
     if (!r || r.error) { $('#times').innerHTML = '<div class="empty">Voľné časy sa nepodarilo načítať. Skúste to znova.</div>'; return; }
     if (r.too_big) { $('#times').innerHTML = ''; return; }
@@ -246,7 +270,8 @@ footer a{color:inherit}
     time = t;
     $('#times').querySelectorAll('.t').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
     const d = new Date(day + 'T12:00:00');
-    $('#sum').innerHTML = `<b>${nice(d)} o ${t}</b><br>${party} ${osoby(party)} · stôl na cca ${Math.round((r.dur || 90) / 15) * 15 >= 120 ? (r.dur / 60) + ' h' : r.dur + ' min'}`;
+    const dur = r.dur || mins || 90, [hh, mm] = t.split(':').map(Number), end = hh * 60 + mm + dur;
+    $('#sum').innerHTML = `<b>${nice(d)} · ${t} – ${String(Math.floor(end / 60) % 24).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}</b><br>${party} ${osoby(party)} · stôl na ${hodiny(dur)}`;
     const dep = r.deposit;
     $('#dep').hidden = !dep;
     if (dep) $('#dep').innerHTML = `Pri skupine od ${cfg.deposit_from} osôb potvrdzujeme rezerváciu po zaplatení zálohy <b>${cfg.deposit_eur} € na osobu</b> (spolu ${cfg.deposit_eur * party} €). Ozveme sa vám s pokynmi. Záloha sa odpočíta z účtu.`;
@@ -257,19 +282,21 @@ footer a{color:inherit}
   }
 
   // ---------- výber stola na plániku ----------
-  let zoomW = 560;
+  let redrawMap = () => {};
+  addEventListener('resize', () => redrawMap());
   async function loadMap() {
     const on = cfg.map_enabled && Array.isArray(info.tables) && info.tables.length && window.LPPlan;
     $('#map').hidden = !on;
     if (!on) return;
-    let f; try { f = await rpc('lp_rest_tables_free', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party }); } catch (e) { f = []; }
+    let f; try { f = await rpc('lp_rest_tables_free', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party, p_minutes: mins }); } catch (e) { f = []; }
     const state = {}; (f || []).forEach(x => { state[x.id] = x.ok ? 'ok' : x.why === 'taken' ? 'taken' : 'off'; });
     if (table && state[table] !== 'ok') table = null;
     const nOk = Object.values(state).filter(x => x === 'ok').length;
     $('#mapSub').textContent = nOk ? `${nOk} ${nOk === 1 ? 'stôl je voľný' : nOk < 5 ? 'stoly sú voľné' : 'stolov je voľných'} pre ${party} ${osoby(party)} o ${time}` : `O ${time} je plánik plný – vyberieme vám najvhodnejší stôl.`;
     let first = true;
     const draw = () => {
-      $('#plan').innerHTML = LPPlan.svg({ plan: cfg.plan, tables: info.tables, state, selected: table, intro: first });
+      const pl = cfg.plan || {}, portrait = $('#plan').clientWidth < 620 && (pl.w || 1000) > (pl.h || 700);
+      $('#plan').innerHTML = LPPlan.svg({ plan: cfg.plan, tables: info.tables, state, selected: table, intro: first, portrait });
       first = false;
       const t = info.tables.find(x => x.id === table);
       $('#chosen').classList.toggle('on', !!t);
@@ -285,14 +312,14 @@ footer a{color:inherit}
     };
     draw();
     $('#auto').onclick = () => { table = null; draw(); };
-    const zoom = d => { zoomW = Math.max(360, Math.min(1100, zoomW + d)); $('#plan').style.setProperty('--zw', zoomW + 'px'); };
-    $('#zIn').onclick = () => zoom(160); $('#zOut').onclick = () => zoom(-160);
-    zoom(0);
+    let lastP = null;
+    redrawMap = () => { const p = $('#plan').clientWidth < 620; if (p !== lastP) { lastP = p; draw(); } };
+    lastP = $('#plan').clientWidth < 620;
   }
 
   const ERR = { contact: 'Napíšte meno a telefónne číslo (aspoň 9 číslic).', email: 'Skontrolujte e-mail.', taken: 'Tento čas sa práve obsadil. Vyberte, prosím, iný.',
     time: 'Tento čas už nie je dostupný. Vyberte iný.', too_big: 'Pre takú veľkú skupinu nám zavolajte.', blocked: 'Online rezervácia nie je možná. Zavolajte nám, prosím.',
-    limit: 'Na toto číslo už máte viac rezervácií dopredu. Ak potrebujete ďalšiu, zavolajte nám.', table_taken: 'Tento stôl si práve niekto zarezervoval. Vyberte, prosím, iný.', business: 'Online rezervácia momentálne nie je dostupná.' };
+    limit: 'Na toto číslo už máte viac rezervácií dopredu. Ak potrebujete ďalšiu, zavolajte nám.', table_taken: 'Tento stôl si práve niekto zarezervoval. Vyberte, prosím, iný.', business: 'Online rezervácia momentálne nie je dostupná.', duration: 'Vyberte, prosím, dĺžku návštevy.' };
   $('#f').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, v = k => f.elements[k].value.trim();
@@ -300,7 +327,7 @@ footer a{color:inherit}
     if (v('name').length < 2) { $('#err').textContent = 'Napíšte, prosím, meno.'; f.elements.name.focus(); return; }
     if (v('phone').replace(/\D/g, '').length < 9) { $('#err').textContent = ERR.contact; f.elements.phone.focus(); return; }
     $('#go').disabled = true;
-    let r; try { r = await rpc('lp_rest_book', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party, p_name: v('name'), p_phone: v('phone'), p_email: v('email') || null, p_note: v('note') || null, p_source: 'web', p_table: table }); } catch (e2) { r = null; }
+    let r; try { r = await rpc('lp_rest_book', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party, p_name: v('name'), p_phone: v('phone'), p_email: v('email') || null, p_note: v('note') || null, p_source: 'web', p_table: table, p_minutes: mins }); } catch (e2) { r = null; }
     $('#go').disabled = false;
     if (!r || !r.ok) { $('#err').textContent = r ? (ERR[r.reason] || 'Nepodarilo sa to. Skúste znova.') : 'Nepodarilo sa odoslať. Skontrolujte pripojenie.'; if (r && (r.reason === 'taken' || r.reason === 'time')) loadSlots(); if (r && r.reason === 'table_taken') { table = null; loadMap(); } return; }
     try { localStorage.setItem('lp-rest-' + BIZ, JSON.stringify({ t: r.token, r: r.booking_id })); } catch (e3) {}
@@ -325,7 +352,7 @@ footer a{color:inherit}
     const cal = SUPABASE_URL + '/functions/v1/ics?' + new URLSearchParams({ t: 'Stôl – ' + g.business.name, s: s.toISOString(), e: e.toISOString(), l: g.business.address || '' });
     const active = st === 'confirmed' || st === 'pending';
     $('#done').innerHTML = `<div class="done"><div class="ic">${head[0]}</div><h2>${head[1]}</h2><p class="note">${head[2]}</p></div>
-      <div class="card"><div><span>Kedy</span><b>${esc(when)}</b></div><div><span>Počet osôb</span><b>${g.party}</b></div>${g.table ? `<div><span>Stôl</span><b>${esc(g.table)}</b></div>` : ''}<div><span>Na meno</span><b>${esc(g.name || '')}</b></div>
+      <div class="card"><div><span>Kedy</span><b>${esc(when)} – ${esc(e.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Prague' }))}</b></div><div><span>Počet osôb</span><b>${g.party}</b></div>${g.table ? `<div><span>Stôl</span><b>${esc(g.table)}</b></div>` : ''}<div><span>Na meno</span><b>${esc(g.name || '')}</b></div>
       ${g.note ? `<div><span>Poznámka</span><b>${esc(g.note)}</b></div>` : ''}${g.business.address ? `<div><span>Adresa</span><b>${esc(g.business.address)}</b></div>` : ''}</div>
       <div class="acts">
         ${active ? `<a class="btn" href="${cal}">Pridať do kalendára</a>` : `<a class="btn" href="stol.html?b=${g.business.id}">Nová rezervácia</a>`}
