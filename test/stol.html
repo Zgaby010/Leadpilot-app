@@ -163,7 +163,17 @@ footer a{color:inherit}
   const BIZ = Number(q.get('b')) || 0;
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const rpc = (fn, body) => fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+  // každé volanie: časový limit 12 s a pri výpadku spojenia ešte 2 pokusy (rezervácia je v databáze chránená proti dvojitému zápisu)
+  const once = (fn, body) => {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+    return fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal })
+      .then(r => { if (r.status >= 500) throw new Error('server ' + r.status); return r.json(); }).finally(() => clearTimeout(t));
+  };
+  const rpc = async (fn, body) => {
+    for (let i = 0; ; i++) {
+      try { return await once(fn, body); } catch (e) { if (i >= 2) throw e; await new Promise(r => setTimeout(r, 800 * (i + 1))); }
+    }
+  };
   const WD = ['ne', 'po', 'ut', 'st', 'št', 'pi', 'so'];
   const MON = ['januára', 'februára', 'marca', 'apríla', 'mája', 'júna', 'júla', 'augusta', 'septembra', 'októbra', 'novembra', 'decembra'];
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -184,7 +194,8 @@ footer a{color:inherit}
   async function init() {
     if (q.get('t') && q.get('r')) return manage(q.get('t'), Number(q.get('r')));
     if (!BIZ) return show(null, 'Chýba označenie reštaurácie v odkaze.');
-    try { info = await rpc('lp_rest_public_info', { p_business: BIZ }); } catch (e) { info = null; }
+    try { info = await rpc('lp_rest_public_info', { p_business: BIZ }); } catch (e) { info = 'ERR'; }
+    if (info === 'ERR') return show(null, 'Stránku sa nepodarilo načítať – skontrolujte pripojenie.<br><br><button class="btn" type="button" onclick="location.reload()">Skúsiť znova</button>');
     if (!info || !info.name) return show(null, 'Online rezervácia tu momentálne nie je dostupná. Zavolajte nám, prosím.');
     brand(info);
     cfg = info.cfg || {};
@@ -255,7 +266,7 @@ footer a{color:inherit}
     $('#times').innerHTML = '<div class="empty">Hľadám voľné stoly…</div>';
     let r; try { r = await rpc('lp_rest_slots', { p_business: BIZ, p_date: day, p_party: party, p_minutes: mins }); } catch (e) { r = null; }
     if (my !== slotsReq) return;
-    if (!r || r.error) { $('#times').innerHTML = '<div class="empty">Voľné časy sa nepodarilo načítať. Skúste to znova.</div>'; return; }
+    if (!r || r.error) { $('#times').innerHTML = '<div class="empty">Voľné časy sa nepodarilo načítať – skontrolujte pripojenie.<br><br><button class="btn" type="button" id="reSlots">Skúsiť znova</button></div>'; $('#reSlots').onclick = loadSlots; return; }
     if (r.too_big) { $('#times').innerHTML = ''; return; }
     const S = r.slots || [];
     if (r.closed || !S.length) { $('#times').innerHTML = '<div class="empty">V tento deň už online rezervácia nie je možná. Vyberte iný deň.</div>'; return; }

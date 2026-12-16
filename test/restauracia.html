@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rezervácie">
 <link rel="manifest" href="restauracia.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="lp-version" content="t20261216105922">
+<meta name="lp-version" content="t20261216112128">
 <script src="update.js" defer></script>
 <style>
 :root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
@@ -105,6 +105,9 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px
 .tbl .th{font-size:12px;color:var(--muted);font-weight:700}
 .hours{display:grid;gap:6px}
 .hours .hr{display:grid;grid-template-columns:90px 1fr 1fr 80px;gap:8px;align-items:center}
+.net{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:98;background:#b42318;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px -10px rgba(0,0,0,.4);max-width:calc(100vw - 24px)}
+.net button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}
+.net.ok{background:#1f7a4d}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:99}
 .login{max-width:380px;margin:12vh auto;background:#fff;border-radius:18px;padding:24px;display:grid;gap:12px}
 .login h1{margin:0;font-size:22px}
@@ -113,6 +116,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px
 </style>
 </head>
 <body>
+<div class="net" id="net" role="status" aria-live="polite" hidden></div>
 <form class="login" id="login" hidden>
   <h1>Rezervácie</h1>
   <p class="hint" style="margin:0">Prihlásenie pre obsluhu reštaurácie.</p>
@@ -149,12 +153,21 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px
 
 <script src="planik.js"></script>
 <script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// knižnica z dvoch zdrojov: keď jeden výpadok, appka sa načíta z druhého
+let createClient;
+try { ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2')); }
+catch (e) { ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')); }
 const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
 const DEMOS = { pavol: ['pavol@bistrolipa.test', 'Barber2026!'], lucia: ['lucia@bistrolipa.test', 'Barber2026!'], planik: ['planik@bistrolipa.test', 'Barber2026!'], 'planik-lucia': ['lucia.planik@bistrolipa.test', 'Barber2026!'] };
 const TZ = 'Europe/Prague';
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+// každá požiadavka má časový limit 15 s – zaseknuté spojenie (napr. po uspaní mobilu) nikdy nezamrazí appku
+const tfetch = (u, o = {}) => {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
+  if (o.signal) o.signal.addEventListener('abort', () => c.abort());
+  return fetch(u, { ...o, signal: c.signal }).finally(() => clearTimeout(t));
+};
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true }, global: { fetch: tfetch } });
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hm = d => new Intl.DateTimeFormat('sk-SK', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(d));
@@ -221,21 +234,64 @@ $('#pushBtn').addEventListener('click', async () => {
 });
 
 // ---------- dáta ----------
-async function load(quiet) {
-  const { data, error } = await sb.rpc('lp_rest_day', { p_date: st.day });
+let loading = null, lastOk = 0, fails = 0, retryT = 0, netOkT = 0;
+function net(ok, msg) {
+  const el = $('#net');
+  if (ok) {
+    if (el.hidden || el.classList.contains('ok')) return;
+    el.className = 'net ok'; el.textContent = 'Spojenie obnovené ✓'; clearTimeout(netOkT); netOkT = setTimeout(() => { el.hidden = true; }, 1800); return;
+  }
+  el.hidden = false; el.className = 'net';
+  el.innerHTML = `<span>${esc(msg || 'Bez spojenia – skúšam znova…')}</span><button type="button">Obnoviť</button>`;
+  el.querySelector('button').onclick = () => (msg && /pokazilo/.test(msg)) ? location.reload() : load(false);
+}
+const rpcDay = () => sb.rpc('lp_rest_day', { p_date: st.day }).then(r => r, e => ({ error: { message: String(e && e.message || e) } }));
+function load(quiet) { if (!loading) loading = doLoad(quiet).finally(() => { loading = null; }); return loading; }
+async function doLoad(quiet) {
+  let { data, error } = await rpcDay();
+  // vypršané prihlásenie (mobil bol dlho uspaný) → potichu obnoviť a skúsiť znova, nie vyhodiť na prihlásenie
+  if (error && !/not staff/i.test(error.message) && /jwt|token|auth|401/i.test(error.message)) {
+    const r = await sb.auth.refreshSession().then(x => x, e => ({ error: e }));
+    if (r.error && /refresh|invalid|expired|not found/i.test(String(r.error.message))) return showLogin('Prihlásenie vypršalo, prihláste sa znova.');
+    ({ data, error } = await rpcDay());
+  }
   if (error) {
-    if (/not staff|JWT|auth/i.test(error.message)) return showLogin('Tento účet nemá prístup k rezerváciám reštaurácie.');
-    if (!quiet) $('#main').innerHTML = `<div class="empty">Nepodarilo sa načítať: ${esc(error.message)}</div>`;
+    if (/not staff/i.test(error.message)) return showLogin('Tento účet nemá prístup k rezerváciám reštaurácie.');
+    fails++; net(false);
+    if (!st.data) { $('#main').innerHTML = `<div class="empty">Nepodarilo sa načítať rezervácie.<br><br><button class="btn" type="button" id="retry">Skúsiť znova</button></div>`; $('#retry').onclick = () => load(false); }
+    clearTimeout(retryT); retryT = setTimeout(() => load(true), Math.min(60000, 4000 * fails));
     return;
   }
+  fails = 0; lastOk = Date.now(); clearTimeout(retryT); net(true);
   st.data = data;
   if (data.business.brand_color) document.documentElement.style.setProperty('--brand', data.business.brand_color);
   $('#bname').textContent = data.business.name + (data.business.is_demo ? ' · ukážka' : '');
   $('#setupTab').hidden = !data.is_owner;
+  if (quiet && !canRender()) return; // dáta sú čerstvé, prekreslí sa po zatvorení okna / dopísaní
   render();
 }
-setInterval(() => { if (document.visibilityState === 'visible' && !$('#dlg').open) load(true); }, 30000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.data) load(true); });
+// kedy smie tiché obnovenie prekresliť obrazovku: nie keď je otvorené okno, nastavenia alebo sa píše
+const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+const canRender = () => !$('#dlg').open && st.view !== 'setup' && !typing();
+const canRefresh = () => document.visibilityState === 'visible' && !$('#app').hidden && canRender();
+setInterval(() => { if (canRefresh()) load(true); }, 30000);
+$('#dlg').addEventListener('close', () => { if (st.data && canRender()) render(); });
+const wake = () => { if (document.visibilityState !== 'visible') { sb.auth.stopAutoRefresh(); return; } sb.auth.startAutoRefresh(); if (st.data && canRefresh()) load(true); };
+document.addEventListener('visibilitychange', wake);
+addEventListener('pageshow', wake);
+addEventListener('online', () => { if (st.data) load(true); });
+addEventListener('offline', () => net(false, 'Bez internetu – rezervácie sa obnovia, keď sa pripojíte'));
+// nová rezervácia (push) → appka sa obnoví hneď, nečaká 30 s
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'refresh' && st.data) load(true); });
+// strážca: ak sa 3 min nepodarilo načítať, ukáže to; po 10 min (a nikto nepíše) sa appka sama znova načíta
+setInterval(() => {
+  if (document.visibilityState !== 'visible' || !st.data || $('#app').hidden) return;
+  const age = Date.now() - lastOk;
+  if (age > 10 * 60000 && !typing() && !$('#dlg').open) location.reload();
+  else if (age > 3 * 60000) net(false);
+}, 30000);
+// neočakávaná chyba v appke → namiesto zamrznutia ponúkne obnovenie
+addEventListener('error', e => { if (e.filename && e.filename.includes(location.host)) net(false, 'Niečo sa pokazilo – ťuknite Obnoviť'); });
 
 function setDay(k) { st.day = k; load(); }
 $('#prev').addEventListener('click', () => setDay(addDays(st.day, -1)));
@@ -258,6 +314,7 @@ function tags(b) {
   if (b.source === 'chat') s += '<span class="tag">AI chat</span>'; else if (b.source === 'web') s += '<span class="tag">web</span>';
   return s;
 }
+
 
 // ---------- vykreslenie ----------
 function render() {

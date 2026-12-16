@@ -5,6 +5,8 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'LeadPilot', body: e.data ? e.data.text() : '' }; }
+  // otvorené appky sa hneď obnovia (nová rezervácia sa ukáže bez čakania)
+  self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(all => all.forEach(c => c.postMessage('refresh'))).catch(() => {});
   e.waitUntil(self.registration.showNotification(d.title || 'LeadPilot', {
     body: d.body || '',
     icon: 'icon-192.png',
