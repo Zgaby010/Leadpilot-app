@@ -1,0 +1,98 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+
+// Automatické e-maily zákazníkom / hosťom: potvrdenie, prijatá žiadosť, potvrdené, zrušené, presunuté, pripomienka deň vopred.
+// Posiela sa len tomu, kto zadal e-mail. Odosielateľ: „Názov podniku <rezervacie@azgard.sk>“, odpoveď ide na e-mail podniku.
+// Volá sa z DB triggera (lp_email_call) a z plánovača tick; hlavička x-hook = push_hook.
+const SB_URL = Deno.env.get("SUPABASE_URL")!;
+const sb = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const TEST = SB_URL.includes("dwthyhgwpcqrsyrshini");
+const ROOT = "https://zgaby010.github.io/Leadpilot-app/" + (TEST ? "test/" : "");
+const FROM = "rezervacie@azgard.sk";
+const TZ = "Europe/Prague";
+const f = (o: Intl.DateTimeFormatOptions) => (d: string) => new Intl.DateTimeFormat("sk-SK", { timeZone: TZ, ...o }).format(new Date(d));
+const day = f({ weekday: "long", day: "numeric", month: "long" });
+const hm = f({ hour: "2-digit", minute: "2-digit" });
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const osoby = (n: number) => (n === 1 ? "osoba" : n >= 2 && n <= 4 ? "osoby" : "osôb");
+const fake = (e: string) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || /\.(test|example|invalid|local)$/i.test(e);
+
+Deno.serve(async (req) => {
+  try {
+    const { data: sec } = await sb.rpc("lp_push_secrets");
+    if (!sec || req.headers.get("x-hook") !== sec.push_hook) return new Response("unauthorized", { status: 401 });
+    const { booking_id, kind, old_start } = await req.json();
+    const { data: b } = await sb.from("bookings").select("id,business_id,customer_id,service_id,staff_id,table_id,start_at,end_at,status,party_size,vehicle,deposit_status").eq("id", booking_id).single();
+    if (!b?.customer_id) return new Response("no booking");
+    const { data: c } = await sb.from("customers").select("name,email,portal_token").eq("id", b.customer_id).single();
+    const to = (c?.email || "").trim();
+    if (!to || fake(to)) return new Response("no email");
+    // každý typ e-mailu k rezervácii len raz (presun môže byť viackrát – kľúč s časom)
+    const key = kind === "moved" ? "moved:" + b.start_at : kind;
+    const { error: dup } = await sb.from("email_log").insert({ booking_id: b.id, kind: key, to_email: to });
+    if (dup) return new Response("already sent");
+
+    const { data: z } = await sb.from("businesses").select("id,name,address,phone,email,business_type,brand_color,rest_settings").eq("id", b.business_id).single();
+    const rest = z?.business_type === "restaurant";
+    const [svc, st, tb] = await Promise.all([
+      b.service_id ? sb.from("services").select("name").eq("id", b.service_id).maybeSingle() : Promise.resolve({ data: null }),
+      b.staff_id ? sb.from("staff").select("name").eq("id", b.staff_id).maybeSingle() : Promise.resolve({ data: null }),
+      b.table_id ? sb.from("rest_tables").select("name").eq("id", b.table_id).maybeSingle() : Promise.resolve({ data: null }),
+    ]);
+    const brand = /^#[0-9a-f]{6}$/i.test(z?.brand_color || "") ? z!.brand_color : "#2f6b4f";
+    const name = z?.name || "Rezervácia";
+    const when = `${day(b.start_at)} o ${hm(b.start_at)}`;
+    const manage = rest ? `${ROOT}stol.html?b=${z!.id}&t=${c!.portal_token}&r=${b.id}` : `${ROOT}ucet.html?t=${c!.portal_token}`;
+    const ics = `${SB_URL}/functions/v1/ics?` + new URLSearchParams({ t: (rest ? "Stôl – " : "") + name, s: b.start_at, e: b.end_at, l: z?.address || "" });
+    const first = (c?.name || "").trim().split(/\s+/)[0];
+
+    const T: Record<string, [string, string, string]> = {
+      created: [`Rezervácia potvrdená – ${when}`, rest ? "Stôl je rezervovaný" : "Termín je rezervovaný", "Tešíme sa na vás."],
+      received: [`Žiadosť o rezerváciu prijatá – ${when}`, "Žiadosť sme prijali",
+        b.deposit_status === "required" ? "Rezerváciu potvrdíme po zaplatení zálohy. Ozveme sa vám s pokynmi." : "Rezerváciu ešte potvrdíme a dáme vám vedieť."],
+      confirmed: [`Rezervácia potvrdená – ${when}`, "Rezervácia je potvrdená", "Všetko je pripravené, tešíme sa na vás."],
+      cancelled: [`Rezervácia zrušená – ${when}`, "Rezervácia je zrušená", "Ak chcete prísť inokedy, vytvorte si novú rezerváciu."],
+      moved: [`Rezervácia presunutá – ${when}`, "Rezervácia bola presunutá", old_start ? `Pôvodný čas ${day(old_start)} o ${hm(old_start)} už neplatí.` : "Pôvodný čas už neplatí."],
+      reminder: [`Zajtra o ${hm(b.start_at)} – ${name}`, "Pripomíname zajtrajšiu rezerváciu", "Ak nemôžete prísť, rezerváciu, prosím, zrušte – uvoľníte miesto pre iných."],
+    };
+    const t = T[kind];
+    if (!t) return new Response("unknown kind");
+    const active = kind !== "cancelled";
+    const rows: [string, string][] = [["Kedy", `${when} – ${hm(b.end_at)}`]];
+    if (rest) { rows.push(["Počet osôb", `${b.party_size} ${osoby(b.party_size)}`]); if (tb.data?.name) rows.push(["Stôl", /^\d+$/.test(tb.data.name) ? "Stôl " + tb.data.name : tb.data.name]); }
+    else { if (svc.data?.name) rows.push(["Služba", svc.data.name]); if (st.data?.name) rows.push(["U koho", st.data.name]); if (b.vehicle) rows.push(["Vozidlo", b.vehicle]); }
+    if (z?.address) rows.push(["Adresa", z.address]);
+
+    const btn = (href: string, label: string, solid: boolean) => `<a href="${esc(href)}" style="display:inline-block;margin:4px 6px 4px 0;padding:12px 18px;border-radius:12px;font-weight:700;text-decoration:none;${solid ? `background:${brand};color:#fff` : `border:1.5px solid #d9d4cc;color:#1d1b19`}">${label}</a>`;
+    const html = `<!doctype html><html><body style="margin:0;background:#f4f1ec;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d1b19">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ec;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:20px;overflow:hidden">
+<tr><td style="background:${brand};color:#fff;padding:18px 24px;font-size:18px;font-weight:800">${esc(name)}</td></tr>
+<tr><td style="padding:24px">
+<h1 style="margin:0 0 6px;font-size:22px">${esc(t[1])}</h1>
+<p style="margin:0 0 18px;color:#5f5a53;font-size:15px;line-height:1.5">${first ? esc(first) + ", " : ""}${esc(t[2])}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ece7df;border-radius:14px;font-size:15px">
+${rows.map(([k, v], i) => `<tr><td style="padding:11px 14px;color:#8a847b;width:110px;${i ? "border-top:1px solid #ece7df" : ""}">${esc(k)}</td><td style="padding:11px 14px;font-weight:600;${i ? "border-top:1px solid #ece7df" : ""}">${esc(v)}</td></tr>`).join("")}
+</table>
+<div style="margin-top:18px">${active ? btn(ics, "Pridať do kalendára", true) + btn(manage, rest ? "Zmeniť alebo zrušiť" : "Moja rezervácia", false) : btn(rest ? `${ROOT}stol.html?b=${z!.id}` : manage, "Nová rezervácia", true)}${z?.phone ? btn("tel:" + z.phone.replace(/\s/g, ""), "Zavolať " + esc(z.phone), false) : ""}</div>
+</td></tr>
+<tr><td style="padding:14px 24px 20px;color:#a39d94;font-size:12px;line-height:1.5;border-top:1px solid #f1ede6">Tento e-mail ste dostali, lebo ste si vytvorili rezerváciu v ${esc(name)}. Na e-mail môžete odpovedať – odpoveď príde priamo podniku.<br>Rezervácie cez LeadPilot · Azgard</td></tr>
+</table></td></tr></table></body></html>`;
+    const text = `${name}\n\n${t[1]}\n${t[2]}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${active ? `Pridať do kalendára: ${ics}\nVaša rezervácia: ${manage}` : ""}\n${z?.phone ? `Telefón: ${z.phone}\n` : ""}`;
+
+    const client = new SMTPClient({ connection: { hostname: "smtp.hostcreators.sk", port: 465, tls: true, auth: { username: FROM, password: Deno.env.get("SMTP_PASS")! } } });
+    try {
+      await client.send({ from: `${name.replace(/[<>"]/g, "")} <${FROM}>`, to, replyTo: z?.email || undefined, subject: t[0], content: text, html });
+    } catch (e) {
+      await sb.from("email_log").update({ error: String((e as Error).message || e).slice(0, 300) }).eq("booking_id", b.id).eq("kind", key);
+      throw e;
+    } finally {
+      try { await client.close(); } catch (_) { /* spojenie už zatvorené */ }
+    }
+    await sb.from("email_log").update({ ok: true }).eq("booking_id", b.id).eq("kind", key);
+    return new Response("sent");
+  } catch (e) {
+    console.error(e);
+    return new Response("error: " + (e as Error).message, { status: 500 });
+  }
+});
