@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rezervácie">
 <link rel="manifest" href="restauracia.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="lp-version" content="t20261216101753">
+<meta name="lp-version" content="t20261216104210">
 <script src="update.js" defer></script>
 <style>
 :root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
@@ -70,6 +70,20 @@ main{padding:14px;max-width:1300px;margin:0 auto}
 .bar.completed{background:#eceff2;border-color:#9aa3ab}
 .bar.no_show{background:#fde8e6;border-color:var(--bad);text-decoration:line-through}
 .hint{color:var(--muted);font-size:13px;margin:8px 2px}
+/* plánik */
+.seg{display:inline-flex;background:#fff;border-radius:999px;padding:3px;gap:2px;margin-bottom:10px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.mapbox{background:#fff;border-radius:var(--r);padding:10px;overflow-x:auto}
+.mapbox .lpplan{min-width:700px}
+.maptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.maptools input[type=time]{width:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:8px 2px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid}
+.edbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--soft);border-radius:12px;padding:8px;margin:10px 0;min-height:48px}
+.edbar label{display:flex;gap:6px;align-items:center;font-weight:600}
+.edbar input,.edbar select{width:auto;padding:6px 8px;font-size:14px}
+.lpplan.edit{touch-action:none}
 /* dialóg */
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 40px);box-shadow:0 20px 60px -20px rgba(0,0,0,.4)}
 dialog::backdrop{background:rgba(15,18,22,.45)}
@@ -133,6 +147,7 @@ input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1.5px
 
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
+<script src="planik.js"></script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
@@ -264,8 +279,11 @@ function render() {
     <div class="stat"><b style="color:${pend ? 'var(--warn)' : 'inherit'}">${pend}</b><span>čaká na potvrdenie</span></div>
     ${st.data.cancelled ? `<div class="stat"><b>${st.data.cancelled}</b><span>zrušených</span></div>` : ''}
   </div>`;
-  $('#main').innerHTML = stats + (v === 'tables' ? tablesHtml(B) : listHtml(B));
+  const hasMap = (st.data.tables || []).some(t => t.active && t.x != null);
+  if (v === 'tables' && hasMap && st.tview !== 'axis') { $('#main').innerHTML = stats + segHtml() + mapHtml(B); wireMap(B); return; }
+  $('#main').innerHTML = stats + (v === 'tables' ? (hasMap ? segHtml() : '') + tablesHtml(B) : listHtml(B));
   wire();
+  document.querySelectorAll('[data-tview]').forEach(b => b.addEventListener('click', () => { st.tview = b.dataset.tview; render(); }));
 }
 function listHtml(B) {
   if (!B.length) return '<div class="empty">Na tento deň zatiaľ nie sú žiadne rezervácie.</div>';
@@ -297,6 +315,44 @@ function tablesHtml(B) {
       return `<div class="bar ${b.status}" data-open="${b.id}" style="left:${pct(a)};width:calc(${((z - a) / span * 100).toFixed(3)}% - 3px)"><b>${hm(b.start)}</b> ${esc((b.name || 'Hosť').split(' ')[0])} · ${b.party}</div>`; }).join('')}</div></div>`).join('');
   return `<div class="tl"><div class="tlg"><div class="tlh"><div></div><div class="hrs">${hrs}</div></div>${rows}</div></div><p class="hint">Ťuknite na voľné miesto pri stole a pridáte rezerváciu na ten čas. Ťuknutím na rezerváciu ju otvoríte.</p>`;
 }
+// ---------- plánik so stavom stolov ----------
+const segHtml = () => `<div class="seg"><button data-tview="map" aria-pressed="${st.tview !== 'axis'}">Plánik</button><button data-tview="axis" aria-pressed="${st.tview === 'axis'}">Časová os</button></div>`;
+function mapTime() {
+  if (st.mapT) return st.mapT;
+  if (st.day === dayKey(new Date())) { const n = new Date(), q = Math.floor((n.getHours() * 60 + n.getMinutes()) / 15) * 15; return String(Math.floor(q / 60)).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0'); }
+  return '19:00';
+}
+function mapState(B) {
+  const [H, M] = mapTime().split(':').map(Number), T = H * 60 + M, state = {}, badge = {}, at = {};
+  for (const t of st.data.tables) {
+    const L = B.filter(b => b.table_id === t.id && b.status !== 'no_show');
+    const cur = L.find(b => mins(b.start) <= T && mins(b.end) > T);
+    if (cur) { at[t.id] = cur.id; state[t.id] = cur.status === 'completed' ? 'seated' : cur.status === 'pending' ? 'pending' : 'soon'; badge[t.id] = t.w >= 110 ? (cur.name || 'Hosť').split(' ')[0] + ' · ' + cur.party + ' · do ' + hm(cur.end) : (cur.name || 'Hosť').split(' ')[0] + ' · ' + cur.party; continue; }
+    state[t.id] = 'free';
+    const next = L.filter(b => mins(b.start) > T).sort((a, b) => mins(a.start) - mins(b.start))[0];
+    if (next) badge[t.id] = (t.w >= 110 ? 'voľný do ' : 'do ') + hm(next.start);
+  }
+  return { state, badge, at, T };
+}
+function mapHtml(B) {
+  const m = mapState(B);
+  const free = Object.values(m.state).filter(x => x === 'free').length;
+  return `<div class="maptools"><b>Stav o</b><input type="time" id="mapT" step="900" value="${mapTime()}"><button class="btn ghost sm" id="mapNow">Teraz</button><span class="hint" style="margin:0">${free} voľných stolov</span></div>
+    <div class="mapbox">${LPPlan.svg({ plan: st.data.cfg.plan, tables: st.data.tables.filter(t => t.active), state: m.state, badge: m.badge, clickAll: true })}</div>
+    <div class="legend"><span><i style="background:#fff;border-color:var(--brand)"></i>voľný</span><span><i style="background:#fff1d6;border-color:#d08a12"></i>rezervovaný, hostia ešte neprišli</span><span><i style="background:#fde4df;border-color:#c0563e"></i>sedia</span></div>
+    <p class="hint">Ťuknite na obsadený stôl a otvoríte rezerváciu. Ťuknite na voľný stôl a usadíte hostí alebo pridáte rezerváciu na zvolený čas.</p>`;
+}
+function wireMap(B) {
+  const m = mapState(B);
+  document.querySelectorAll('[data-tview]').forEach(b => b.addEventListener('click', () => { st.tview = b.dataset.tview; render(); }));
+  $('#mapT').addEventListener('change', e => { st.mapT = e.target.value; render(); });
+  $('#mapNow').addEventListener('click', () => { st.mapT = null; if (st.day !== dayKey(new Date())) setDay(dayKey(new Date())); else render(); });
+  document.querySelectorAll('.mapbox .tbl').forEach(g => g.addEventListener('click', () => {
+    const id = +g.dataset.table;
+    if (m.at[id]) openBooking(m.at[id]); else openNew({ table: id, time: mapTime(), walkin: st.day === dayKey(new Date()) && !st.mapT });
+  }));
+}
+
 function renderWeek() {
   const U = st.data.upcoming || [];
   const B = st.data.bookings || [];
@@ -398,6 +454,14 @@ function renderSetup() {
   <div class="card"><h2>Odkaz na rezerváciu pre hostí</h2>
     <p class="hint" style="margin-top:0">Dajte ho na web, Google, Instagram aj do správ. Hosť si vyberie počet osôb, deň a čas a stôl sa mu pridelí sám.</p>
     <div class="wrapbtn"><input readonly value="${esc(link)}" style="flex:1;min-width:220px"><button class="btn ghost" id="cp">Kopírovať</button><a class="btn ghost" href="${esc(link)}" target="_blank" rel="noopener" style="text-decoration:none">Otvoriť ↗</a></div></div>
+  <div class="card"><h2>Plánik reštaurácie</h2>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="mapOn" style="width:auto" ${c.map_enabled ? 'checked' : ''}> Hostia si pri rezervácii vyberajú stôl na plániku</label>
+    <p class="hint">Stoly a časti reštaurácie poťahajte prstom, ťuknutím ich vyberiete a upravíte. Obsluha vidí plánik v záložke Stoly vždy, hosťom sa ukáže, len keď je zapnutý.</p>
+    <div class="edbar" id="edbar"></div>
+    <div class="mapbox" id="ped"></div>
+    <div class="wrapbtn" style="margin-top:10px;align-items:center"><span class="hint" style="margin:0">Pridať:</span>${Object.entries(ZK).map(([k, v]) => `<button class="btn ghost sm" data-add="${k}">${v}</button>`).join('')}</div>
+    <p class="err" id="perr"></p>
+    <button class="btn" id="savePlan">Uložiť plánik</button></div>
   <div class="card"><h2>Stoly</h2>
     <div class="tbl" id="tbl"><div class="tr th"><span>Názov</span><span>Miest</span><span>Min. osôb</span><span>Časť</span><span></span></div>
       ${T.map(t => trow(t)).join('')}</div>
@@ -420,6 +484,7 @@ function renderSetup() {
     <label style="margin-top:10px">Poznámka pre hostí<input id="sNote" maxlength="200" value="${esc(c.note || '')}"></label>
     <p class="err" id="serr"></p>
     <button class="btn" id="saveS">Uložiť nastavenia</button></div>`;
+  planEditor();
   $('#cp').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast('Skopírované ✓'); } catch (e) { prompt('Skopírujte:', link); } });
   $('#addT').addEventListener('click', () => { $('#tbl').insertAdjacentHTML('beforeend', trow({ name: String(T.length + 1), seats: 4, min_seats: 1, area: '' })); wireRows(); });
   wireRows();
@@ -441,6 +506,86 @@ function renderSetup() {
     if (error) { $('#serr').textContent = 'Nepodarilo sa: ' + error.message; return; }
     toast('Nastavenia uložené ✓'); load(true);
   });
+}
+// ---------- editor plániku ----------
+const ZK = { window: 'Okno', bar: 'Bar', kitchen: 'Kuchyňa', room: 'Miestnosť', terrace: 'Terasa', entrance: 'Vchod', wc: 'WC', wall: 'Stena', label: 'Text' };
+const snap = v => Math.round(v / 10) * 10;
+function planEditor() {
+  const c = st.data.cfg;
+  const T = st.data.tables.filter(t => t.active).map((t, i) => {
+    const r = Object.assign({}, t);
+    if (r.x == null) { r.w = t.seats <= 2 ? 80 : t.seats <= 4 ? 120 : Math.min(300, 60 + t.seats * 18); r.h = t.seats <= 2 ? 80 : 90; r.shape = t.seats <= 2 ? 'round' : 'rect'; r.x = 40 + (i % 6) * 160; r.y = 40 + Math.floor(i / 6) * 140; }
+    return r;
+  });
+  const ed = st.ed = { tables: T, items: JSON.parse(JSON.stringify((c.plan && c.plan.items) || [])), w: (c.plan && c.plan.w) || 1000, h: (c.plan && c.plan.h) || 700, sel: null };
+  const draw = () => {
+    $('#ped').innerHTML = LPPlan.svg({ plan: { w: ed.w, h: ed.h, items: ed.items }, tables: ed.tables, edit: true, selected: ed.sel && ed.sel.t === 't' ? ed.sel.id : null });
+    const svg = $('#ped svg'); svg.classList.add('edit');
+    if (ed.sel && ed.sel.t === 'z') { const g = svg.querySelector(`[data-zone="${ed.sel.id}"]`); if (g) g.classList.add('sel'); }
+    bar(); wireSvg(svg);
+  };
+  const bar = () => {
+    const S = ed.sel, el = $('#edbar');
+    if (!S) { el.innerHTML = '<span class="hint" style="margin:0">Ťuknite na stôl alebo časť reštaurácie a upravte ju.</span>'; return; }
+    if (S.t === 't') {
+      const t = ed.tables.find(x => x.id === S.id);
+      el.innerHTML = `<b>Stôl ${esc(t.name)}</b><label>Tvar<select data-e="shape"><option value="rect" ${t.shape === 'rect' ? 'selected' : ''}>hranatý</option><option value="round" ${t.shape === 'round' ? 'selected' : ''}>okrúhly</option></select></label>
+        <button class="btn ghost sm" data-e="w-">užší</button><button class="btn ghost sm" data-e="w+">širší</button><button class="btn ghost sm" data-e="h-">nižší</button><button class="btn ghost sm" data-e="h+">vyšší</button><button class="btn ghost sm" data-e="rot">otočiť</button>`;
+    } else {
+      const z = ed.items[S.id];
+      el.innerHTML = `<label>Typ<select data-e="k">${Object.entries(ZK).map(([k, v]) => `<option value="${k}" ${z.k === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Popis<input data-e="label" value="${esc(z.label || '')}" maxlength="24" style="width:130px"></label>
+        <button class="btn ghost sm" data-e="w-">užšie</button><button class="btn ghost sm" data-e="w+">širšie</button><button class="btn ghost sm" data-e="h-">nižšie</button><button class="btn ghost sm" data-e="h+">vyššie</button><button class="btn bad sm" data-e="del">Odstrániť</button>`;
+    }
+    el.querySelectorAll('[data-e]').forEach(c => c.addEventListener(c.tagName === 'BUTTON' ? 'click' : 'change', () => edit(c.dataset.e, c.value)));
+    const lab = el.querySelector('input[data-e=label]'); if (lab) lab.addEventListener('input', () => { ed.items[S.id].label = lab.value; const g = $(`#ped [data-zone="${S.id}"] text`); if (g) g.textContent = lab.value; });
+  };
+  const edit = (k, v) => {
+    const S = ed.sel; const o = S.t === 't' ? ed.tables.find(x => x.id === S.id) : ed.items[S.id];
+    if (k === 'shape') o.shape = v; else if (k === 'k') o.k = v; else if (k === 'label') o.label = v;
+    else if (k === 'w-') o.w = Math.max(S.t === 't' ? 50 : 10, o.w - 20); else if (k === 'w+') o.w = Math.min(900, o.w + 20);
+    else if (k === 'h-') o.h = Math.max(S.t === 't' ? 50 : 10, o.h - 20); else if (k === 'h+') o.h = Math.min(680, o.h + 20);
+    else if (k === 'rot') o.rot = ((o.rot || 0) + 90) % 180;
+    else if (k === 'del') { ed.items.splice(S.id, 1); ed.sel = null; }
+    draw();
+  };
+  const wireSvg = svg => {
+    let drag = null;
+    svg.addEventListener('pointerdown', e => {
+      const g = e.target.closest('[data-table],[data-zone]');
+      if (!g) { ed.sel = null; draw(); return; }
+      const isT = g.hasAttribute('data-table'), id = isT ? +g.dataset.table : +g.dataset.zone;
+      const o = isT ? ed.tables.find(x => x.id === id) : ed.items[id];
+      ed.sel = { t: isT ? 't' : 'z', id };
+      const p = LPPlan.point(svg, e);
+      drag = { g, o, isT, px: p.x, py: p.y, ox: o.x, oy: o.y };
+      svg.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const p = LPPlan.point(svg, e);
+      drag.o.x = Math.max(0, Math.min(ed.w - 20, snap(drag.ox + p.x - drag.px)));
+      drag.o.y = Math.max(0, Math.min(ed.h - 20, snap(drag.oy + p.y - drag.py)));
+      if (drag.isT) drag.g.setAttribute('transform', `translate(${drag.o.x} ${drag.o.y}) rotate(${drag.o.rot || 0} ${drag.o.w / 2} ${drag.o.h / 2})`);
+      else drag.g.setAttribute('transform', `translate(${drag.o.x - drag.ox} ${drag.o.y - drag.oy})`);
+    });
+    const end = () => { if (drag) { drag = null; draw(); } };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  };
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.add, size = { window: [300, 14], wall: [200, 12], entrance: [110, 30], label: [160, 40], wc: [90, 90], bar: [180, 100], kitchen: [180, 160], room: [300, 200], terrace: [260, 300] }[k] || [150, 100];
+    ed.items.push({ k, x: 60, y: 60, w: size[0], h: size[1], label: ZK[k] === 'Miestnosť' ? 'Salónik' : ZK[k] === 'Stena' ? '' : ZK[k] });
+    ed.sel = { t: 'z', id: ed.items.length - 1 }; draw();
+  }));
+  $('#savePlan').addEventListener('click', async () => {
+    $('#perr').textContent = '';
+    const rows = st.data.tables.filter(t => t.active).map(t => { const e = ed.tables.find(x => x.id === t.id) || {}; return { id: t.id, name: t.name, seats: t.seats, min_seats: t.min_seats, area: t.area || '', x: e.x, y: e.y, w: e.w, h: e.h, shape: e.shape || 'rect', rot: e.rot || 0 }; });
+    const a = await sb.rpc('lp_rest_tables_save', { p_tables: rows });
+    if (a.error) { $('#perr').textContent = 'Nepodarilo sa: ' + a.error.message; return; }
+    const b = await sb.rpc('lp_rest_settings_save', { p_cfg: { map_enabled: $('#mapOn').checked, plan: { w: ed.w, h: ed.h, items: ed.items } } });
+    if (b.error) { $('#perr').textContent = 'Nepodarilo sa: ' + b.error.message; return; }
+    toast('Plánik uložený ✓'); load(true);
+  });
+  draw();
 }
 const trow = t => `<div class="tr" ${t.id ? `data-id="${t.id}"` : ''}><input data-f="name" value="${esc(t.name)}" maxlength="30"><input data-f="seats" type="number" min="1" max="40" value="${t.seats}"><input data-f="min" type="number" min="1" max="40" value="${t.min_seats || 1}"><input data-f="area" value="${esc(t.area || '')}" placeholder="napr. Terasa" maxlength="30"><button class="ib" data-del aria-label="Odstrániť stôl">✕</button></div>`;
 function wireRows() { document.querySelectorAll('#tbl [data-del]').forEach(b => { b.onclick = () => b.closest('.tr').remove(); }); }

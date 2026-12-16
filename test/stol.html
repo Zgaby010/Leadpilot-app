@@ -70,6 +70,17 @@ textarea{min-height:70px;resize:vertical}
 .askf{display:flex;gap:8px}
 .askf button{flex:none;border:0;border-radius:12px;padding:0 16px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:700}
 .hello{background:var(--soft);border-radius:var(--r);padding:12px 14px;font-size:14.5px;color:var(--muted);margin:-8px 0 4px}
+.map{margin-top:6px}
+.map .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:2px 0 10px}
+.map .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:2px solid}
+.map .plan{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.map .plan .lpplan{min-width:580px}
+.map .scrollhint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+@media(min-width:600px){.map .scrollhint{display:none}}
+.map .pick{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:15px}
+.map .pick b{font-size:16px}
+.map .auto{white-space:nowrap;flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.map .auto[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 footer{margin-top:34px;text-align:center;font-size:12.5px;color:#9aa1a9}
 footer a{color:inherit}
 </style>
@@ -97,6 +108,13 @@ footer a{color:inherit}
     <div class="times" id="times" aria-live="polite"></div>
 
     <section id="form" hidden>
+      <div class="map" id="map" hidden>
+        <h2>Vyberte si stôl</h2>
+        <div class="legend"><span><i style="background:color-mix(in srgb,var(--brand) 14%,#fff);border-color:var(--brand)"></i>voľný pre vás</span><span><i style="background:#eceef0;border-color:#c5c9ce"></i>obsadený</span><span><i style="background:#fff;border-color:#d5d9de;opacity:.6"></i>iný počet osôb</span></div>
+        <div class="plan" id="plan"></div>
+        <p class="scrollhint">Plánik sa dá posúvať do strany.</p>
+        <div class="pick"><span id="pickTxt">Stôl vyberieme za vás – vždy ten najvhodnejší.</span><button type="button" class="auto" id="auto" aria-pressed="true">Vyberte za mňa</button></div>
+      </div>
       <h2>Na koho rezervujeme?</h2>
       <div class="sum" id="sum"></div>
       <div class="dep" id="dep" hidden></div>
@@ -123,6 +141,7 @@ footer a{color:inherit}
   <footer>Rezervácie cez LeadPilot · Powered by <b>Azgard</b></footer>
 </div>
 
+<script src="planik.js"></script>
 <script>
 (() => {
   const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
@@ -144,7 +163,7 @@ footer a{color:inherit}
     const [h, m] = p.split(':').map(Number), [H, M] = hm.split(':').map(Number);
     return new Date(guess.getTime() - ((h * 60 + m) - (H * 60 + M)) * 60000).toISOString();
   }
-  let info, cfg, party = 2, day = null, time = null, slotsReq = 0;
+  let info, cfg, party = 2, day = null, time = null, slotsReq = 0, table = null, lastSlots = null;
 
   function show(el, txt) { $('#msg').hidden = !txt; $('#msg').innerHTML = txt || ''; }
 
@@ -224,13 +243,37 @@ footer a{color:inherit}
     $('#dep').hidden = !dep;
     if (dep) $('#dep').innerHTML = `Pri skupine od ${cfg.deposit_from} osôb potvrdzujeme rezerváciu po zaplatení zálohy <b>${cfg.deposit_eur} € na osobu</b> (spolu ${cfg.deposit_eur * party} €). Ozveme sa vám s pokynmi. Záloha sa odpočíta z účtu.`;
     $('#go').textContent = dep ? 'Odoslať žiadosť o rezerváciu' : 'Rezervovať stôl';
+    lastSlots = r; table = null; loadMap();
     $('#form').hidden = false;
     setTimeout(() => $('#form').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
+  // ---------- výber stola na plániku ----------
+  async function loadMap() {
+    const on = cfg.map_enabled && Array.isArray(info.tables) && info.tables.length && window.LPPlan;
+    $('#map').hidden = !on;
+    if (!on) return;
+    $('#plan').innerHTML = '<div class="empty">Načítavam plánik…</div>';
+    let f; try { f = await rpc('lp_rest_tables_free', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party }); } catch (e) { f = []; }
+    const state = {}; (f || []).forEach(x => { state[x.id] = x.ok ? 'ok' : x.why === 'taken' ? 'taken' : 'off'; });
+    if (table && state[table] !== 'ok') table = null;
+    const draw = () => {
+      $('#plan').innerHTML = LPPlan.svg({ plan: cfg.plan, tables: info.tables, state, selected: table });
+      const t = info.tables.find(x => x.id === table);
+      $('#pickTxt').innerHTML = t ? `Vybraný <b>stôl ${esc(t.name)}</b>${t.area ? ' · ' + esc(t.area) : ''} · ${t.seats} miest` : (Object.values(state).includes('ok') ? 'Ťuknite na zelený stôl, alebo ho vyberieme za vás.' : 'Na plániku teraz nie je voľný stôl, vyberieme vám najvhodnejší.');
+      $('#auto').setAttribute('aria-pressed', !table);
+      $('#plan').querySelectorAll('.tbl.ok').forEach(g => {
+        const pick = () => { table = +g.dataset.table; draw(); };
+        g.addEventListener('click', pick); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      });
+    };
+    draw();
+    $('#auto').onclick = () => { table = null; draw(); };
+  }
+
   const ERR = { contact: 'Napíšte meno a telefónne číslo (aspoň 9 číslic).', email: 'Skontrolujte e-mail.', taken: 'Tento čas sa práve obsadil. Vyberte, prosím, iný.',
     time: 'Tento čas už nie je dostupný. Vyberte iný.', too_big: 'Pre takú veľkú skupinu nám zavolajte.', blocked: 'Online rezervácia nie je možná. Zavolajte nám, prosím.',
-    limit: 'Na toto číslo už máte viac rezervácií dopredu. Ak potrebujete ďalšiu, zavolajte nám.', business: 'Online rezervácia momentálne nie je dostupná.' };
+    limit: 'Na toto číslo už máte viac rezervácií dopredu. Ak potrebujete ďalšiu, zavolajte nám.', table_taken: 'Tento stôl si práve niekto zarezervoval. Vyberte, prosím, iný.', business: 'Online rezervácia momentálne nie je dostupná.' };
   $('#f').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, v = k => f.elements[k].value.trim();
@@ -238,9 +281,9 @@ footer a{color:inherit}
     if (v('name').length < 2) { $('#err').textContent = 'Napíšte, prosím, meno.'; f.elements.name.focus(); return; }
     if (v('phone').replace(/\D/g, '').length < 9) { $('#err').textContent = ERR.contact; f.elements.phone.focus(); return; }
     $('#go').disabled = true;
-    let r; try { r = await rpc('lp_rest_book', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party, p_name: v('name'), p_phone: v('phone'), p_email: v('email') || null, p_note: v('note') || null, p_source: 'web' }); } catch (e2) { r = null; }
+    let r; try { r = await rpc('lp_rest_book', { p_business: BIZ, p_start: pragueISO(day, time), p_party: party, p_name: v('name'), p_phone: v('phone'), p_email: v('email') || null, p_note: v('note') || null, p_source: 'web', p_table: table }); } catch (e2) { r = null; }
     $('#go').disabled = false;
-    if (!r || !r.ok) { $('#err').textContent = r ? (ERR[r.reason] || 'Nepodarilo sa to. Skúste znova.') : 'Nepodarilo sa odoslať. Skontrolujte pripojenie.'; if (r && (r.reason === 'taken' || r.reason === 'time')) loadSlots(); return; }
+    if (!r || !r.ok) { $('#err').textContent = r ? (ERR[r.reason] || 'Nepodarilo sa to. Skúste znova.') : 'Nepodarilo sa odoslať. Skontrolujte pripojenie.'; if (r && (r.reason === 'taken' || r.reason === 'time')) loadSlots(); if (r && r.reason === 'table_taken') { table = null; loadMap(); } return; }
     try { localStorage.setItem('lp-rest-' + BIZ, JSON.stringify({ t: r.token, r: r.booking_id })); } catch (e3) {}
     history.replaceState(null, '', 'stol.html?b=' + BIZ + '&t=' + r.token + '&r=' + r.booking_id);
     manage(r.token, r.booking_id, true);
@@ -263,7 +306,7 @@ footer a{color:inherit}
     const cal = SUPABASE_URL + '/functions/v1/ics?' + new URLSearchParams({ t: 'Stôl – ' + g.business.name, s: s.toISOString(), e: e.toISOString(), l: g.business.address || '' });
     const active = st === 'confirmed' || st === 'pending';
     $('#done').innerHTML = `<div class="done"><div class="ic">${head[0]}</div><h2>${head[1]}</h2><p class="note">${head[2]}</p></div>
-      <div class="card"><div><span>Kedy</span><b>${esc(when)}</b></div><div><span>Počet osôb</span><b>${g.party}</b></div><div><span>Na meno</span><b>${esc(g.name || '')}</b></div>
+      <div class="card"><div><span>Kedy</span><b>${esc(when)}</b></div><div><span>Počet osôb</span><b>${g.party}</b></div>${g.table ? `<div><span>Stôl</span><b>${esc(g.table)}</b></div>` : ''}<div><span>Na meno</span><b>${esc(g.name || '')}</b></div>
       ${g.note ? `<div><span>Poznámka</span><b>${esc(g.note)}</b></div>` : ''}${g.business.address ? `<div><span>Adresa</span><b>${esc(g.business.address)}</b></div>` : ''}</div>
       <div class="acts">
         ${active ? `<a class="btn" href="${cal}">Pridať do kalendára</a>` : `<a class="btn" href="stol.html?b=${g.business.id}">Nová rezervácia</a>`}
