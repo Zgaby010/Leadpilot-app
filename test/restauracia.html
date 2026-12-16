@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Rezervácie">
 <link rel="manifest" href="restauracia.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="lp-version" content="t20261216122510">
+<meta name="lp-version" content="t20261216124315">
 <script src="update.js" defer></script>
 <style>
 :root{--brand:#2f6b4f;--ink:#17191c;--muted:#626a73;--line:#e3e6ea;--soft:#f4f5f7;--ok:#1f7a4d;--warn:#b26b00;--bad:#b42318;--seat:#e8f1ec;--r:14px}
@@ -484,6 +484,7 @@ function openNew(o) {
       <label>Stôl<select id="nS"><option value="">vybrať automaticky</option>${T.map(t => `<option value="${t.id}" ${t.id === o.table ? 'selected' : ''}>Stôl ${esc(t.name)} (${t.seats} miest)</option>`).join('')}</select></label></div>
     <label>Meno<input id="nN" autocomplete="off" placeholder="${o.walkin ? 'nepovinné' : ''}"></label>
     <label>Telefón ${o.walkin ? '<span class="hint">(nepovinné)</span>' : ''}<input id="nF" type="tel" inputmode="tel"></label>
+    ${o.walkin ? '' : '<label>E-mail hosťa <span class="hint">(nepovinné – príde mu potvrdenie a pripomienka)</span><input id="nE" type="email" inputmode="email" autocomplete="off"></label>'}
     <label>Poznámka<input id="nO" maxlength="300"></label>
     <p class="err" id="nerr"></p>
     <div class="wrapbtn"><button class="btn" id="nGo">${o.walkin ? 'Usadiť' : 'Uložiť rezerváciu'}</button><button class="btn ghost" id="nX">Zrušiť</button></div>`;
@@ -494,9 +495,9 @@ function openNew(o) {
     if (!p) { $('#nerr').textContent = 'Zadajte počet osôb.'; return; }
     $('#nGo').disabled = true;
     const { data, error } = await sb.rpc('lp_rest_staff_book', { p_start: pragueISO($('#nD').value, $('#nT').value), p_party: p, p_name: $('#nN').value.trim() || null,
-      p_phone: $('#nF').value.trim() || null, p_note: $('#nO').value.trim() || null, p_table: $('#nS').value ? +$('#nS').value : null, p_walkin: !!o.walkin });
+      p_phone: $('#nF').value.trim() || null, p_note: $('#nO').value.trim() || null, p_table: $('#nS').value ? +$('#nS').value : null, p_walkin: !!o.walkin, p_email: ($('#nE') && $('#nE').value.trim()) || null });
     $('#nGo').disabled = false;
-    if (error || !data.ok) { $('#nerr').textContent = data && data.reason === 'taken' ? 'Na tento čas nie je voľný vhodný stôl. Vyberte iný čas alebo stôl.' : 'Nepodarilo sa: ' + (error ? error.message : data.reason); return; }
+    if (error || !data.ok) { $('#nerr').textContent = data && data.reason === 'taken' ? 'Na tento čas nie je voľný vhodný stôl. Vyberte iný čas alebo stôl.' : data && data.reason === 'email' ? 'Skontrolujte e-mail hosťa.' : 'Nepodarilo sa: ' + (error ? error.message : data.reason); return; }
     toast(o.walkin ? 'Hostia usadení ✓' : 'Rezervácia uložená ✓'); $('#dlg').close();
     if ($('#nD').value !== st.day) setDay($('#nD').value); else load(true);
   });
