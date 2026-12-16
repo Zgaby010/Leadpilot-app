@@ -37,7 +37,7 @@ nav{position:absolute;inset:0 0 auto;z-index:5}
 nav .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:20px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:17px;letter-spacing:.02em}
 .logo svg{width:34px;height:34px}
-nav .navcta{font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid rgba(243,235,221,.35);padding:9px 16px;border-radius:999px}
+nav .navcta{white-space:nowrap;font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid rgba(243,235,221,.35);padding:9px 16px;border-radius:999px}
 
 /* hero */
 .hero{position:relative;min-height:min(100svh,880px);display:flex;align-items:flex-end;overflow:hidden;background:#2a2118}
@@ -108,6 +108,17 @@ nav .navcta{font-weight:700;font-size:14px;text-decoration:none;border:1.5px sol
 .ranks span:last-child{border-color:var(--clay);color:var(--clay)}
 .ranks i{font-style:normal;color:var(--line);align-self:center}
 
+
+/* blog teaser */
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+@media(max-width:820px){.posts{grid-template-columns:1fr}}
+.posts a{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.posts a:hover{border-color:var(--clay)}
+.posts img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.posts div{padding:16px 18px 20px}
+.posts small{color:var(--clay);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.posts h3{font-size:19px;margin:6px 0 0;text-transform:none;font-stretch:112%;line-height:1.15}
+
 /* formulár */
 form{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px;display:grid;gap:16px}
 label{display:grid;gap:6px;font-size:14px;font-weight:700}
@@ -124,6 +135,10 @@ legend{font-size:14px;font-weight:700;margin-bottom:8px;padding:0}
 .chips span{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;cursor:pointer;transition:all .15s;font-size:14.5px}
 .chips input:checked+span{background:var(--clay);border-color:var(--clay);color:#1a120a}
 .chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.consent{display:grid!important;grid-template-columns:22px 1fr;gap:12px;align-items:start;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
+.consent input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--clay)}
+.consent small{display:block;color:var(--mut);font-size:13.5px;margin-top:2px}
+.chips span .soon,.soon{display:inline;border:0;padding:0;border-radius:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin-left:4px}
 .hp{position:absolute;left:-9999px}
 .msg{font-size:15px;min-height:1em}
 .msg.err{color:#ff9a7a}
@@ -151,7 +166,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#c07a3e"/><path d="M5 29 L15 15 L20 22 L25 14 L35 29 Z" fill="#16120d"/><path d="M23 17 L25 14 L27 17 Z" fill="#f3ebdd"/></svg>
       Mud &amp; Mountains
     </a>
-    <a class="navcta" href="#prihlaska">Chcem ísť</a>
+    <span style="display:flex;gap:8px"><a class="navcta" href="blog/">Z cesty</a><a class="navcta" href="#prihlaska">Chcem ísť</a></span>
   </div>
 </nav>
 
@@ -266,6 +281,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
+<section id="blog">
+  <div class="wrap">
+    <span class="kick">Z cesty</span>
+    <h2>Čítaj, kým nevyrazíme.</h2>
+    <p class="lead">Tipy pre jazdcov, pravidlá a príbehy z výjazdov.</p>
+    <div class="posts">
+      <a href="blog/kde-jazdit-legalne.html"><img src="img/vyhlad-s.jpg" alt="" loading="lazy"><div><small>Pravidlá</small><h3>Kde sa dá na štvorkolke legálne jazdiť na Slovensku</h3></div></a>
+      <a href="blog/co-si-zbalit.html"><img src="img/stroje-s.jpg" alt="" loading="lazy"><div><small>Príprava</small><h3>Čo si zbaliť na off-road víkend</h3></div></a>
+      <a href="blog/pilotny-vikend-karpaty.html"><img src="img/snina-s.jpg" alt="" loading="lazy"><div><small>Príbeh</small><h3>Prečo začíname víkendom v Karpatoch</h3></div></a>
+    </div>
+    <p style="margin-top:18px"><a class="btn ghost" href="blog/">Všetky články</a></p>
+  </div>
+</section>
+
 <section id="prihlaska">
   <div class="wrap split">
     <div class="rv">
@@ -307,6 +336,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
               <label><input type="checkbox" name="i" value="rodina"><span>S rodinou</span></label>
             </div>
           </fieldset>
+          <fieldset>
+            <legend>Kde chceš dostávať termíny a novinky? <span style="font-weight:400;color:var(--mut)">(aj viac)</span></legend>
+            <div class="chips">
+              <label><input type="checkbox" name="ch" value="whatsapp"><span>WhatsApp</span></label>
+              <label><input type="checkbox" name="ch" value="email"><span>E-mail</span></label>
+              <label><input type="checkbox" name="ch" value="push"><span>Upozornenia v appke <span class="soon">čoskoro</span></span></label>
+            </div>
+          </fieldset>
+          <label class="consent"><input type="checkbox" name="consent" value="1"><span>Chcem dostávať ponuky výjazdov a novinky od Mud &amp; Mountains.<small>Posielame len to podstatné, nie častejšie ako pár razy do mesiaca. Súhlas môžeš kedykoľvek zrušiť jednou správou.</small></span></label>
           <label>Chceš nám niečo odkázať? <span style="font-weight:400;color:var(--mut)">(nepovinné)</span><textarea name="note" maxlength="500" placeholder="Skúsenosti, otázky, koľko vás pôjde…"></textarea></label>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn" type="submit" id="send">Zapísať sa →</button>
@@ -333,7 +371,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <script>
 (() => {
-  const URL_ = 'https://cxgjwxajmnbvmojefxqz.supabase.co/rest/v1/rpc/mm_signup';
+  const URL_ = 'https://cxgjwxajmnbvmojefxqz.supabase.co/rest/v1/rpc/mm_signup2';
   const KEY = 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB';
   const f = document.getElementById('f'), msg = document.getElementById('msg'), btn = document.getElementById('send');
   const machineWrap = document.getElementById('machineWrap');
@@ -346,9 +384,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     const body = {
       p_name: (d.get('name') || '').trim(), p_phone: (d.get('phone') || '').trim(), p_email: (d.get('email') || '').trim(),
       p_has_atv: d.get('atv') || null, p_machine: d.get('machine') || null, p_interests: d.getAll('i'),
-      p_note: d.get('note') || null, p_source: new URLSearchParams(location.search).get('ref') || document.referrer.slice(0, 60) || 'web'
+      p_note: d.get('note') || null, p_channels: d.getAll('ch'), p_consent: d.get('consent') === '1', p_source: new URLSearchParams(location.search).get('ref') || document.referrer.slice(0, 60) || 'web'
     };
     if (body.p_name.length < 2) { msg.className = 'msg err'; msg.textContent = ERR.name; f.elements['name'].focus(); return; }
+    if (body.p_channels.length && !body.p_consent) { msg.className = 'msg err'; msg.textContent = 'Ak ti máme posielať novinky, zaškrtni súhlas pod kanálmi.'; f.consent.focus(); return; }
+    if (body.p_channels.includes('email') && !body.p_email) { msg.className = 'msg err'; msg.textContent = 'Na novinky e-mailom nám nechaj aj e-mail.'; f.email.focus(); return; }
+    if (body.p_channels.includes('whatsapp') && !body.p_phone) { msg.className = 'msg err'; msg.textContent = 'Na WhatsApp nám nechaj aj telefón.'; f.phone.focus(); return; }
     if (!body.p_phone && !body.p_email) { msg.className = 'msg err'; msg.textContent = ERR.contact; f.phone.focus(); return; }
     btn.disabled = true; btn.textContent = 'Posielam…'; msg.textContent = '';
     try {

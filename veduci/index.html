@@ -163,7 +163,7 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<meta name="lp-version" content="202612151740">
+<meta name="lp-version" content="202612160955">
 <script src="../update.js" defer></script>
 </head>
 <body>
@@ -290,6 +290,7 @@ async function load(manual) {
     if (/JWT|session|auth|token|key|signature|claim/i.test(error.message) || error.code === 'PGRST301' || error.status === 401) { await hardLogout(); return showLogin('Prihlás sa znova.'); }
     $('#view').innerHTML = `<div class="empty">Údaje sa nepodarilo načítať. Skontroluj pripojenie a ťukni na ↻.</div>`; return;
   }
+  try { const ml = await sb.rpc('lp_admin_mm_list'); st.mm = ml.error ? null : ml.data || []; } catch (e) { st.mm = null; }
   try { const iv = await sb.rpc('lp_admin_invoices'); st.invoices = iv.error ? [] : iv.data || []; } catch (e) { st.invoices = []; }
   st.data = data; route(); if (manual) toast('Obnovené ✓');
 }
@@ -365,6 +366,35 @@ function requestsHtml() {
           <button class="btn ghost sm" type="button" data-rq="done" data-id="${r.id}">Vybavené bez zmeny</button>
         </div></div>`).join('')}</div>
     </div>`;
+}
+// rozosielací zoznam Mud & Mountains – len ľudia so súhlasom s ponukami
+const MMI = { vikend: 'Víkend v Karpatoch', zahranicie: 'Zahraničie', teambuilding: 'Teambuilding', rodina: 'S rodinou' };
+const MMC = { whatsapp: 'WhatsApp', email: 'E-mail', push: 'Appka' };
+function mmPick() {
+  const f = st.mmf || (st.mmf = { i: '', c: '' });
+  return (st.mm || []).filter(p => (!f.i || (p.interests || []).includes(f.i)) && (!f.c || (p.channels || []).includes(f.c)));
+}
+function mmListHtml() {
+  if (!st.mm) return '';
+  const f = st.mmf || (st.mmf = { i: '', c: '' });
+  const L = mmPick();
+  const chip = (k, v, label) => `<button type="button" class="btn ${f[k] === v ? 'primary' : 'ghost'} sm" data-mmf="${k}" data-v="${v}">${label}</button>`;
+  const emails = L.filter(p => p.email).map(p => p.email);
+  const phones = L.filter(p => p.phone).map(p => p.phone);
+  return `<div class="sec" id="mmlist">
+    <div class="sechead"><h2>Rozosielací zoznam · Mud &amp; Mountains</h2><span class="muted" style="font-size:15px">${st.mm.length} so súhlasom s ponukami</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${chip('i', '', 'Všetci')}${Object.entries(MMI).map(([k, v]) => chip('i', k, v)).join('')}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${chip('c', '', 'Každý kanál')}${Object.entries(MMC).map(([k, v]) => chip('c', k, v)).join('')}</div>
+    ${L.length ? `<div class="leads">${L.map(p => `<div class="lead"><div class="h"><b>${esc(p.name)}</b><span class="muted" style="font-size:14px">${(p.channels || []).map(c => MMC[c] || c).join(' · ') || 'kanál nevybraný'}</span></div>
+      <div class="d">${[p.phone, p.email].filter(Boolean).map(esc).join(' · ')}${(p.interests || []).length ? ' – ' + p.interests.map(i => MMI[i] || i).join(', ') : ''}</div></div>`).join('')}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      ${emails.length ? `<a class="btn primary sm" href="mailto:?bcc=${encodeURIComponent(emails.join(','))}&subject=${encodeURIComponent('Mud & Mountains – ')}">Napísať e-mail (${emails.length}, skrytá kópia)</a>
+      <button class="btn ghost sm" type="button" data-copy="${esc(emails.join(', '))}">Kopírovať e-maily</button>` : ''}
+      ${phones.length ? `<button class="btn ghost sm" type="button" data-copy="${esc(phones.join('\n'))}">Kopírovať čísla (${phones.length})</button>` : ''}
+    </div>
+    <p class="muted" style="font-size:14px;margin-top:10px">Posielaj len ľuďom z tohto zoznamu. Ak niekto napíše, že už nechce, povedz Claudovi a vyradí ho.</p>`
+    : '<div class="empty">Zatiaľ nikto. Ľudia sa sem dostanú, keď vo formulári na webe Mud &amp; Mountains zaškrtnú súhlas s ponukami.</div>'}
+  </div>`;
 }
 function leadsHtml() {
   const L = st.data.leads || [];
@@ -446,6 +476,7 @@ function renderHome() {
     ${overdueHtml()}
     ${requestsHtml()}
     ${leadsHtml()}
+    ${mmListHtml()}
     <div class="sec">
       <div class="sechead"><h2>Náklady</h2><span class="muted" style="font-size:15px">mesačne, odčítajú sa od príjmu</span></div>
       <form id="costs" class="bill" style="max-width:560px">
@@ -469,6 +500,10 @@ function renderHome() {
       </div>
     </div>`;
   calcInit(m);
+  document.querySelectorAll('[data-mmf]').forEach(b => b.addEventListener('click', () => { st.mmf[b.dataset.mmf] = b.dataset.v; const y = scrollY; renderHome(); scrollTo(0, y); }));
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast('Skopírované ✓'); } catch (e) { prompt('Skopíruj:', b.dataset.copy); }
+  }));
   $('#demo').addEventListener('change', e => { st.showDemo = e.target.checked; renderHome(); });
   document.querySelectorAll('.firm').forEach(b => b.addEventListener('click', () => { location.hash = 'f=' + b.dataset.f; }));
   document.querySelectorAll('[data-rq]').forEach(b => b.addEventListener('click', async () => {
