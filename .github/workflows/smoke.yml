@@ -1,0 +1,19 @@
+# Automatické testy LeadPilotu (tools/smoke.sh): pri každom pushi a každé ráno.
+# Ak niektorý test zlyhá, GitHub pošle e-mail majiteľovi repozitára.
+name: LeadPilot testy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '40 5 * * *'   # každé ráno ~6:40 Praha
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: počkať, kým GitHub Pages zverejní novú verziu
+        if: github.event_name == 'push'
+        run: sleep 60
+      - run: bash tools/smoke.sh
