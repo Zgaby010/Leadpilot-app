@@ -395,11 +395,12 @@ footer a{color:inherit}
     $('#askt').value = ''; bubble('me', t);
     const w = bubble('ai', '…');
     try {
-      const r = await fetch(WEBHOOK, { method: 'POST', body: new URLSearchParams({ business_id: String(BIZ), phone: 'chat-' + sess, message: t }) });
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
+      const r = await fetch(WEBHOOK, { method: 'POST', body: new URLSearchParams({ business_id: String(BIZ), phone: 'chat-' + sess, message: t }), signal: ctl.signal }).finally(() => clearTimeout(tm));
       const reply = (await r.text()).trim();
       if (!r.ok || !reply) throw new Error();
       w.textContent = reply;
-    } catch (err) { w.textContent = 'Prepáčte, odpoveď sa nepodarilo načítať. Skúste to znova alebo nám zavolajte.'; }
+    } catch (err) { w.textContent = 'AI asistent teraz neodpovedá. Stôl si môžete rezervovať normálne vyššie' + (info && info.phone ? ', s otázkou nám zavolajte: ' + info.phone : '.') ; }
   });
   init();
 })();

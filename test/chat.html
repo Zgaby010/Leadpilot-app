@@ -513,14 +513,24 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     const t = typing();
     try {
       const body = new URLSearchParams({ business_id: String(BIZ), phone: 'chat-' + store.session, message: text });
-      const r = await fetch(WEBHOOK, { method: 'POST', body });
+      // AI má 25 s; keď neodpovie, zákazník sa objedná klikaním (bez AI) alebo zavolá
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 25000);
+      const r = await fetch(WEBHOOK, { method: 'POST', body, signal: ctl.signal }).finally(() => clearTimeout(tm));
       const reply = (await r.text()).trim();
       if (!r.ok || !reply) throw new Error('bad');
       t.remove(); bubble('ai', reply); offerTimes(reply); out = reply;
     } catch (e) {
-      t.remove(); bubble('err', 'Prepáč, správa sa nepodarila odoslať. Skús to prosím znova o chvíľu.', false);
+      t.remove(); aiDown();
     } finally { busy = false; $('#send').disabled = false; }
     return out;
+  }
+
+  // výpadok AI: rezervácia klikaním ide aj bez AI (priamo cez databázu)
+  function aiDown() {
+    bubble('err', T('AI asistent teraz neodpovedá. Termín si ale vieš zarezervovať klikaním – funguje to normálne.', 'AI asistent teraz neodpovedá. Termín si však môžete zarezervovať klikaním – funguje to normálne.'), false);
+    if (!info || !info.name) return;
+    const tel = info.phone ? String(info.phone).replace(/[^+0-9]/g, '') : '';
+    block(`<div class="again"><button type="button" class="cta js-new">📅 ${T('Objednať sa klikaním', 'Objednať sa klikaním')}</button>${tel ? `<a class="cta ghost" href="tel:${esc(tel)}">📞 ${T('Zavolať', 'Zavolať')} ${esc(info.phone)}</a>` : ''}</div>`, 'in');
   }
 
   // ---------- štart ----------
