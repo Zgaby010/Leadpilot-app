@@ -1,0 +1,14 @@
+# Záložný strážca: stráži hlavného strážcu na serveri Jarvis (tools/zalozny-strazca.sh).
+# Keď Jarvis mlčí > 20 min, beh zlyhá a GitHub pošle e-mail majiteľovi repozitára.
+name: LeadPilot záložný strážca
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/zalozny-strazca.sh
