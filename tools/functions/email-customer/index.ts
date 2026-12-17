@@ -44,6 +44,29 @@ Deno.serve(async (req) => {
         content: `${text}\n\nVšetky prihlášky: https://zgaby010.github.io/Leadpilot-app/veduci/` });
       return new Response("lead sent");
     }
+    // prihlasovací kód zákazníka (lp_login_request) – kód je aj v predmete, iPhone ho vie vložiť sám
+    if (body.type === "login") {
+      const { data: z } = await sb.from("businesses").select("name,brand_color,phone").eq("id", body.business).single();
+      const name = z?.name || "LeadPilot";
+      const code = String(body.code || "").replace(/\D/g, "").slice(0, 6);
+      if (code.length !== 6 || !body.email || fake(String(body.email))) return new Response("bad login");
+      const brand = /^#[0-9a-f]{6}$/i.test(z?.brand_color || "") ? z!.brand_color : "#2f6b4f";
+      const html = `<!doctype html><html><body style="margin:0;background:#f4f1ec;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d1b19">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ec;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:20px;overflow:hidden">
+<tr><td style="background:${brand};color:#fff;padding:18px 24px;font-size:18px;font-weight:800">${esc(name)}</td></tr>
+<tr><td style="padding:24px">
+<h1 style="margin:0 0 6px;font-size:22px">Váš prihlasovací kód</h1>
+<p style="margin:0 0 18px;color:#5f5a53;font-size:15px;line-height:1.5">Zadajte ho v appke a uvidíte svoje termíny, históriu a body. Kód platí 10 minút.</p>
+<div style="font-size:38px;font-weight:800;letter-spacing:10px;text-align:center;padding:16px;border:1px solid #ece7df;border-radius:14px">${code}</div>
+<p style="margin:18px 0 0;color:#8a847b;font-size:13px;line-height:1.5">Ak ste o kód nežiadali, e-mail pokojne ignorujte – bez kódu sa k vášmu účtu nikto nedostane.</p>
+</td></tr>
+<tr><td style="padding:14px 24px 20px;color:#a39d94;font-size:12px;border-top:1px solid #f1ede6">Rezervácie cez LeadPilot · Azgard</td></tr>
+</table></td></tr></table></body></html>`;
+      await sendMail({ fromName: name, to: String(body.email), subject: `${code} – prihlasovací kód (${name})`,
+        content: `${name}\n\nVáš prihlasovací kód: ${code}\nPlatí 10 minút.\n\nAk ste o kód nežiadali, e-mail ignorujte.`, html });
+      return new Response("login sent");
+    }
     const { booking_id, kind, old_start } = body;
     const { data: b } = await sb.from("bookings").select("*").eq("id", booking_id).single();
     if (!b?.customer_id) return new Response("no booking");

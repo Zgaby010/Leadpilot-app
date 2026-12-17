@@ -24,7 +24,7 @@ denied() { # názov, výstup rpc – musí byť odmietnuté
 
 echo "== Stránky (GitHub Pages)"
 for p in index.html app.html chat.html ucet.html veduci/ web/ demo.html sukromie.html version.json update.js net.js sw.js \
-         test/index.html test/stol.html test/restauracia.html test/planik.js; do
+         test/index.html test/stol.html test/restauracia.html test/planik.js test/prihlasenie.html; do
   c=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' "$SITE/$p")
   [ "$c" = 200 ] && ok "stránka $p" || bad "stránka $p" "HTTP $c"
 done
@@ -44,6 +44,12 @@ SVC=$(rpc $TEST_URL $TEST_KEY lp_public_info '{"p_business":3}' | sed '$d' | jq 
 R=$(rpc $TEST_URL $TEST_KEY lp_public_book "{\"p_business\":3,\"p_session\":\"$SESS\",\"p_service\":$SVC,\"p_staff\":null,\"p_start\":\"${DAY}T09:00:00Z\",\"p_name\":\"Automatický test\",\"p_phone\":\"$PHONE\",\"p_email\":\"smoke@leadpilot.test\"}")
 check "test: rezervácia cez chat" "$R" '.ok == true or .reason == "taken" or .reason == "avail"'
 check "test: zlý e-mail sa odmietne" "$(rpc $TEST_URL $TEST_KEY lp_public_book "{\"p_business\":3,\"p_session\":\"$SESS-x\",\"p_service\":$SVC,\"p_staff\":null,\"p_start\":\"${DAY}T10:00:00Z\",\"p_name\":\"Test\",\"p_phone\":\"$PHONE\",\"p_email\":\"zly-email\"}")" '.ok == false and .reason == "email"'
+
+echo "== Testovacia databáza – prihlásenie zákazníka kódom"
+check "test: prihlásenie – zlý e-mail" "$(rpc $TEST_URL $TEST_KEY lp_login_request '{"p_business":3,"p_email":"zly"}')" '. == "email"'
+check "test: prihlásenie – neznámy e-mail neprezradí nič" "$(rpc $TEST_URL $TEST_KEY lp_login_request "{\"p_business\":3,\"p_email\":\"smoke-$RANDOM@example.test\"}")" '. == "ok" or . == "wait"'
+check "test: prihlásenie – bez kódu sa nedá prihlásiť" "$(rpc $TEST_URL $TEST_KEY lp_login_verify '{"p_business":3,"p_email":"nikto@example.test","p_code":"000000","p_session":null}')" '.ok == false'
+denied "test: spájanie účtov sa nedá volať zvonku" "$(rpc $TEST_URL $TEST_KEY lp_merge_into '{"p_target":1,"p_src":2}')"
 
 echo "== Testovacia databáza – reštaurácia"
 check "test: info o reštaurácii" "$(rpc $TEST_URL $TEST_KEY lp_rest_public_info '{"p_business":108}')" '.name | length > 0'

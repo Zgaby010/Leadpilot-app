@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prihlásenie</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0e0c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Archivo:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Prihlásenie zákazníka kódom z e-mailu – rovnaký tmavý papier a farba firmy ako appka zákazníka. */
+:root{--bg:#0f0e0c;--card:#1f1c18;--ink:#f4efe6;--mut:#a39b8d;--line:#332e27;--acc:#c8a24a;--accInk:#16130e;--err:#e07a6b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 30px) 20px calc(40px + env(safe-area-inset-bottom,0px))}
+.logo{width:76px;height:76px;margin:0 auto;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font:800 34px/1 Fraunces;overflow:hidden;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--acc)}
+.logo img{width:100%;height:100%;object-fit:cover}
+.biz{text-align:center;color:var(--mut);margin-top:14px;font-size:14px}
+h1{font:800 32px/1.08 Fraunces;letter-spacing:-.01em;margin:6px 0 0;text-align:center;text-wrap:balance}
+p.lead{color:var(--mut);text-align:center;margin:10px 0 24px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+input{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;outline:none}
+input:focus{border-color:var(--acc)}
+input.code{font:800 34px/1 Archivo,system-ui;letter-spacing:.35em;text-align:center;padding:16px 8px}
+.btn{display:block;width:100%;margin-top:14px;border:0;border-radius:16px;background:var(--acc);color:var(--accInk);font:inherit;font-weight:800;font-size:17px;padding:17px;cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600;font-size:15px;padding:14px}
+.msg{min-height:22px;margin-top:12px;font-size:14px;text-align:center;color:var(--err)}
+.msg.ok{color:var(--mut)}
+.note{margin-top:22px;font-size:13px;color:var(--mut);text-align:center;line-height:1.5}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:6px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+</style>
+<script src="net.js"></script>
+</head>
+<body>
+<main class="wrap" id="app">
+  <div class="logo" id="logo">✦</div>
+  <div class="biz" id="biz">&nbsp;</div>
+  <section id="s1">
+    <h1>Prihlásenie do účtu</h1>
+    <p class="lead">Zadajte e-mail, ktorý ste uviedli pri rezervácii. Pošleme vám 6-miestny kód – bez hesla.</p>
+    <form id="f1" novalidate>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="meno@email.sk" required>
+      <button class="btn" id="b1">Poslať kód</button>
+      <div class="msg" id="m1"></div>
+    </form>
+  </section>
+  <section id="s2" hidden>
+    <h1>Zadajte kód</h1>
+    <p class="lead" id="sent">Kód sme poslali na váš e-mail. Platí 10 minút.</p>
+    <form id="f2" novalidate>
+      <label for="code">Kód z e-mailu</label>
+      <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="••••••" required>
+      <button class="btn" id="b2">Prihlásiť sa</button>
+      <div class="msg" id="m2"></div>
+    </form>
+    <div style="text-align:center;margin-top:6px"><button class="link" id="again" type="button">Poslať kód znova</button> · <button class="link" id="other" type="button">Iný e-mail</button></div>
+  </section>
+  <div class="note" id="help">Kód nepríde? Pozrite aj do spamu. Ak ste pri rezervácii e-mail nezadali, podnik vám ho vie doplniť.</div>
+  <a class="btn ghost" id="back" href="#" style="margin-top:22px">← Späť</a>
+</main>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
+  const q = new URLSearchParams(location.search);
+  const BIZ = parseInt(q.get('b') || '0', 10);
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rpc = async (fn, body) => {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error('server');
+    return r.json();
+  };
+  $('#back').href = 'app.html?b=' + BIZ + '&stay=1';
+  if (!BIZ) { $('#app').innerHTML = '<h1>Stránka sa nenašla</h1><p class="lead">Otvorte prihlásenie z appky podniku.</p>'; return; }
+
+  let email = '';
+  // rozrobený účet z tohto telefónu (chat) – po prihlásení sa spojí s pôvodným účtom
+  let session = null;
+  try { session = (JSON.parse(localStorage.getItem('lp-chat2-' + BIZ) || '{}') || {}).session || null; } catch (e) {}
+
+  rpc('lp_public_info', { p_business: BIZ }).then(info => {
+    if (!info || !info.name) return;
+    document.title = 'Prihlásenie – ' + info.name;
+    $('#biz').textContent = info.name;
+    if (info.brand_color) document.documentElement.style.setProperty('--acc', info.brand_color);
+    $('#logo').innerHTML = info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(String(info.name).trim()[0] || '✦');
+    if (info.phone) $('#help').innerHTML = `Kód nepríde? Pozrite aj do spamu. Ak ste pri rezervácii e-mail nezadali, zavolajte nám a doplníme ho: <a href="tel:${esc(String(info.phone).replace(/[^\d+]/g, ''))}">${esc(info.phone)}</a>`;
+  }).catch(() => {});
+
+  async function send() {
+    const m = $('#m1'); m.className = 'msg'; m.textContent = '';
+    email = $('#email').value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { m.textContent = 'Skontrolujte e-mail – chýba v ňom niečo.'; return false; }
+    $('#b1').disabled = true; $('#b1').textContent = 'Posielam…';
+    try {
+      const r = await rpc('lp_login_request', { p_business: BIZ, p_email: email });
+      if (r === 'wait') { m.textContent = 'Kód sme už poslali niekoľkokrát. Skúste to znova o 15 minút.'; return false; }
+      if (r === 'email') { m.textContent = 'Skontrolujte e-mail – chýba v ňom niečo.'; return false; }
+      $('#sent').textContent = `Ak je ${email} uložený pri vašich rezerváciách, príde vám kód do minúty. Platí 10 minút.`;
+      $('#s1').hidden = true; $('#s2').hidden = false; $('#code').value = ''; $('#m2').textContent = '';
+      setTimeout(() => $('#code').focus(), 50);
+      return true;
+    } catch (e) { m.textContent = 'Nepodarilo sa spojiť. Skontrolujte internet a skúste to znova.'; return false; }
+    finally { $('#b1').disabled = false; $('#b1').textContent = 'Poslať kód'; }
+  }
+
+  $('#f1').addEventListener('submit', e => { e.preventDefault(); send(); });
+  $('#again').addEventListener('click', async () => {
+    const m = $('#m2'); m.className = 'msg ok'; m.textContent = 'Posielam nový kód…';
+    try {
+      const r = await rpc('lp_login_request', { p_business: BIZ, p_email: email });
+      m.className = r === 'ok' ? 'msg ok' : 'msg';
+      m.textContent = r === 'ok' ? 'Nový kód je na ceste. Platí len ten najnovší.' : 'Kód sme už poslali niekoľkokrát. Skúste to znova o 15 minút.';
+    } catch (e) { m.className = 'msg'; m.textContent = 'Nepodarilo sa spojiť. Skúste to znova.'; }
+  });
+  $('#other').addEventListener('click', () => { $('#s2').hidden = true; $('#s1').hidden = false; $('#email').focus(); });
+  $('#code').addEventListener('input', e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.value = v; if (v.length === 6) $('#f2').requestSubmit(); });
+
+  $('#f2').addEventListener('submit', async e => {
+    e.preventDefault();
+    const m = $('#m2'); m.className = 'msg'; m.textContent = '';
+    const code = $('#code').value.replace(/\D/g, '');
+    if (code.length !== 6) { m.textContent = 'Kód má 6 číslic.'; return; }
+    $('#b2').disabled = true; $('#b2').textContent = 'Overujem…';
+    try {
+      const r = await rpc('lp_login_verify', { p_business: BIZ, p_email: email, p_code: code, p_session: session });
+      if (r && r.ok && /^[a-f0-9]{32,80}$/.test(r.token)) {
+        try { const a = JSON.parse(localStorage.getItem('lp-accounts') || '{}'); a[BIZ] = r.token; localStorage.setItem('lp-accounts', JSON.stringify(a)); } catch (er) {}
+        $('#b2').textContent = 'Hotovo ✓';
+        location.replace('ucet.html?t=' + r.token);
+        return;
+      }
+      const why = r && r.reason;
+      m.textContent = why === 'wrong' ? `Kód nesedí. Skúste ešte raz${r.left === 1 ? ' (zostáva 1 pokus)' : r.left > 1 ? ` (zostávajú ${r.left} pokusy)` : ''}.`
+        : why === 'locked' ? 'Príliš veľa nesprávnych pokusov. Pošlite si nový kód.'
+        : 'Kód už neplatí. Pošlite si nový.';
+      $('#code').select();
+    } catch (er) { m.textContent = 'Nepodarilo sa spojiť. Skontrolujte internet a skúste to znova.'; }
+    finally { if ($('#b2').textContent !== 'Hotovo ✓') { $('#b2').disabled = false; $('#b2').textContent = 'Prihlásiť sa'; } }
+  });
+})();
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>

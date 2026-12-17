@@ -220,7 +220,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   .loy .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{width:0}}
 }
 </style>
-<meta name="lp-version" content="t20261217093529">
+<meta name="lp-version" content="t20261217100802">
 <script src="net.js"></script>
 <script src="update.js" defer></script>
 </head>
@@ -630,14 +630,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   });
   document.addEventListener('keydown', e => { const t = e.target.closest('[data-tab][role=button]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(t.dataset.tab); } });
 
-  function fail(title, text) { $('#app').innerHTML = `<div class="center"><div><h1>${title}</h1><p>${text}</p></div></div>`; }
+  // podnik, ku ktorému patrí tento odkaz (z adresy alebo z účtov uložených v telefóne) – na tlačidlo Prihlásiť sa kódom
+  const bizHint = parseInt(q.get('b') || '', 10) || parseInt(Object.keys(saved).find(k => saved[k] === token) || '', 10) || 0;
+  function fail(title, text) {
+    const login = bizHint ? `<a class="cta" style="display:block;margin-top:18px;text-decoration:none" href="prihlasenie.html?b=${bizHint}">👤 Prihlásiť sa kódom z e-mailu</a>` : '';
+    $('#app').innerHTML = `<div class="center"><div><h1>${title}</h1><p>${text}</p>${login}</div></div>`;
+  }
 
   async function load(keepScroll) {
     if (!/^[a-f0-9]{32,80}$/.test(token)) return fail('Účet sa nenašiel', 'Otvor prosím odkaz, ktorý ti poslala firma, alebo si urob rezerváciu cez chat – odkaz na účet dostaneš na konci.');
     const y = window.scrollY;
     try {
       const r = await call({ action: 'get' });
-      if (r.error === 'auth') return fail('Odkaz už neplatí', 'Popros firmu o nový odkaz na svoj účet.');
+      if (r.error === 'auth') { try { if (bizHint && saved[bizHint] === token) { delete saved[bizHint]; localStorage.setItem('lp-accounts', JSON.stringify(saved)); } } catch (e) {} return fail('Odkaz už neplatí', bizHint ? 'Prihláste sa kódom, ktorý vám pošleme na e-mail.' : 'Popros firmu o nový odkaz na svoj účet.'); }
       D = r;
       try { saved[D.business.id] = token; localStorage.setItem('lp-accounts', JSON.stringify(saved)); } catch (e) {}
       render(); if (keepScroll) window.scrollTo(0, y);
