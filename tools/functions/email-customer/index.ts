@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import nodemailer from "npm:nodemailer@6.9.16";
 
 // Automatické e-maily zákazníkom / hosťom: potvrdenie, prijatá žiadosť, potvrdené, zrušené, presunuté, pripomienka deň vopred.
 // Posiela sa len tomu, kto zadal e-mail. Odosielateľ: „Názov podniku <rezervacie@azgard.sk>“, odpoveď ide na e-mail podniku.
@@ -17,10 +17,10 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "
 const osoby = (n: number) => (n === 1 ? "osoba" : n >= 2 && n <= 4 ? "osoby" : "osôb");
 const has = (plan: string, addons: string[] | null, f: string) => plan === "premium" || (plan === "profi" && (addons || []).includes(f));
 const ADMIN = "artur@azgard.sk";
-const smtp = () => new SMTPClient({ connection: { hostname: "smtp.hostcreators.sk", port: 465, tls: true, auth: { username: FROM, password: Deno.env.get("SMTP_PASS")! } } });
-async function sendMail(m: { from: string; to: string; replyTo?: string; subject: string; content: string; html?: string }) {
-  const client = smtp();
-  try { await client.send(m); } finally { try { await client.close(); } catch (_) { /* zatvorené */ } }
+// nodemailer správne zakóduje diakritiku a emoji v predmete aj v mene odosielateľa
+const transport = nodemailer.createTransport({ host: "smtp.hostcreators.sk", port: 465, secure: true, auth: { user: FROM, pass: Deno.env.get("SMTP_PASS")! } });
+async function sendMail(m: { fromName: string; to: string; replyTo?: string; subject: string; content: string; html?: string }) {
+  await transport.sendMail({ from: { name: m.fromName, address: FROM }, to: m.to, replyTo: m.replyTo, subject: m.subject, text: m.content, html: m.html });
 }
 const fake = (e: string) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || /\.(test|example|invalid|local)$/i.test(e);
 
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
         ? [["Meno", l.name], ["Telefón", l.phone], ["E-mail", l.email], ["Má štvorkolku", l.has_atv], ["Stroj", l.machine], ["Záujem", (l.interests || []).join(", ")], ["Kanály", (l.channels || []).join(", ")], ["Súhlas s ponukami", l.consent_marketing ? "áno" : "nie"], ["Poznámka", l.note], ["Zdroj", l.source]]
         : [["Meno", l.name], ["Firma", l.business], ["Obor", l.segment], ["Telefón", l.phone], ["E-mail", l.email], ["Správa", l.message], ["Zdroj", l.source]];
       const text = rows.filter(([, v]) => v !== null && v !== undefined && v !== "").map(([k, v]) => `${k}: ${v}`).join("\n");
-      await sendMail({ from: `${mm ? "Mud & Mountains" : "LeadPilot web"} <${FROM}>`, to: ADMIN, replyTo: l.email || undefined,
+      await sendMail({ fromName: mm ? "Mud & Mountains" : "LeadPilot web", to: ADMIN, replyTo: l.email || undefined,
         subject: `${mm ? "🏔️ Nová prihláška M&M" : "📩 Nový záujemca LeadPilot"}: ${l.name || "bez mena"}${!mm && l.business ? " – " + l.business : ""}`,
         content: `${text}\n\nVšetky prihlášky: https://zgaby010.github.io/Leadpilot-app/veduci/` });
       return new Response("lead sent");
@@ -111,7 +111,7 @@ ${rows.map(([k, v], i) => `<tr><td style="padding:11px 14px;color:#8a847b;width:
     const text = `${name}\n\n${t[1]}\n${t[2]}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${active ? `Pridať do kalendára: ${ics}\nVaša rezervácia: ${manage}` : ""}\n${z?.phone ? `Telefón: ${z.phone}\n` : ""}`;
 
     try {
-      await sendMail({ from: `${name.replace(/[<>"]/g, "")} <${FROM}>`, to, replyTo: z?.email || undefined, subject: t[0], content: kind === "review" ? `${name}\n\n${t[2]}\n\n${z!.google_review_url}` : text, html });
+      await sendMail({ fromName: name, to, replyTo: z?.email || undefined, subject: t[0], content: kind === "review" ? `${name}\n\n${t[2]}\n\n${z!.google_review_url}` : text, html });
     } catch (e) {
       await sb.from("email_log").update({ error: String((e as Error).message || e).slice(0, 300) }).eq("booking_id", b.id).eq("kind", key);
       throw e;
