@@ -23,7 +23,7 @@ denied() { # názov, výstup rpc – musí byť odmietnuté
 }
 
 echo "== Stránky (GitHub Pages)"
-for p in index.html app.html chat.html ucet.html veduci/ web/ demo.html sukromie.html version.json update.js net.js sw.js \
+for p in index.html app.html chat.html ucet.html prihlasenie.html veduci/ web/ demo.html sukromie.html version.json update.js net.js sw.js \
          test/index.html test/stol.html test/restauracia.html test/planik.js test/prihlasenie.html; do
   c=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' "$SITE/$p")
   [ "$c" = 200 ] && ok "stránka $p" || bad "stránka $p" "HTTP $c"

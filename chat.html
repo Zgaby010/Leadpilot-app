@@ -456,7 +456,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       try { const a = JSON.parse(localStorage.getItem('lp-accounts') || '{}'); a[BIZ] = tok; localStorage.setItem('lp-accounts', JSON.stringify(a)); } catch (e) {}
       slot.innerHTML = `<a class="cta ghost acclink" href="ucet.html?t=${tok}"${EMBED ? ' target="_blank" rel="noopener"' : ''}>👤 ${T('Tvoj účet – termíny a história', 'Váš účet – termíny a história')} →</a>`;
     } else if (tok === 'ask') {
-      slot.innerHTML = `<p class="small">👤 ${T('Odkaz na svoj účet s históriou a fotkami dostaneš pri návšteve.', 'Odkaz na svoj účet s históriou a fotkami dostanete pri návšteve.')}</p>`;
+      slot.innerHTML = `<a class="cta ghost acclink" href="prihlasenie.html?b=${BIZ}"${EMBED ? ' target="_blank" rel="noopener"' : ''}>👤 ${T('Už u nás máš históriu – prihlás sa kódom z e-mailu', 'Už u nás máte históriu – prihláste sa kódom z e-mailu')} →</a>`;
     }
   }
 

@@ -68,7 +68,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
   @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 }
 </style>
-<meta name="lp-version" content="202612170954">
+<meta name="lp-version" content="202612171017">
 <script src="net.js"></script>
 <script src="update.js" defer></script>
 </head>
@@ -155,6 +155,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
         ${st ? `<div class="open ${st.open ? '' : 'closed'}"><i></i>${st.open ? 'Teraz otvorené · do ' + esc(st.until) : 'Teraz zatvorené' + (st.from ? ' · otvárame o ' + esc(st.from) : '')}</div>` : ''}
       </section>
       <a class="cta fade" href="${esc(chat)}">${barber ? T('Rezervovať strih', 'Rezervovať strih') : T('Objednať auto', 'Objednať auto')}<small>${T('voľné termíny hneď, aj v noci', 'voľné termíny hneď, aj v noci')}</small></a>
+      <a class="cta ghost fade" href="prihlasenie.html?b=${BIZ}">👤 ${T('Už mám účet – prihlásiť sa', 'Už mám účet – prihlásiť sa')}</a>
       ${installCard()}
       <section class="card fade"><h2>✨ ${T('Čo v appke máš', 'Čo v appke máte')}</h2>
         <div class="perks">
