@@ -100,6 +100,7 @@ form.book.picked{opacity:.6}
 .done .cal{display:grid;gap:8px;width:100%;max-width:320px;margin-top:10px}
 .acc-slot{width:100%;max-width:320px;margin-top:6px}
 .cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+[hidden]{display:none!important}
 #form{border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--safe-b));background:var(--paper)}
 .bar{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:center}
 input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:13px 18px;font-size:16px;color:var(--ink)}
@@ -178,6 +179,8 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   let info = null, busy = false;
   const T = (ty, vy) => (info && /tyk/i.test(info.tone || '') ? ty : vy);
   const isBarber = () => info && info.business_type === 'barbershop';
+  // balík Mini (free/mini) je bez AI – len rezervácia klikaním
+  const noAI = () => info && ['free', 'mini'].includes(info.plan);
 
   const scrollDown = () => requestAnimationFrame(() => { const s = $('#scroll'); s.scrollTo({ top: s.scrollHeight, behavior: 'smooth' }); });
   function bubble(role, text, keep = true) {
@@ -196,7 +199,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
   // ---------- krok 1: barber ----------
   async function stepBarber() {
     await wait(250);
-    bubble('q', isBarber() ? T('Ku komu chceš ísť?', 'Ku komu chcete ísť?') : T('Kto sa má postarať o tvoje auto?', 'Kto sa má postarať o vaše auto?'), false);
+    bubble('q', info.business_type !== 'detailing' ? T('Ku komu chceš ísť?', 'Ku komu chcete ísť?') : T('Kto sa má postarať o tvoje auto?', 'Kto sa má postarať o vaše auto?'), false);
     const list = [...info.staff, { id: 0, name: T('Hocikto', 'Ktokoľvek') }];
     const el = block(list.map(s => `<button class="barber ${s.id ? '' : 'any'}" data-id="${s.id}">
         <span class="av" style="${s.id ? `background:${esc(s.color || '#555')}` : ''}">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : (s.id ? esc(initials(s.name)) : '✦')}</span>
@@ -379,7 +382,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
       try {
         const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/lp_public_can_book', { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_business: BIZ, p_phone: phone }) });
         const can = await r.json();
-        if (can === 'blocked') { form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.'); return; }
+        if (can === 'blocked' || can === 'planlimit') { form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.'); return; }
         if (String(can).startsWith('limit')) { const n = String(can).split(':')[1] || '2'; form.querySelector('.ferr').textContent = T(`Už máš ${n} budúce termíny. Keď jeden prebehne, môžeš si dať ďalší – alebo nám zavolaj.`, `Už máte ${n} budúce termíny. Keď jeden prebehne, môžete si dať ďalší – alebo nám zavolajte.`); return; }
       } catch (err) {}
       form.classList.add('picked'); form.querySelector('.cta').textContent = 'Rezervujem…';
@@ -407,7 +410,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
         stepDay();
       } else if (res && res.reason === 'limit') {
         again(); form.querySelector('.ferr').textContent = T(`Už máš ${res.max} budúce termíny. Keď jeden prebehne, môžeš si dať ďalší – alebo nám zavolaj.`, `Už máte ${res.max} budúce termíny. Keď jeden prebehne, môžete si dať ďalší – alebo nám zavolajte.`);
-      } else if (res && res.reason === 'blocked') {
+      } else if (res && (res.reason === 'blocked' || res.reason === 'planlimit')) {
         again(); form.querySelector('.ferr').textContent = T('Online rezervácia teraz nie je možná. Zavolaj nám prosím', 'Online rezervácia teraz nie je možná. Zavolajte nám prosím') + (info.phone ? ': ' + info.phone : '.');
       } else if (res && res.reason === 'avail') {
         again(); form.classList.add('picked');
@@ -565,9 +568,10 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     if (!ok) { bubble('err', 'Nepodarilo sa načítať údaje firmy.', false); return; }
     const hasStaff = info.staff.length > 0;
     await aiSay(T(`Čau! ${isBarber() ? '💈 ' : ''}Vitaj v ${info.name}.`, `Dobrý deň, vitajte v ${info.name}.`), 450);
-    await aiSay(T('Som AI asistent 🤖 – termín ti zarezervujem za pár ťuknutí. Keď budeš chcieť človeka, napíš „chcem hovoriť s človekom“.', 'Som AI asistent 🤖 – termín vám zarezervujem za pár ťuknutí. Ak budete chcieť hovoriť s človekom, napíšte to.'), 550);
+    if (noAI()) { $('#form .bar').hidden = true; $('#form .foot span').innerHTML = 'Rezervácie · powered by <b>LeadPilot</b>'; const tg = document.querySelector('.aitag'); if (tg) tg.hidden = true; await aiSay(T('Termín si zarezervuješ za pár ťuknutí.', 'Termín si zarezervujete za pár ťuknutí.'), 500); }
+    else await aiSay(T('Som AI asistent 🤖 – termín ti zarezervujem za pár ťuknutí. Keď budeš chcieť človeka, napíš „chcem hovoriť s človekom“.', 'Som AI asistent 🤖 – termín vám zarezervujem za pár ťuknutí. Ak budete chcieť hovoriť s človekom, napíšte to.'), 550);
     if (store.ref) await aiSay(T('🎁 Prišiel si na odporúčanie kamaráta – po prvej návšteve dostanete obaja bonusové body.', '🎁 Prišli ste na odporúčanie – po prvej návšteve dostanete vy aj váš známy bonusové body.'), 500);
-    $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
+    if (!noAI()) $('#text').placeholder = T('Alebo napíš správu…', 'Alebo napíšte správu…');
     if (info.staff.length > 1) stepBarber();
     else { if (info.staff.length === 1) { store.pick.staffId = info.staff[0].id; store.pick.staff = ''; save(); } if (info.ask_vehicle) stepVehicle(); else if (info.services.length) stepService(); }
   }

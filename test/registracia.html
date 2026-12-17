@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Začať s LeadPilot Mini – registrácia</title>
+<meta name="description" content="Online rezervácie pre barbershop alebo detailing. Zadarmo do 50 rezervácií mesačne, bez limitu za 9 € mesačne.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<style>
+/* Registrácia balíka Mini – rovnaký papier, písmo a kobaltová ako web LeadPilotu. */
+:root{--white:#fff;--mist:#f3f5f8;--ink:#16181d;--muted:#5b6270;--line:#e3e6ec;--cobalt:#2b3cff;--cobalt-soft:#eceeff;--mint:#0fae78;--mint-soft:#e3f7ef;--err:#c2410c;--r-lg:28px;--r-md:18px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--mist);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-optical-sizing:auto;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--cobalt)}
+.top{max-width:1080px;margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:21px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.brand svg{width:30px;height:30px}
+.top .login{font-size:15px;font-weight:600;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:10px 24px 70px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:44px;align-items:start}
+@media(max-width:880px){.wrap{grid-template-columns:1fr;gap:26px}}
+h1{font-size:clamp(36px,5.4vw,58px);line-height:1;letter-spacing:-.035em;font-variation-settings:"wdth" 85;margin:18px 0 0}
+.lead{color:var(--muted);font-size:clamp(17px,1.7vw,19px);margin:18px 0 0;max-width:42ch}
+.inc{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
+.inc li{padding-left:28px;position:relative}
+.inc li::before{content:"";position:absolute;left:3px;top:8px;width:12px;height:7px;border:2.2px solid var(--mint);border-top:0;border-right:0;transform:rotate(-45deg)}
+.more{margin-top:26px;border-left:3px solid var(--cobalt);padding:4px 0 4px 16px;color:var(--muted);font-size:15.5px}
+.more b{color:var(--ink)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:var(--r-lg);padding:30px 28px}
+@media(max-width:520px){.card{padding:24px 18px}}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{position:relative;display:block;border:1.5px solid var(--line);border-radius:var(--r-md);padding:16px 16px 14px;cursor:pointer}
+.opt input{position:absolute;opacity:0}
+.opt b{display:block;font-size:17px}
+.opt .pr{font-size:28px;font-weight:750;letter-spacing:-.03em;font-variation-settings:"wdth" 85;margin-top:4px;line-height:1.05}
+.opt .pr small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.opt .d{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.opt:has(input:checked){border-color:var(--cobalt);box-shadow:0 14px 34px -22px rgba(43,60,255,.6);background:var(--cobalt-soft)}
+.opt:has(input:focus-visible){outline:3px solid var(--cobalt);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:650;font-size:15px;margin-bottom:8px;padding:0}
+label.f{display:block;font-weight:650;font-size:15px;margin-top:16px}
+label.f small{font-weight:500;color:var(--muted)}
+input.t,select{display:block;width:100%;margin-top:6px;font:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;outline:none}
+input.t:focus,select:focus{border-color:var(--cobalt)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.two,.plans{grid-template-columns:1fr}}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.types label{border:1.5px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center;font-weight:600;font-size:15px;cursor:pointer;position:relative}
+.types input{position:absolute;opacity:0}
+.types label:has(input:checked){border-color:var(--cobalt);background:var(--cobalt-soft)}
+.types label:has(input:focus-visible){outline:3px solid var(--cobalt);outline-offset:2px}
+.other{margin-top:10px;background:var(--mist);border-radius:14px;padding:12px 14px;font-size:15px;color:var(--muted)}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:15px;color:var(--muted)}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--cobalt);flex:none}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:20px;border:0;border-radius:999px;background:var(--cobalt);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 10px 26px -12px rgba(43,60,255,.75)}
+.btn:disabled{opacity:.6}
+.msg{min-height:22px;margin-top:12px;font-size:15px;color:var(--err)}
+.fine{margin-top:14px;color:var(--muted);font-size:13.5px;text-align:center}
+.hp{position:absolute;left:-5000px}
+.done{text-align:center;padding:30px 10px}
+.done h2{font-size:30px;letter-spacing:-.025em;margin:10px 0 6px}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:6px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="web/" aria-label="LeadPilot – web">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2b3cff"/><path d="M8 17.5 24 9l-5.2 15-3.4-5.6z" fill="#fff"/><path d="M15.4 18.4 24 9" stroke="#2b3cff" stroke-width="1.6"/></svg>
+    LeadPilot
+  </a>
+  <a class="login" href="./">Už mám účet – prihlásiť sa</a>
+</header>
+
+<main class="wrap">
+  <section>
+    <h1>Online rezervácie za 10 minút</h1>
+    <p class="lead">LeadPilot Mini: zákazník si termín naklikne sám, kedykoľvek. Vy všetko vidíte v appke v mobile. Nastavíte si ho sami.</p>
+    <ul class="inc">
+      <li>Rezervačná stránka a QR plagát na tlač</li>
+      <li>Bublina „Rezervovať“ na váš web</li>
+      <li>Appka pre vás: kalendár, zákazníci, štatistiky</li>
+      <li>Potvrdenia a pripomienky zákazníkom e-mailom</li>
+      <li>Ochrana pred falošnými rezerváciami</li>
+      <li>Bez provízií, bez viazanosti</li>
+    </ul>
+    <p class="more"><b>Chcete AI recepciu, ktorá odpovedá zákazníkom, alebo appku pre celý tím?</b> To je balík Štart od 59 € a Profi od 129 € mesačne. Na Mini môžete začať a prejsť neskôr – nič sa nestratí. <a href="web/#/cennik">Cenník</a></p>
+  </section>
+
+  <section class="card" aria-labelledby="ftitle">
+    <form id="reg" novalidate>
+      <h2 id="ftitle" style="font-size:24px;letter-spacing:-.02em;margin:0 0 14px">Založiť účet</h2>
+      <fieldset>
+        <legend>Balík</legend>
+        <div class="plans">
+          <label class="opt"><input type="radio" name="plan" value="free" checked><b>Mini zadarmo</b><span class="pr">0 € <small>navždy</small></span><span class="d">do 50 online rezervácií mesačne</span></label>
+          <label class="opt"><input type="radio" name="plan" value="mini"><b>Mini</b><span class="pr">9 € <small>/ mesiac</small></span><span class="d">bez limitu rezervácií, bez DPH</span></label>
+        </div>
+      </fieldset>
+
+      <label class="f" for="business">Názov prevádzky</label>
+      <input class="t" id="business" name="business" autocomplete="organization" placeholder="napr. Barber Snina" required>
+
+      <fieldset style="margin-top:16px">
+        <legend>Čo robíte</legend>
+        <div class="types">
+          <label><input type="radio" name="type" value="barbershop" checked>Barbershop</label>
+          <label><input type="radio" name="type" value="detailing">Detailing</label>
+          <label><input type="radio" name="type" value="other">Niečo iné</label>
+        </div>
+        <p class="other" id="otherNote" hidden>Pre kozmetiku, kaderníctva a ďalšie prevádzky vám systém radi nastavíme sami. Napíšte nám na <a href="mailto:artur@azgard.sk">artur@azgard.sk</a> alebo zavolajte <a href="tel:+421915801717">+421 915 801 717</a>.</p>
+      </fieldset>
+
+      <div class="two">
+        <div><label class="f" for="owner">Vaše meno</label><input class="t" id="owner" name="owner" autocomplete="name" required></div>
+        <div><label class="f" for="phone">Telefón <small>(nepovinné)</small></label><input class="t" id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+421 …"></div>
+      </div>
+      <label class="f" for="email">E-mail <small>(ním sa budete prihlasovať)</small></label>
+      <input class="t" id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required>
+      <label class="f" for="password">Heslo <small>(aspoň 8 znakov)</small></label>
+      <input class="t" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <label class="check"><input type="checkbox" name="terms" id="terms"><span>Súhlasím so spracovaním údajov podľa <a href="sukromie.html?w=lp" target="_blank" rel="noopener">zásad ochrany osobných údajov</a> a beriem na vedomie, že Mini za 9 € sa fakturuje mesačne.</span></label>
+
+      <button class="btn" id="go">Založiť účet</button>
+      <div class="msg" id="msg" role="alert"></div>
+      <p class="fine">Po založení vás hneď prihlásime a appka vás prevedie prvým nastavením.</p>
+    </form>
+    <div class="done" id="done" hidden>
+      <div style="font-size:44px">🎉</div>
+      <h2>Účet je pripravený</h2>
+      <p style="color:var(--muted)">Prihlasujem vás do appky…</p>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const SUPABASE_URL = 'https://dwthyhgwpcqrsyrshini.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
+const $ = s => document.querySelector(s);
+const f = $('#reg'), msg = $('#msg'), go = $('#go');
+const q = new URLSearchParams(location.search);
+if (q.get('plan') === 'mini') f.elements.plan.value = 'mini';
+const syncType = () => { const other = f.elements.type.value === 'other'; $('#otherNote').hidden = !other; go.disabled = other; };
+f.querySelectorAll('input[name=type]').forEach(i => i.addEventListener('change', syncType)); syncType();
+
+const ERR = {
+  email: 'E-mail nemá správny tvar.', password: 'Heslo musí mať aspoň 8 znakov.', owner: 'Doplňte prosím svoje meno.',
+  business: 'Doplňte názov prevádzky.', phone: 'Telefónne číslo nemá správny tvar.', terms: 'Potvrďte prosím súhlas so spracovaním údajov.',
+  exists: 'S týmto e-mailom už účet existuje. Prihláste sa cez „Už mám účet“.', wait: 'Z tohto pripojenia bolo veľa registrácií. Skúste to o hodinu alebo nám zavolajte.',
+};
+const fail = (t, el) => { msg.textContent = t; if (el) el.focus(); };
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = k => (f.elements[k].value || '').trim();
+  const body = { plan: f.elements.plan.value, business: v('business'), type: f.elements.type.value, owner: v('owner'), phone: v('phone'),
+    email: v('email').toLowerCase(), password: f.elements.password.value, terms: $('#terms').checked, website: v('website') };
+  if (body.business.length < 2) return fail(ERR.business, f.elements.business);
+  if (body.owner.length < 2) return fail(ERR.owner, f.elements.owner);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) return fail(ERR.email, f.elements.email);
+  if (body.password.length < 8) return fail(ERR.password, f.elements.password);
+  if (!body.terms) return fail(ERR.terms, $('#terms'));
+  go.disabled = true; go.textContent = 'Zakladám účet…'; msg.textContent = '';
+  try {
+    const r = await fetch(SUPABASE_URL + '/functions/v1/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await r.json().catch(() => ({}));
+    if (!res.ok) { fail(ERR[res.reason] || 'Účet sa nepodarilo založiť. Skúste to znova alebo nám zavolajte na +421 915 801 717.'); go.disabled = false; go.textContent = 'Založiť účet'; return; }
+    f.hidden = true; $('#done').hidden = false;
+    let createClient;
+    try { ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2')); }
+    catch (er) { ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')); }
+    const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true } });
+    await sb.auth.signInWithPassword({ email: body.email, password: body.password });
+    location.replace('./');
+  } catch (er) {
+    fail('Nepodarilo sa spojiť. Skontrolujte internet a skúste to znova.'); go.disabled = false; go.textContent = 'Založiť účet';
+  }
+});
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>

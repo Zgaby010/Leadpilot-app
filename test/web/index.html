@@ -123,6 +123,10 @@ section{padding:110px 0}
 .ftab .n{color:#b9bec8}
 .ftab .p{color:var(--cobalt);font-weight:650}
 .ftab tr.grp th{background:var(--mist);font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:650}
+.minib{margin-top:18px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;border:1.5px dashed #c9cdd6;border-radius:var(--r-md);padding:20px 24px;background:#fff}
+.minib b{font-size:19px}
+.minib p{color:var(--muted);font-size:16px;margin-top:4px;max-width:62ch}
+.minib .btn{flex:none}
 .restp{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:var(--r-md);padding:18px 24px;font-size:16.5px}
 .restp b{font-weight:700}
 .restp a{color:var(--cobalt);font-weight:650;text-decoration:none}
@@ -670,7 +674,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <h3>Štart</h3>
         <p class="for">Pre jedného človeka, ktorý chce mať objednávky pod kontrolou.</p>
         <div class="amt"><span class="pm" data-m="59">59 €</span> <small class="per">/ mesiac</small></div>
-        <p class="setup" data-s="149">nastavenie 149 €</p>
+        <p class="setup" data-s="79">nastavenie 79 €</p>
         <ul>
           <li>AI asistent a rezervácie 24/7</li>
           <li>Appka pre vás: kalendár, zákazníci, štatistiky</li>
@@ -687,7 +691,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <h3>Profi</h3>
         <p class="for">Pre prevádzky s tímom, ktoré chcú, aby sa zákazníci vracali.</p>
         <div class="amt"><span class="pm" data-m="129">129 €</span> <small class="per">/ mesiac</small></div>
-        <p class="setup" data-s="290">nastavenie 290 €</p>
+        <p class="setup" data-s="149">nastavenie 149 €</p>
         <ul>
           <li>Všetko zo Štartu</li>
           <li>Do 5 ľudí, každý s vlastnou appkou</li>
@@ -703,7 +707,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <h3>Premium</h3>
         <p class="for">Pre tých, čo chcú rásť a nechať marketing na nás.</p>
         <div class="amt"><span class="pm" data-m="249">249 €</span> <small class="per">/ mesiac</small></div>
-        <p class="setup" data-s="590">nastavenie 590 €</p>
+        <p class="setup" data-s="290">nastavenie 290 €</p>
         <ul>
           <li>Všetko z Profi, ľudia bez obmedzenia</li>
           <li>Všetkých 5 doplnkov v cene</li>
@@ -716,6 +720,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <a class="btn ghost" href="#kontakt" data-plan="premium">Chcem Premium</a>
       </div>
     </div>
+    <div class="minib"><div><b>Mini – len online rezervácie, bez AI</b><p>Rezervácia klikaním, appka pre vás, potvrdenia e-mailom, QR plagát a bublina na web, 1 človek. <b style="font-size:inherit;color:var(--ink)">Zadarmo do 50 rezervácií mesačne</b> alebo <b style="font-size:inherit;color:var(--ink)">9 € bez limitu</b>. Nastavíte si ho sami za pár minút, alebo to spravíme za vás za 49 €.</p></div><a class="btn ghost" href="../registracia.html">Začať zadarmo</a></div>
     <details class="allf">
       <summary>Porovnať všetky funkcie balíkov</summary>
       <div class="tw"><table class="ftab">
@@ -766,7 +771,8 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
       <details><summary>Môžem doplnok pridať až neskôr?</summary><p>Áno. Napíšete nám alebo ťuknete na „Chcem zapnúť“ priamo v appke. Zapneme ho do dvoch pracovných dní a platíte ho od ďalšieho mesiaca.</p></details>
       <details><summary>Dajú sa doplnky aj k Štartu?</summary><p>K Štartu sa dá pridať vernostný program za 25 € mesačne. Ostatné doplnky potrebujú appku pre zákazníkov, ktorá je od balíka Profi.</p></details>
       <details><summary>Kedy sa oplatí rovno Premium?</summary><p>Keď chcete všetky doplnky alebo máte viac ako 5 ľudí. Premium stojí menej ako Profi so všetkými doplnkami a ľudí v ňom nerátame.</p></details>
-      <details><summary>Čo presne dostanem pri ročnej platbe?</summary><p>Platíte 10 mesiacov namiesto 12 a jednorazové nastavenie je zadarmo. Napríklad Profi vychádza ročne na 1 290 € namiesto 1 548 € + 290 € za nastavenie.</p></details>
+      <details><summary>Máte aj lacnejšiu verziu?</summary><p>Áno, Mini. Je to len rezervačný systém bez AI – zákazník si termín naklikne sám. Do 50 rezervácií mesačne je zadarmo, bez limitu za 9 € mesačne. Založíte si ho sami na <a href="../registracia.html" style="color:var(--cobalt);font-weight:600">stránke registrácie</a> a kedykoľvek prejdete na Štart s AI.</p></details>
+      <details><summary>Čo presne dostanem pri ročnej platbe?</summary><p>Platíte 10 mesiacov namiesto 12 a jednorazové nastavenie je zadarmo. Napríklad Profi vychádza ročne na 1 290 € namiesto 1 548 € + 149 € za nastavenie.</p></details>
       <details><summary>Je nejaká viazanosť?</summary><p>Nie. Platí sa mesačne a zmluvu môžete vypovedať e-mailom s mesačnou výpovednou lehotou. Doplnky zrušíte k začiatku ďalšieho mesiaca.</p></details>
     </div>
   </div>

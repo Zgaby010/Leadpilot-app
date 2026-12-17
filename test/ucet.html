@@ -220,7 +220,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   .loy .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{width:0}}
 }
 </style>
-<meta name="lp-version" content="t20261217103231">
+<meta name="lp-version" content="t20261217105054">
 <script src="net.js"></script>
 <script src="update.js" defer></script>
 </head>
@@ -276,7 +276,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   const chatUrl = (extra = {}) => 'chat.html?' + new URLSearchParams({ b: D.business.id, ...(D.customer.name ? { n: D.customer.name } : {}), ...(D.customer.phone ? { p: D.customer.phone } : {}), ...extra });
   const avatar = (name, photo, color) => `<span class="av" style="background:${esc(color || '#555')}">${photo ? `<img src="${esc(photo)}" alt="">` : esc(initials(name))}</span>`;
   const L = () => D.loyalty;
-  const isStart = () => D && D.business.plan === 'start';
+  const isStart = () => D && ['free', 'mini', 'start'].includes(D.business.plan);
   const KIND = { before: 'Pred', after: 'Po' };
   const DAY_IN = ['', 'v pondelok', 'v utorok', 'v stredu', 'vo štvrtok', 'v piatok', 'v sobotu', 'v nedeľu'];
   const todayDow = () => { const d = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', weekday: 'short' }).format(new Date()); return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(d) + 1; };

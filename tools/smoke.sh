@@ -24,7 +24,7 @@ denied() { # názov, výstup rpc – musí byť odmietnuté
 
 echo "== Stránky (GitHub Pages)"
 for p in index.html app.html chat.html ucet.html prihlasenie.html veduci/ web/ demo.html sukromie.html version.json update.js net.js sw.js \
-         test/index.html test/stol.html test/restauracia.html test/planik.js test/prihlasenie.html; do
+         test/index.html test/stol.html test/restauracia.html test/planik.js test/prihlasenie.html test/registracia.html; do
   c=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' "$SITE/$p")
   [ "$c" = 200 ] && ok "stránka $p" || bad "stránka $p" "HTTP $c"
 done
@@ -50,6 +50,11 @@ check "test: prihlásenie – zlý e-mail" "$(rpc $TEST_URL $TEST_KEY lp_login_r
 check "test: prihlásenie – neznámy e-mail neprezradí nič" "$(rpc $TEST_URL $TEST_KEY lp_login_request "{\"p_business\":3,\"p_email\":\"smoke-$RANDOM@example.test\"}")" '. == "ok" or . == "wait"'
 check "test: prihlásenie – bez kódu sa nedá prihlásiť" "$(rpc $TEST_URL $TEST_KEY lp_login_verify '{"p_business":3,"p_email":"nikto@example.test","p_code":"000000","p_session":null}')" '.ok == false'
 denied "test: spájanie účtov sa nedá volať zvonku" "$(rpc $TEST_URL $TEST_KEY lp_merge_into '{"p_target":1,"p_src":2}')"
+
+echo "== Testovacia databáza – registrácia Mini"
+REG=$(curl -sS -m 25 -X POST "$TEST_URL/functions/v1/register" -H "Content-Type: application/json" -d '{"email":"zly","password":"12345678","owner":"Test","business":"Test","terms":true}')
+[ "$(printf '%s' "$REG" | jq -r .reason 2>/dev/null)" = email ] && ok "test: registrácia odmietne zlý e-mail" || bad "test: registrácia odmietne zlý e-mail" "$REG"
+denied "test: založenie firmy sa nedá volať zvonku" "$(rpc $TEST_URL $TEST_KEY lp_register_business '{"p_user":"00000000-0000-0000-0000-000000000000","p_email":"x@y.sk","p_owner":"x","p_business":"x","p_type":"barbershop","p_phone":"","p_plan":"free","p_ip":"x"}')"
 
 echo "== Testovacia databáza – reštaurácia"
 check "test: info o reštaurácii" "$(rpc $TEST_URL $TEST_KEY lp_rest_public_info '{"p_business":108}')" '.name | length > 0'

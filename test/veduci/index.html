@@ -163,7 +163,7 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<meta name="lp-version" content="t20261217103231">
+<meta name="lp-version" content="t20261217105054">
 <script src="../update.js" defer></script>
 </head>
 <body>
@@ -224,7 +224,7 @@ const num = n => (Number(n) || 0).toLocaleString('sk-SK');
 const MONTHS_IN = ['januári', 'februári', 'marci', 'apríli', 'máji', 'júni', 'júli', 'auguste', 'septembri', 'októbri', 'novembri', 'decembri'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'máj', 'jún', 'júl', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const ADDONS = { reviews: ['Google recenzie', 19], winback: ['„Chýbaš nám“', 29], lastminute: ['Last-minute', 19], report: ['Report v peniazoch', 15], tuning: ['Mesačné doladenie', 49] };
-const PLANS = { start: { name: 'Štart', fee: 59, setup: 149 }, profi: { name: 'Profi', fee: 129, setup: 290 }, premium: { name: 'Premium', fee: 249, setup: 590 }, custom: { name: 'Na mieru', fee: null, setup: null } };
+const PLANS = { free: { name: 'Mini zadarmo', fee: 0, setup: 0 }, mini: { name: 'Mini', fee: 9, setup: 0 }, start: { name: 'Štart', fee: 59, setup: 79 }, profi: { name: 'Profi', fee: 129, setup: 149 }, premium: { name: 'Premium', fee: 249, setup: 290 }, custom: { name: 'Na mieru', fee: null, setup: null } };
 const STATUS = { active: 'Platí', pilot: 'Pilot', paused: 'Pozastavená', cancelled: 'Zrušená', test: 'Test', demo: 'Demo' };
 const PAYING = s => s === 'active' || s === 'pilot';
 const st = { data: null, showDemo: false, firm: null, chart: 'bookings' };
@@ -430,7 +430,7 @@ function calcInit(m) {
     const firms = x.start + x.profi + x.premium;
     const mrr = x.start * 59 + x.profi * (129 + x.addons) + x.premium * 249 + x.extra * 10;
     const cost = x.fixed + firms * x.perfirm;
-    const setup = x.start * 149 + x.profi * 290 + x.premium * 590;
+    const setup = x.start * 79 + x.profi * 149 + x.premium * 290;
     $('#calco').innerHTML = `<div style="color:#c9cdd6;font-size:15px">Pri ${firms} ${firms === 1 ? 'firme' : 'firmách'} by si mal</div>
       <div class="big">${eur(mrr)} <small>/ mesiac</small></div>
       <dl>
@@ -488,9 +488,9 @@ function renderHome() {
       <div class="sechead"><h2>Kalkulačka: čo keby</h2><button class="btn ghost sm" type="button" id="cnow">Začať od toho, čo mám teraz</button></div>
       <div class="calc">
         <form class="in" id="calcf">
-          <label><span>Firmy na Štarte<small>59 € mesačne, nastavenie 149 €</small></span><input name="start" type="number" min="0" inputmode="numeric"></label>
-          <label><span>Firmy na Profi<small>129 € mesačne, nastavenie 290 €</small></span><input name="profi" type="number" min="0" inputmode="numeric"></label>
-          <label><span>Firmy na Premium<small>249 € mesačne, nastavenie 590 €</small></span><input name="premium" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Štarte<small>59 € mesačne, nastavenie 79 €</small></span><input name="start" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Profi<small>129 € mesačne, nastavenie 149 €</small></span><input name="profi" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Premium<small>249 € mesačne, nastavenie 290 €</small></span><input name="premium" type="number" min="0" inputmode="numeric"></label>
           <label><span>Doplnky na jednu Profi firmu<small>priemer v € mesačne (napr. 19–48)</small></span><input name="addons" type="number" min="0" inputmode="numeric"></label>
           <label><span>Ľudia nad 5 v Profi spolu<small>10 € mesačne za každého</small></span><input name="extra" type="number" min="0" inputmode="numeric"></label>
           <label><span>Náklad na jednu firmu<small>AI, správy… v € mesačne</small></span><input name="perfirm" type="number" min="0" step="0.5" inputmode="decimal"></label>
