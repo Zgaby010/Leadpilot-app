@@ -98,6 +98,47 @@ section{padding:110px 0}
 .faqp details p{color:var(--muted);font-size:16px;margin-top:8px}
 .price .fine{color:var(--muted);font-size:14.5px;margin-top:14px}
 
+/* cenník: mesačne / ročne, dôvera, porovnanie funkcií, reštaurácie */
+.bill{display:inline-flex;gap:4px;margin-top:28px;padding:4px;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.bill button{font:inherit;font-size:15.5px;font-weight:650;border:0;background:none;color:var(--muted);padding:10px 18px;border-radius:999px;cursor:pointer}
+.bill button span{display:block;font-size:12.5px;font-weight:600;color:#08724f;margin-top:1px}
+.bill button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bill button[aria-pressed="true"] span{color:#8fe8c6}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:22px;font-size:15.5px;color:var(--ink)}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust span::before{content:"";width:10px;height:6px;border:2.2px solid var(--mint);border-top:0;border-right:0;transform:rotate(-45deg) translateY(-2px)}
+.plan .setup s{color:#9aa1ad}
+.plan .setup .free{color:#08724f;font-weight:700}
+.allf{margin-top:18px;border:1.5px solid var(--line);border-radius:var(--r-md);background:#fff}
+.allf>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;font-weight:650;font-size:17px}
+.allf>summary::-webkit-details-marker{display:none}
+.allf>summary::after{content:"+";font-size:24px;font-weight:500;color:var(--muted);line-height:1}
+.allf[open]>summary::after{content:"–"}
+.allf .tw{overflow-x:auto;padding:0 12px 14px}
+.ftab{width:100%;border-collapse:collapse;font-size:15.5px;min-width:560px}
+.ftab th,.ftab td{padding:11px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+.ftab thead th{border-top:0;font-size:14px;color:var(--muted);font-weight:650}
+.ftab td.c,.ftab th.c{text-align:center;width:16%;white-space:nowrap}
+.ftab .y{color:var(--mint);font-weight:800}
+.ftab .n{color:#b9bec8}
+.ftab .p{color:var(--cobalt);font-weight:650}
+.ftab tr.grp th{background:var(--mist);font-size:13px;letter-spacing:.02em;color:var(--muted);font-weight:650}
+.restp{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;border:1.5px solid var(--line);border-radius:var(--r-md);padding:18px 24px;font-size:16.5px}
+.restp b{font-weight:700}
+.restp a{color:var(--cobalt);font-weight:650;text-decoration:none}
+
+/* stránky: menu otvorí samostatnú stránku namiesto posúvania */
+section.pg-first{padding-top:64px!important}
+@media (prefers-reduced-motion:no-preference){section.pg-in{animation:pgin .45s cubic-bezier(.2,.8,.2,1) both}@keyframes pgin{from{opacity:0;transform:translateY(14px)}}}
+nav.links a.on{color:var(--ink);font-weight:650;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px;text-decoration-color:var(--cobalt)}
+.mnav{display:none}
+@media(max-width:860px){
+  .mnav{display:flex;gap:8px;overflow-x:auto;padding:0 24px 12px;scrollbar-width:none}
+  .mnav::-webkit-scrollbar{display:none}
+  .mnav a{flex:none;text-decoration:none;font-size:14.5px;font-weight:600;color:var(--muted);border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;background:#fff}
+  .mnav a.on{background:var(--ink);border-color:var(--ink);color:#fff}
+}
+
 /* nav */
 header.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
 header.nav.scrolled{border-bottom-color:var(--line)}
@@ -344,20 +385,29 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
       LeadPilot
     </a>
     <nav class="links" aria-label="Hlavné menu">
-      <a href="#sluzby">Služby</a>
-      <a href="#obory">Pre koho</a>
-      <a href="#appky">Appky</a>
-      <a href="#funkcie">Funkcie</a>
-      <a href="#cennik">Cenník</a>
-      <a href="#postup">Ako to prebieha</a>
+      <a href="#/sluzby" data-pg="sluzby">Služby</a>
+      <a href="#/obory" data-pg="obory">Pre koho</a>
+      <a href="#/appky" data-pg="appky">Appky</a>
+      <a href="#/funkcie" data-pg="funkcie">Funkcie</a>
+      <a href="#/cennik" data-pg="cennik">Cenník</a>
+      <a href="#/postup" data-pg="postup">Ako to prebieha</a>
     </nav>
     <a class="btn primary sm" href="#kontakt">Chcem ukážku</a>
   </div>
+  <nav class="mnav" aria-label="Menu">
+    <a href="#top" data-pg="">Úvod</a>
+    <a href="#/sluzby" data-pg="sluzby">Služby</a>
+    <a href="#/obory" data-pg="obory">Pre koho</a>
+    <a href="#/appky" data-pg="appky">Appky</a>
+    <a href="#/funkcie" data-pg="funkcie">Funkcie</a>
+    <a href="#/cennik" data-pg="cennik">Cenník</a>
+    <a href="#/postup" data-pg="postup">Ako to prebieha</a>
+  </nav>
 </header>
 
 <main id="top">
 
-<section class="hero">
+<section class="hero" id="uvod">
   <div class="wrap">
     <div>
       <h1><span class="t">Je <span class="clock">22:47</span>.</span><span class="t">Zákazník chce termín.</span><span class="t quiet">Vy už máte voľno.</span></h1>
@@ -611,21 +661,24 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
 <section class="price" id="cennik" style="padding-top:0">
   <div class="wrap">
     <h2>Cenník</h2>
-    <p class="sub">Jednorazové nastavenie, potom mesačný poplatok. Vyberte si balík a k Profi si pridajte len to, čo vám zarobí.</p>
+    <p class="sub">Jednorazové nastavenie, potom mesačný poplatok. Pri ročnej platbe je nastavenie zadarmo a 2 mesiace navyše. K Profi si pridajte len to, čo vám zarobí.</p>
+    <div class="trust"><span>Žiadna provízia z rezervácií</span><span>Žiadne skryté poplatky</span><span>Všetko nastavíme za vás</span><span>Bez viazanosti</span><span>Zákazníci a dáta patria vám</span></div>
+    <div class="bill" role="group" aria-label="Spôsob platby"><button type="button" data-bill="m" aria-pressed="true">Mesačne</button><button type="button" data-bill="y" aria-pressed="false">Ročne<span>nastavenie + 2 mesiace zadarmo</span></button></div>
     <div class="pstep"><i>1</i><div><h3>Vyberte si balík</h3><p>Podľa toho, koľko ľudí u vás pracuje a čo od appky chcete.</p></div></div>
     <div class="plans">
       <div class="plan">
         <h3>Štart</h3>
         <p class="for">Pre jedného človeka, ktorý chce mať objednávky pod kontrolou.</p>
-        <div class="amt">69 € <small>/ mesiac</small></div>
-        <p class="setup">nastavenie 199 €</p>
+        <div class="amt"><span class="pm" data-m="59">59 €</span> <small class="per">/ mesiac</small></div>
+        <p class="setup" data-s="149">nastavenie 149 €</p>
         <ul>
           <li>AI asistent a rezervácie 24/7</li>
           <li>Appka pre vás: kalendár, zákazníci, štatistiky</li>
           <li>Upozornenia do mobilu, potvrdenia a pripomienky e-mailom</li>
+          <li>Účet zákazníka s prihlásením kódom z e-mailu</li>
           <li>QR plagát a rezervačná bublina na váš web</li>
           <li>1 človek v appke</li>
-          <li class="plus">Vernostný program za 29 € mesačne</li>
+          <li class="plus">Vernostný program za 25 € mesačne</li>
         </ul>
         <a class="btn ghost" href="#kontakt" data-plan="start">Chcem Štart</a>
       </div>
@@ -633,15 +686,15 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <span class="tag">Najčastejšia voľba</span>
         <h3>Profi</h3>
         <p class="for">Pre prevádzky s tímom, ktoré chcú, aby sa zákazníci vracali.</p>
-        <div class="amt">149 € <small>/ mesiac</small></div>
-        <p class="setup">nastavenie 349 €</p>
+        <div class="amt"><span class="pm" data-m="129">129 €</span> <small class="per">/ mesiac</small></div>
+        <p class="setup" data-s="290">nastavenie 290 €</p>
         <ul>
           <li>Všetko zo Štartu</li>
           <li>Do 5 ľudí, každý s vlastnou appkou</li>
           <li>Appka pre zákazníkov vo farbách vašej firmy</li>
           <li>Vernostný program, kupóny a akcie</li>
           <li>Fotky pred a po, mesačný prehľad tržieb</li>
-          <li class="plus">Ďalší človek za 15 € mesačne</li>
+          <li class="plus">Ďalší človek za 10 € mesačne</li>
           <li class="plus"><a href="#doplnky" style="color:inherit">Premium funkcie si dokúpite aj jednotlivo</a></li>
         </ul>
         <a class="btn primary" href="#kontakt" data-plan="profi">Chcem Profi</a>
@@ -649,8 +702,8 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
       <div class="plan">
         <h3>Premium</h3>
         <p class="for">Pre tých, čo chcú rásť a nechať marketing na nás.</p>
-        <div class="amt">279 € <small>/ mesiac</small></div>
-        <p class="setup">nastavenie 690 €</p>
+        <div class="amt"><span class="pm" data-m="249">249 €</span> <small class="per">/ mesiac</small></div>
+        <p class="setup" data-s="590">nastavenie 590 €</p>
         <ul>
           <li>Všetko z Profi, ľudia bez obmedzenia</li>
           <li>Všetkých 5 doplnkov v cene</li>
@@ -663,6 +716,36 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <a class="btn ghost" href="#kontakt" data-plan="premium">Chcem Premium</a>
       </div>
     </div>
+    <details class="allf">
+      <summary>Porovnať všetky funkcie balíkov</summary>
+      <div class="tw"><table class="ftab">
+        <thead><tr><th scope="col">Funkcia</th><th scope="col" class="c">Štart</th><th scope="col" class="c">Profi</th><th scope="col" class="c">Premium</th></tr></thead>
+        <tbody>
+          <tr class="grp"><th colspan="4">Rezervácie a AI</th></tr>
+          <tr><td>AI asistent odpovedá a rezervuje 24/7</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Rezervácia klikaním aj pri výpadku AI</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Rezervačná bublina na váš web, QR plagát</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Potvrdenia, zmeny a pripomienky e-mailom</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Čakací zoznam, blokovanie času, opakované termíny</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Ochrana pred falošnými rezerváciami</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr class="grp"><th colspan="4">Appky</th></tr>
+          <tr><td>Appka pre vás: kalendár, zákazníci, štatistiky</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Ľudia v appke</td><td class="c">1</td><td class="c">do 5 <span class="p">+10 €</span></td><td class="c">bez limitu</td></tr>
+          <tr><td>Vlastná appka pre každého zamestnanca</td><td class="c n">—</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Účet zákazníka, prihlásenie kódom z e-mailu</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Appka pre zákazníkov vo farbách firmy, fotky pred a po</td><td class="c n">—</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Mesačný prehľad tržieb</td><td class="c n">—</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr class="grp"><th colspan="4">Aby sa zákazníci vracali</th></tr>
+          <tr><td>Vernostný program, kupóny, akcie, narodeniny</td><td class="c p">+25 €</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+          <tr><td>Google recenzie po návšteve</td><td class="c n">—</td><td class="c p">+19 €</td><td class="c y">✓</td></tr>
+          <tr><td>„Chýbaš nám“ pre tých, čo dlho neprišli</td><td class="c n">—</td><td class="c p">+29 €</td><td class="c y">✓</td></tr>
+          <tr><td>Last-minute ponuky na voľné termíny</td><td class="c n">—</td><td class="c p">+19 €</td><td class="c y">✓</td></tr>
+          <tr><td>Report v peniazoch</td><td class="c n">—</td><td class="c p">+15 €</td><td class="c y">✓</td></tr>
+          <tr><td>Mesačné doladenie s nami</td><td class="c n">—</td><td class="c p">+49 €</td><td class="c y">✓</td></tr>
+          <tr><td>SMS (300 v cene), kampane, vlastná adresa</td><td class="c n">—</td><td class="c n">—</td><td class="c">pripravujeme</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <div class="pstep" id="doplnky"><i>2</i><div><h3>Pridajte si k Profi, čo potrebujete</h3><p>Premium funkcie po jednej. Pridáte ich hneď alebo neskôr a zrušíte k začiatku ďalšieho mesiaca.</p></div></div>
     <div class="adds" id="adds">
       <label class="add"><input type="checkbox" value="reviews" data-p="19" data-n="Google recenzie"><span class="box"></span><b>Google recenzie po návšteve</b><span class="pr">19 € <small>/ mes</small></span><span class="d">Spokojnému zákazníkovi príde po návšteve prosba o recenziu. Viac hviezdičiek, viac nových ľudí z Google.</span></label>
@@ -672,16 +755,18 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
       <label class="add"><input type="checkbox" value="tuning" data-p="49" data-n="Mesačné doladenie"><span class="box"></span><b>Mesačné doladenie s nami</b><span class="pr">49 € <small>/ mes</small></span><span class="d">Raz mesačne spolu prejdeme čísla, odpovede AI a nastavenia, aby appka zarábala viac.</span></label>
     </div>
     <div class="sum" aria-live="polite">
-      <div><div class="t" id="sumT"><b>Profi</b> bez doplnkov</div><div class="tot" id="sumTot">149 € <small>/ mesiac</small></div></div>
+      <div><div class="t" id="sumT"><b>Profi</b> bez doplnkov</div><div class="tot" id="sumTot">129 € <small>/ mesiac</small></div></div>
       <a class="btn" href="#kontakt" id="sumBtn">Chcem túto zostavu</a>
       <p class="tip" id="sumTip" hidden></p>
     </div>
-    <div class="pilot"><span><b>Prvé firmy:</b> nastavenie zadarmo a prvé 3 mesiace za polovicu.</span><span>Pri ročnej platbe 2 mesiace zadarmo.</span></div>
+    <div class="pilot"><span><b>Prvé firmy:</b> nastavenie zadarmo a prvé 3 mesiace za polovicu.</span><span>Pri ročnej platbe nastavenie zadarmo a 2 mesiace navyše.</span></div>
+    <div class="restp"><span><b>Reštaurácie a kaviarne:</b> Štart 49 € a Profi 89 € mesačne. Profi má plánik, kde si hosť vyberie stôl sám.</span><a href="#kontakt" data-rest="1">Chcem ukážku pre reštauráciu</a></div>
     <p class="fine">Ceny sú uvedené bez DPH. <a href="../balicky.html" style="color:var(--cobalt);font-weight:600">Pozrite si rozdiel medzi balíkmi naživo</a> – tri ukážkové barbershopy.</p>
     <div class="faqp">
       <details><summary>Môžem doplnok pridať až neskôr?</summary><p>Áno. Napíšete nám alebo ťuknete na „Chcem zapnúť“ priamo v appke. Zapneme ho do dvoch pracovných dní a platíte ho od ďalšieho mesiaca.</p></details>
-      <details><summary>Dajú sa doplnky aj k Štartu?</summary><p>K Štartu sa dá pridať vernostný program za 29 € mesačne. Ostatné doplnky potrebujú appku pre zákazníkov, ktorá je od balíka Profi.</p></details>
+      <details><summary>Dajú sa doplnky aj k Štartu?</summary><p>K Štartu sa dá pridať vernostný program za 25 € mesačne. Ostatné doplnky potrebujú appku pre zákazníkov, ktorá je od balíka Profi.</p></details>
       <details><summary>Kedy sa oplatí rovno Premium?</summary><p>Keď chcete všetky doplnky alebo máte viac ako 5 ľudí. Premium stojí menej ako Profi so všetkými doplnkami a ľudí v ňom nerátame.</p></details>
+      <details><summary>Čo presne dostanem pri ročnej platbe?</summary><p>Platíte 10 mesiacov namiesto 12 a jednorazové nastavenie je zadarmo. Napríklad Profi vychádza ročne na 1 290 € namiesto 1 548 € + 290 € za nastavenie.</p></details>
       <details><summary>Je nejaká viazanosť?</summary><p>Nie. Platí sa mesačne a zmluvu môžete vypovedať e-mailom s mesačnou výpovednou lehotou. Doplnky zrušíte k začiatku ďalšieho mesiaca.</p></details>
     </div>
   </div>
@@ -699,7 +784,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
   </div>
 </section>
 
-<section class="idea">
+<section class="idea" id="napad">
   <div class="wrap">
     <div class="ideabox">
       <div>
@@ -744,9 +829,10 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
         <div class="field"><label for="l_plan">Balík, ktorý vás zaujíma</label>
           <select id="l_plan" name="plan">
             <option value="">Ešte neviem, poraďte mi</option>
-            <option value="Štart">Štart – 69 € mesačne</option>
-            <option value="Profi">Profi – 149 € mesačne</option>
-            <option value="Premium">Premium – 279 € mesačne</option>
+            <option value="Štart">Štart – 59 € mesačne</option>
+            <option value="Profi">Profi – 129 € mesačne</option>
+            <option value="Premium">Premium – 249 € mesačne</option>
+            <option value="Reštaurácia">Reštaurácia – od 49 € mesačne</option>
           </select>
           <p class="small" id="l_addons" style="margin:6px 0 0" hidden></p>
         </div>
@@ -791,6 +877,48 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // stránky: menu otvorí samostatnú stránku (#/cennik …) namiesto posúvania; úvod ukazuje všetko
+  const PAGES = { sluzby: ['sluzby', 'straty'], obory: ['obory'], appky: ['appky', 'farby'], funkcie: ['funkcie', 'porovnanie'], cennik: ['cennik'], postup: ['postup', 'napad'] };
+  const TITLES = { sluzby: 'Služby', obory: 'Pre koho', appky: 'Appky', funkcie: 'Funkcie', cennik: 'Cenník', postup: 'Ako to prebieha' };
+  const OWNER = { doplnky: 'cennik' };
+  Object.entries(PAGES).forEach(([p, ids]) => ids.forEach(id => { OWNER[id] = p; }));
+  const SECS = $$('main > section'), BASE_TITLE = document.title;
+  let page = null;
+  function render(pg, anchor) {
+    page = PAGES[pg] ? pg : null;
+    const ids = page && PAGES[page];
+    SECS.forEach(sc => { sc.hidden = !!ids && !ids.includes(sc.id) && sc.id !== 'kontakt'; sc.classList.remove('pg-first', 'pg-in'); });
+    if (ids) {
+      const vis = SECS.filter(sc => !sc.hidden);
+      vis[0].classList.add('pg-first');
+      vis.forEach(sc => { void sc.offsetWidth; sc.classList.add('pg-in'); });
+    }
+    $$('nav.links a, .mnav a').forEach(a => a.classList.toggle('on', (a.dataset.pg || null) === page));
+    const on = $('.mnav a.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    document.title = ids ? TITLES[page] + ' – LeadPilot' : BASE_TITLE;
+    const el = anchor && document.getElementById(anchor);
+    if (el && !(ids && anchor === ids[0])) requestAnimationFrame(() => el.scrollIntoView({ behavior: 'auto' }));
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.replace(/^#\/?/, ''));
+    if (PAGES[h]) render(h); else if (OWNER[h]) render(OWNER[h], h); else render(null, h || null);
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
+    const id = a.getAttribute('href').slice(1).replace(/^\//, '');
+    if (id === 'top' || id === '') { e.preventDefault(); history.pushState(null, '', location.pathname + location.search); render(null); return; }
+    if (id === 'kontakt') { e.preventDefault(); $('#kontakt').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
+    const pg = PAGES[id] ? id : OWNER[id];
+    if (!pg) return;
+    e.preventDefault();
+    if (pg === page && id !== pg) { document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); return; }
+    history.pushState(null, '', '#/' + pg);
+    render(pg, id !== pg ? id : null);
+  });
+  addEventListener('popstate', fromHash);
+  fromHash();
 
   // nav border
   const nav = $('#nav');
@@ -878,6 +1006,20 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
   $$('.swatches button').forEach(b => b.addEventListener('click', () => setColor(b.dataset.c, b)));
   $('#cpick').addEventListener('input', e => setColor(e.target.value, null));
 
+  // mesačne / ročne: ročne = 10 mesiacov + nastavenie zadarmo
+  let yearly = false;
+  function bill() {
+    $$('.bill button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.bill === 'y') === yearly)));
+    $$('.plan').forEach(pl => {
+      const pm = pl.querySelector('.pm'), st = pl.querySelector('.setup'); if (!pm || !st) return;
+      const m = +pm.dataset.m, sf = st.dataset.s;
+      pm.textContent = (yearly ? Math.round(m * 10 / 12) : m) + ' €';
+      st.innerHTML = yearly ? `<s>nastavenie ${sf} €</s> <span class="free">zadarmo</span><br>platíte raz ročne ${(m * 10).toLocaleString('sk-SK')} €` : `nastavenie ${sf} €`;
+    });
+    calcAdds();
+  }
+  $$('.bill button').forEach(b => b.addEventListener('click', () => { yearly = b.dataset.bill === 'y'; bill(); }));
+
   // zostava: Profi + doplnky
   const adds = $$('#adds input'), picked = () => adds.filter(i => i.checked);
   const planSel = $('#l_plan'), addNote = $('#l_addons');
@@ -887,15 +1029,16 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
     addNote.textContent = 'Doplnky: ' + x.map(i => i.dataset.n).join(', ') + ' – zmeníte ich v cenníku vyššie.';
   }
   function calcAdds() {
-    const x = picked(), a = x.reduce((s, i) => s + +i.dataset.p, 0), tot = 149 + a;
+    const x = picked(), a = x.reduce((s, i) => s + +i.dataset.p, 0), tot = 129 + a;
     $('#sumT').innerHTML = '<b>Profi</b> ' + (x.length ? '+ ' + x.map(i => i.dataset.n).join(', ') : 'bez doplnkov');
-    $('#sumTot').innerHTML = tot + ' € <small>/ mesiac</small>';
+    $('#sumTot').innerHTML = (yearly ? Math.round(tot * 10 / 12) + ' € <small>/ mesiac pri ročnej platbe</small>' : tot + ' € <small>/ mesiac</small>');
     const tip = $('#sumTip');
-    if (tot >= 279) { tip.hidden = false; tip.textContent = 'Za 279 € máte celé Premium: všetky doplnky, ľudí bez obmedzenia a nové funkcie ako prví.'; $('#sumBtn').textContent = 'Chcem radšej Premium'; $('#sumBtn').dataset.plan = 'premium'; }
-    else { tip.hidden = x.length < 3; tip.textContent = 'Do Premia vám chýba už len ' + (279 - tot) + ' € mesačne – a v ňom máte všetky doplnky aj ľudí bez obmedzenia.'; $('#sumBtn').textContent = 'Chcem túto zostavu'; $('#sumBtn').dataset.plan = 'profi'; }
+    if (tot >= 249) { tip.hidden = false; tip.textContent = 'Za 249 € máte celé Premium: všetky doplnky, ľudí bez obmedzenia a nové funkcie ako prví.'; $('#sumBtn').textContent = 'Chcem radšej Premium'; $('#sumBtn').dataset.plan = 'premium'; }
+    else { tip.hidden = x.length < 3; tip.textContent = 'Do Premia vám chýba už len ' + (249 - tot) + ' € mesačne – a v ňom máte všetky doplnky aj ľudí bez obmedzenia.'; $('#sumBtn').textContent = 'Chcem túto zostavu'; $('#sumBtn').dataset.plan = 'profi'; }
     syncNote();
   }
   adds.forEach(i => i.addEventListener('change', calcAdds)); calcAdds();
+  $$('[data-rest]').forEach(a => a.addEventListener('click', () => { planSel.value = 'Reštaurácia'; syncNote(); }));
   const PLANV = { start: 'Štart', profi: 'Profi', premium: 'Premium' };
   $$('.plan [data-plan]').forEach(a => a.addEventListener('click', () => {
     planSel.value = PLANV[a.dataset.plan];
@@ -916,7 +1059,7 @@ a.sv:hover{border-color:var(--cobalt);transform:translateY(-2px);box-shadow:0 18
     if (f.elements.website.value) return;
     const v = k => (f.elements[k].value || '').trim();
     const plan = v('plan'), extra = plan === 'Profi' ? picked() : [];
-    const interest = plan ? plan + (extra.length ? ' + ' + extra.map(i => i.dataset.n).join(', ') : '') + (plan === 'Profi' ? ` (${149 + extra.reduce((a, i) => a + +i.dataset.p, 0)} €/mes)` : '') : '';
+    const interest = plan ? plan + (extra.length ? ' + ' + extra.map(i => i.dataset.n).join(', ') : '') + (plan === 'Profi' ? ` (${129 + extra.reduce((a, i) => a + +i.dataset.p, 0)} €/mes)` : '') + (yearly && plan ? ', ročná platba' : '') : '';
     const body = { p_name: v('name'), p_business: v('business'), p_segment: v('segment'), p_phone: v('phone'), p_email: v('email'), p_message: [interest && 'Záujem: ' + interest, v('message')].filter(Boolean).join('\n'), p_source: new URLSearchParams(location.search).get('ref') || 'web' };
     if (body.p_name.length < 2) { fail(ERR.name); f.elements.name.focus(); return; }
     if (!body.p_phone && !body.p_email) { fail(ERR.contact); f.elements.phone.focus(); return; }
