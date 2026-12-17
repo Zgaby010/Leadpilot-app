@@ -43,4 +43,12 @@ if [ -f "$STATE/restauracie_on" ]; then
   check "Rezervácie reštaurácie" rpc lp_rest_public_info '{"p_business":'"$(cat "$STATE/restauracie_on")"'}'
 fi
 
+# „žijem“ do databázy + kontrola záložného strážcu na GitHube (ten zas stráži Jarvis – keď Jarvis
+# zmĺkne na viac ako 20 minút, GitHub pošle e-mail). GitHub sa ozýva každých ~15 min, občas so zdržaním.
+hb=$(curl -sf -m 20 -X POST -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_name":"jarvis"}' "$API/lp_heartbeat")
+if [ -n "$hb" ]; then
+  gh_age=$(printf '%s' "$hb" | grep -o '"github": *[0-9]*' | grep -o '[0-9]*$')
+  check "Záložný strážca na GitHube (neozval sa viac ako 90 minút)" test "${gh_age:-999999}" -lt 5400
+fi
+
 # test: bash strazca.sh test  → pošle skúšobný e-mail
