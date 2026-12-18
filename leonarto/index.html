@@ -144,7 +144,8 @@ dialog.sheet::backdrop{background:rgba(30,25,15,.42)}
 table.months{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
 table.months th{font-weight:600;color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
 table.months th:first-child,table.months td:first-child{text-align:left}
-table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t .pill,table.months .pill{padding:3px 7px}
 .set{display:grid;gap:14px}
 .set .val{font-family:var(--serif);font-size:44px;font-weight:700;color:var(--gold-ink);line-height:1}
 input[type=range]{width:100%;accent-color:var(--gold-ink)}
@@ -152,6 +153,35 @@ input[type=range]{width:100%;accent-color:var(--gold-ink)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .empty{padding:40px 10px;text-align:center;color:var(--muted)}
 
+/* agency strip */
+.strip{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin:12px 0 6px}
+.strip i{display:block;aspect-ratio:1;border-radius:3px;background:var(--wall);border:1px solid var(--line)}
+.strip i.on{background:var(--gold);border-color:var(--gold)}
+.strip i.auto{background:var(--gold-pale);border-color:var(--gold-pale)}
+.striplab{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.agency .big2{font-family:var(--serif);font-size:24px;line-height:1.25;max-width:42ch}
+.chg{display:grid;gap:0;margin-top:14px;border-top:1px solid var(--line)}
+.chg div{padding:10px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.chg .d{font-weight:700}
+.fc{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.fc .row{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:8px}
+.fc .row div{min-width:130px}
+.fc .row b{display:block;font-size:22px}
+/* detail tables */
+.dsec{margin-top:28px}
+.dsec h3{font-family:var(--serif);font-size:24px;font-weight:600;margin:0}
+.dsec p.sub{color:var(--muted);font-size:14px;margin:2px 0 8px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+table.t th{font-weight:600;color:var(--muted);text-align:right;padding:8px 5px;border-bottom:1px solid var(--line);font-size:12.5px}
+table.t td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+table.t td:first-child{white-space:normal}
+table.t tbody.more{display:none}
+table.t.open tbody.more{display:table-row-group}
+.morebtn{all:unset;cursor:pointer;color:var(--gold-ink);font-weight:600;font-size:14.5px;margin-top:10px;display:inline-block;text-decoration:underline;text-underline-offset:3px}
+table.t th:first-child,table.t td:first-child{text-align:left;width:42%}
+table.t td:first-child{overflow:hidden;text-overflow:ellipsis}
+table.t td .s{display:block;font-size:12.5px;color:var(--muted)}
+.loading{color:var(--muted);padding:18px 0}
 @media (min-width:760px){
   .figs{grid-template-columns:repeat(4,1fr)}
   .hero{padding:38px 40px 30px}
@@ -362,7 +392,10 @@ async function load(manual) {
     if (/JWT|session|auth|token|signature|claim/i.test(error.message) || error.code === 'PGRST301' || error.status === 401) { await hardLogout(); return showLogin('Prihláste sa znova.'); }
     $('#view').innerHTML = '<div class="empty">Údaje sa nepodarilo načítať. Skontrolujte pripojenie a ťuknite na obnoviť.</div>'; return;
   }
-  st.raw = data; index(data); render();
+  st.raw = data; index(data);
+  try { const ag = await sb.rpc('ads_agency'); st.agency = ag.error ? null : ag.data; } catch (e) { st.agency = null; }
+  st.details = {};
+  render();
   if (manual) toast('Obnovené');
 }
 
@@ -417,6 +450,8 @@ function render() {
   $('#view').innerHTML = `
     ${hero}
     <section class="blk"><h2>Na čo si dať pozor</h2><p class="sub">Za posledných 14 dní, bez ohľadu na zvolené obdobie</p><div class="alerts" id="alerts"></div></section>
+    <section class="blk"><h2>Odhad do konca mesiaca</h2><p class="sub">Podľa tempa posledných 7 dní</p><div class="fc" id="fc"></div></section>
+    <section class="blk agency"><h2>Ako sa agentúra stará o kampane</h2><p class="sub">Zmeny v účtoch za posledných 30 dní</p><div id="agency"><div class="loading">Načítavam…</div></div></section>
     <div class="twocol">
       <section class="blk"><h2>Vývoj</h2><p class="sub">${len <= 45 ? 'Po dňoch' : len <= 200 ? 'Po týždňoch' : 'Po mesiacoch'}</p>
         <div class="chartbox" id="chartbox"><div class="legend"><span><i style="background:var(--gold)"></i>Tržby z reklamy</span><span><i style="background:var(--cost)"></i>Do reklamy</span></div><svg class="chart" id="chart" role="img" aria-label="Graf tržieb a nákladov na reklamu"></svg><div class="tip" id="tip" hidden></div></div>
@@ -426,7 +461,7 @@ function render() {
     <section class="blk"><h2>Krajiny a e-shopy</h2><p class="sub">Zoradené podľa toho, koľko do nich ide. Ťuknite pre detail.</p><div class="list">${list}</div></section>
     <footer class="foot"><span id="sync"></span><span>Hodnoty z Google Ads. Tržby sú tak, ako ich nameria Google.</span></footer>`;
 
-  renderAlerts(); renderInsights(rows, cur); renderSync();
+  renderAlerts(); renderInsights(rows, cur); renderSync(); renderForecast(); renderAgency();
   drawChart($('#chart'), $('#tip'), ids, from, to);
 }
 
@@ -447,6 +482,12 @@ function renderAlerts() {
     if (c14.c > 50 && roas(c14) < be()) out.push(['bad', `<b>${esc(a.title)}</b> za 14 dní stráca: z 1 € len ${dec(roas(c14))} € (oplatí sa od ${dec(be())} €). Minuté ${eur(c14.c)}. <button data-acc="${esc(a.id)}">Detail</button>`]);
     if (p7.c > 50 && c7.c > p7.c * 1.6) out.push(['warn', `<b>${esc(a.title)}</b>: náklady za posledný týždeň vyskočili o ${Math.round((c7.c / p7.c - 1) * 100)} % (${eur(p7.c)} → ${eur(c7.c)}).`]);
     if (p7.c / 7 > 15 && last2.c === 0) out.push(['warn', `<b>${esc(a.title)}</b>: reklama včera ani dnes nič neminula. Nezastavila sa?`]);
+  }
+  const ag = st.agency;
+  if (ag && ag.days) {
+    const lastHuman = ag.days.find(x => (x.who || []).some(isAgency));
+    const gap = lastHuman ? days(lastHuman.d, t) - 1 : null;
+    if (gap === null ? ag.since && days(Y(new Date(ag.since)), t) > 14 : gap >= 14) out.push(['warn', `<b>Agentúra</b> v kampaniach nič nezmenila ${gap === null ? 'aspoň 14' : gap} dní.`]);
   }
   const order = { bad: 0, warn: 1, info: 2 };
   out.sort((x, y) => order[x[0]] - order[y[0]]);
@@ -472,6 +513,64 @@ function renderInsights(rows, cur) {
   }
   if (!out.length) out.push('Na postrehy je v tomto období málo dát.');
   $('#ins').innerHTML = out.map(t => `<li>${t}</li>`).join('');
+}
+
+// ---------- odhad do konca mesiaca ----------
+function renderForecast() {
+  const t = todayYmd(), first = t.slice(0, 8) + '01';
+  const y = +t.slice(0, 4), m = +t.slice(5, 7), last = Y(new Date(Date.UTC(y, m, 0)));
+  const ids = st.acc.filter(inBrand).map(a => a.id);
+  const mtd = sum(ids, first, add(t, -1)), wk = sum(ids, add(t, -7), add(t, -1));
+  const left = days(t, last); // dnes + zvyšné dni
+  const fc = { c: mtd.c + wk.c / 7 * left, v: mtd.v + wk.v / 7 * left };
+  const lm1 = m === 1 ? `${y - 1}-12-01` : `${y}-${String(m - 1).padStart(2, '0')}-01`, lmEnd = add(first, -1);
+  const lm = sum(ids, lm1, lmEnd), lyM = sum(ids, shiftYear(first, -1), shiftYear(last, -1));
+  if (!wk.c && !mtd.c) { $('#fc').innerHTML = '<span class="muted">Reklama tento mesiac nebeží.</span>'; return; }
+  $('#fc').innerHTML = `${MONL[m - 1][0].toUpperCase() + MONL[m - 1].slice(1)} pri súčasnom tempe skončí približne takto:
+    <div class="row"><div><span class="muted">Do reklamy</span><b>${eur(fc.c)}</b></div><div><span class="muted">Tržby z reklamy</span><b>${eur(fc.v)}</b></div><div><span class="muted">Z 1 €</span><b>${fc.c ? dec(fc.v / fc.c) + ' €' : '–'}</b></div></div>
+    <p class="muted" style="margin:10px 0 0;font-size:14px">Minulý mesiac: ${eur(lm.c)} do reklamy, ${eur(lm.v)} tržieb.${lyM.c ? ` Rovnaký mesiac vlani: ${eur(lyM.c)} do reklamy, ${eur(lyM.v)} tržieb.` : ''}</p>`;
+}
+
+// ---------- agentúra ----------
+const AUTO = /INTERNAL_TOOL|RECOMMENDATION|AUTOMATED_RULE|SCRIPTS|OTHER/;
+const WHAT = { CAMPAIGN_BUDGET: 'rozpočty', CAMPAIGN: 'nastavenia kampaní', AD_GROUP: 'reklamné skupiny', AD_GROUP_AD: 'reklamy', AD_GROUP_CRITERION: 'kľúčové slová a cielenie', CAMPAIGN_CRITERION: 'cielenie kampaní', CUSTOMER_ASSET: 'rozšírenia reklám', CAMPAIGN_ASSET: 'rozšírenia reklám', AD_GROUP_ASSET: 'rozšírenia reklám', ASSET: 'texty a obrázky', ASSET_GROUP: 'Performance Max', ASSET_GROUP_ASSET: 'Performance Max', ASSET_GROUP_LISTING_GROUP_FILTER: 'produkty v Performance Max', AD_GROUP_BID_MODIFIER: 'úpravy ponúk', CAMPAIGN_BID_MODIFIER: 'úpravy ponúk', FEED: 'feed', FEED_ITEM: 'feed' };
+const whatTxt = arr => [...new Set((arr || []).map(w => WHAT[w] || 'iné nastavenia'))].join(', ');
+const FREE = /^(gmail|googlemail|seznam|centrum|azet|post|zoznam|atlas|yahoo|outlook|hotmail|live|icloud|me|azgard)\./i;
+const domainOf = e => (e || '').split('@')[1] || '';
+const isPerson = w => !!w && w.includes('@');
+const isAgency = w => isPerson(w) && !FREE.test(domainOf(w));
+const whoTxt = (email, client) => isPerson(email) ? email : /RULE/.test(client || '') || email === 'Bulk Actions' ? 'automatické pravidlo' : AUTO.test(client || '') ? 'Google automaticky' : (email || 'neznámy');
+const whoShort = w => isPerson(w) ? w : w === 'Bulk Actions' ? 'automatické pravidlo' : 'Google automaticky';
+function renderAgency() {
+  const el = $('#agency'); if (!el) return;
+  const ag = st.agency;
+  if (!ag) { el.innerHTML = '<div class="muted">Údaje o zmenách sa nepodarilo načítať.</div>'; return; }
+  const t = todayYmd(), dayMap = new Map((ag.days || []).map(d => [d.d, d]));
+  const agency = (ag.users || []).filter(u => isAgency(u.email));
+  const others = (ag.users || []).filter(u => isPerson(u.email) && !isAgency(u.email));
+  const domains = [...new Set(agency.map(u => domainOf(u.email)))];
+  const total30 = agency.reduce((s, u) => s + u.n, 0);
+  let human = 0, strip = '';
+  for (let i = 29; i >= 0; i--) {
+    const d = add(t, -i), x = dayMap.get(d);
+    const humanDay = x && (x.who || []).some(isAgency);
+    if (humanDay) human++;
+    strip += `<i class="${humanDay ? 'on' : x ? 'auto' : ''}" title="${dShort(d)}${x ? ': ' + x.n + ' zmien' : ''}"></i>`;
+  }
+  const lastHuman = (ag.days || []).find(x => (x.who || []).some(isAgency));
+  const gap = lastHuman ? days(lastHuman.d, t) - 1 : null;
+  const head = agency.length
+    ? `Agentúra <b>${esc(domains.join(', '))}</b> robila za 30 dní zmeny v <b>${human} ${human === 1 ? 'dni' : 'dňoch'}</b>, spolu ${num(total30)} zmien. ${lastHuman ? `Posledná ${gap === 0 ? 'dnes' : gap === 1 ? 'včera' : `pred ${gap} dňami`} (${dShort(lastHuman.d)}).` : ''}`
+    : 'Za posledných 30 dní agentúra v účtoch nič nemenila.';
+  const oth = others.length ? `<p style="margin:10px 0 0;font-size:15px">Okrem agentúry menili: ${others.map(u => `${esc(u.email)} (${u.n}×)`).join(', ')}.</p>` : '';
+  const list = (ag.days || []).filter(x => days(x.d, t) <= 30).slice(0, 8).map(x => {
+    const who = (x.who || []).map(whoShort);
+    return `<div><span class="d">${dShort(x.d)}</span> ${esc([...new Set(who)].join(', '))}: ${esc(whatTxt(x.what))} v ${x.accounts} ${x.accounts === 1 ? 'účte' : x.accounts < 5 ? 'účtoch' : 'účtoch'} (${x.n} zmien)</div>`;
+  }).join('');
+  el.innerHTML = `<p class="big2" style="margin:0">${head}</p>
+    <div class="strip" aria-hidden="true">${strip}</div><div class="striplab"><span>pred 30 dňami</span><span>dnes</span></div>
+    <p class="muted" style="font-size:13.5px;margin:8px 0 0">Zlatý štvorček = deň, keď agentúra niečo menila. Svetlý = zmena od niekoho iného alebo automatická.</p>${oth}
+    ${list ? `<div class="chg">${list}</div>` : ''}`;
 }
 
 // ---------- chart ----------
@@ -531,7 +630,10 @@ function drawChart(svg, tip, ids, from, to) {
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { render(); if ($('#acc').open && st.openAcc) openAcc(st.openAcc); }, 150); });
 
 // ---------- account detail ----------
-document.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) openAcc(b.dataset.acc); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-acc]'); if (b) openAcc(b.dataset.acc);
+  const m = e.target.closest('[data-more]'); if (m) { const t = m.previousElementSibling; t.classList.toggle('open'); m.textContent = t.classList.contains('open') ? 'Ukázať menej' : `Ukázať všetky (${t.querySelectorAll('tbody tr').length})`; }
+});
 function openAcc(id) {
   const a = st.acc.find(x => x.id === id); if (!a) return;
   st.openAcc = id;
@@ -561,8 +663,42 @@ function openAcc(id) {
     <table class="months"><thead><tr><th>Mesiac</th><th>Do reklamy</th><th>Tržby</th><th>Z 1 €</th></tr></thead><tbody>
       ${months.map(({ f, m }) => { const rr = roas(m), [c2] = verdict(rr, m.c); return `<tr><td>${MONL[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}</td><td>${eur(m.c)}</td><td>${eur(m.v)}</td><td><span class="pill ${c2}" style="margin:0">${m.c ? dec(rr) + ' €' : '–'}</span></td></tr>`; }).join('')}
     </tbody></table>`;
+  $('#accbd').insertAdjacentHTML('beforeend', '<div id="accmore"><div class="loading">Načítavam kampane, produkty a zmeny…</div></div>');
   const dlg = $('#acc'); if (!dlg.open) dlg.showModal();
   requestAnimationFrame(() => drawChart($('#achart'), $('#atip'), [id], from, to));
+  loadDetail(id, from, to);
+}
+const CTYPE = { SEARCH: 'Vyhľadávanie', SHOPPING: 'Nákupy', PERFORMANCE_MAX: 'Performance Max', DISPLAY: 'Obsahová sieť', VIDEO: 'YouTube', DEMAND_GEN: 'Demand Gen', DISCOVERY: 'Discovery', MULTI_CHANNEL: 'Aplikácie', SMART: 'Smart' };
+const CSTAT = { ENABLED: '', PAUSED: 'pozastavená', REMOVED: 'odstránená' };
+async function loadDetail(id, from, to) {
+  const key = `${id}|${from}|${to}`;
+  let d = st.details[key];
+  if (!d) { const r = await sb.rpc('ads_detail', { p_customer: id, p_from: from, p_to: to }); if (r.error) { if ($('#accmore')) $('#accmore').innerHTML = '<div class="muted">Detail sa nepodarilo načítať.</div>'; return; } d = st.details[key] = r.data; }
+  if (st.openAcc !== id || !$('#accmore')) return;
+  const rr = x => x.c > 0 ? x.v / x.c : 0;
+  const tbl = (head, rows) => rows.length ? `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows.slice(0, 8).join('')}</tbody>${rows.length > 8 ? `<tbody class="more">${rows.slice(8).join('')}</tbody>` : ''}</table>${rows.length > 8 ? `<button class="morebtn" data-more>Ukázať všetky (${rows.length})</button>` : ''}` : '';
+  const pill = x => { const [c] = verdict(rr(x), x.c); return `<span class="pill ${c}" style="margin:0">${x.c ? dec(rr(x)) + ' €' : '–'}</span>`; };
+  const camps = (d.campaigns || []).map(x => `<tr><td>${esc(x.name || x.id)}<span class="s">${esc(CTYPE[x.type] || x.type || '')}${CSTAT[x.status] ? ', ' + CSTAT[x.status] : ''}</span></td><td>${eur(x.c)}</td><td>${eur(x.v)}</td><td>${pill(x)}</td></tr>`);
+  const prods = (d.products || []).filter(x => x.v > 0).map(x => `<tr><td>${esc(x.title || x.id)}<span class="s">${num(x.n)} obj.</span></td><td>${eur(x.c)}</td><td>${eur(x.v)}</td><td>${pill(x)}</td></tr>`);
+  const waste = (d.product_waste || []).map(x => `<tr><td>${esc(x.title || x.id)}<span class="s">${num(x.k)} kliknutí</span></td><td>${eur(x.c)}</td><td>0</td></tr>`);
+  const terms = (d.terms || []).map(x => `<tr><td>${esc(x.term)}<span class="s">${num(x.k)} kliknutí</span></td><td>${eur(x.c)}</td><td>0</td></tr>`);
+  const pFrom = d.products_from && d.products_from > from ? ` (produkty sa uchovávajú 90 dní, od ${dShort(d.products_from)})` : '';
+  const chg = (d.changes || []).slice(0, 60).map(x => {
+    const dt = new Date(x.at), when = dt.toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const op = x.operation === 'CREATE' ? 'pridal' : x.operation === 'REMOVE' ? 'odstránil' : 'zmenil';
+    return `<tr><td>${esc(when)}<span class="s">${esc(whoTxt(x.user_email, x.client_type))}</span></td><td style="text-align:left">${op} ${esc(WHAT[x.resource_type] || 'nastavenie')}${x.campaign ? `<span class="s">${esc(x.campaign)}</span>` : ''}</td></tr>`;
+  });
+  $('#accmore').innerHTML = `
+    <div class="dsec"><h3>Kampane</h3><p class="sub">Čo konkrétne míňa a čo prináša</p>
+      ${tbl('<th>Kampaň</th><th>Do reklamy</th><th>Tržby</th><th>Z 1 €</th>', camps) || '<p class="muted">V tomto období žiadna kampaň nebežala.</p>'}</div>
+    <div class="dsec"><h3>Čo sa predáva</h3><p class="sub">Produkty s najväčšími tržbami z reklamy${pFrom}</p>
+      ${tbl('<th>Produkt</th><th>Do reklamy</th><th>Tržby</th><th>Z 1 €</th>', prods) || '<p class="muted">Žiadne produktové dáta (účet asi nemá nákupné kampane).</p>'}</div>
+    <div class="dsec"><h3>Produkty, ktoré míňajú a nepredávajú</h3><p class="sub">Aspoň 5 € za reklamu a žiadna objednávka${pFrom}</p>
+      ${tbl('<th>Produkt</th><th>Do reklamy</th><th>Obj.</th>', waste) || '<p class="muted">Nič také tu nie je.</p>'}</div>
+    <div class="dsec"><h3>Vyhľadávania bez predaja</h3><p class="sub">Čo ľudia hľadali, platilo sa za to a nič nekúpili, posledných 30 dní</p>
+      ${tbl('<th>Hľadali</th><th>Do reklamy</th><th>Obj.</th>', terms) || '<p class="muted">Nič výrazné. Performance Max kampane svoje vyhľadávania neukazujú.</p>'}</div>
+    <div class="dsec"><h3>Zmeny v účte</h3><p class="sub">Kto a čo menil, posledných 60 dní</p>
+      ${tbl('<th>Kedy, kto</th><th style="text-align:left">Čo</th>', chg) || '<p class="muted">Za posledných 60 dní sa v účte nič nemenilo.</p>'}</div>`;
 }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 document.querySelectorAll('dialog.sheet').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
