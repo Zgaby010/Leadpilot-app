@@ -158,6 +158,10 @@ input[type=range]{width:100%;accent-color:var(--gold-ink)}
   .twocol{display:grid;grid-template-columns:1.35fr 1fr;gap:34px;align-items:start}
   .twocol section.blk{margin-top:34px}
 }
+.inst{position:relative;border:1px solid var(--gold);background:var(--gold-wash);padding:14px 16px;border-radius:12px;margin:0 0 18px;font-size:15px}
+.inst b{display:block;font-family:var(--serif);font-size:21px;font-weight:600;color:var(--gold-ink);margin-bottom:4px}
+.inst ol{margin:6px 0 0;padding-left:20px}
+.inst .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -167,6 +171,7 @@ input[type=range]{width:100%;accent-color:var(--gold-ink)}
   <div class="card">
     <h1>Leonarto</h1>
     <p class="lead">Prehľad reklamy na Google</p>
+    <div id="linst"></div>
     <form id="lform" autocomplete="on">
       <div class="field"><label for="em">E-mail</label><input type="email" id="em" name="email" autocomplete="username" required></div>
       <div class="field"><label for="pw">Heslo</label>
@@ -189,6 +194,7 @@ input[type=range]{width:100%;accent-color:var(--gold-ink)}
   </div></header>
 
   <main class="wrap">
+    <div id="ainst" style="margin-top:16px"></div>
     <div class="controls">
       <div class="chips" id="periods" role="group" aria-label="Obdobie"></div>
       <div class="chips brands" id="brands" role="group" aria-label="Značka"></div>
@@ -343,7 +349,7 @@ $('#lform').addEventListener('submit', async e => {
   const { error } = await sb.auth.signInWithPassword({ email, password });
   $('#lbtn').disabled = false;
   if (error) { $('#lerr').textContent = 'Nesprávny e-mail alebo heslo.'; return; }
-  location.replace(location.pathname);
+  location.replace(location.pathname + location.search);
 });
 $('#rem').checked = remembered();
 $('#eye').addEventListener('click', e => { const pw = $('#pw'), show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(show)); e.currentTarget.setAttribute('aria-label', show ? 'Skryť heslo' : 'Ukázať heslo'); });
@@ -589,6 +595,28 @@ $('#pwform').addEventListener('submit', async e => {
 $('#logout').addEventListener('click', async () => { $('#setd').close(); await hardLogout(); st.raw = null; showLogin(); });
 $('#refresh').addEventListener('click', () => load(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.raw && Date.now() - (st.loadedAt || 0) > 6e5) load(); });
+
+// ---------- inštalácia na plochu (QR kódy: ?d=ios / ?d=android) ----------
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const dev = (new URLSearchParams(location.search).get('d') || (/android/i.test(navigator.userAgent) ? 'android' : /iphone|ipad|ipod/i.test(navigator.userAgent) ? 'ios' : '')).toLowerCase();
+let deferredInstall = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; renderInstall(); });
+addEventListener('appinstalled', () => { try { sessionStorage.setItem('leonarto-inst-off', '1'); } catch (e) {} renderInstall(); });
+function renderInstall() {
+  let off = false; try { off = sessionStorage.getItem('leonarto-inst-off') === '1'; } catch (e) {}
+  const show = !standalone && !off && (dev === 'ios' || dev === 'android');
+  let h = '';
+  if (show && dev === 'ios') h = `<div class="inst"><b>Pridajte si Leonarto na plochu</b>Potom sa otvorí ako appka, bez prehliadača.<ol><li>Dole v Safari ťuknite na <strong>Zdieľať</strong> (štvorček so šípkou hore).</li><li>Vyberte <strong>Pridať na plochu</strong>.</li><li>Ťuknite na <strong>Pridať</strong>.</li></ol><div class="row"><button class="btn line sm" data-instoff>Neskôr</button></div></div>`;
+  if (show && dev === 'android') h = deferredInstall
+    ? `<div class="inst"><b>Nainštalujte si Leonarto</b>Appka bude na ploche telefónu a otvorí sa bez prehliadača.<div class="row"><button class="btn gold sm" data-instgo>Nainštalovať appku</button><button class="btn line sm" data-instoff>Neskôr</button></div></div>`
+    : `<div class="inst"><b>Pridajte si Leonarto na plochu</b>Potom sa otvorí ako appka, bez prehliadača.<p style="margin:8px 0 0"><strong>Chrome:</strong> vpravo hore <strong>⋮</strong> → <strong>Pridať na plochu</strong> → <strong>Inštalovať</strong>.</p><p style="margin:6px 0 0"><strong>Samsung Internet:</strong> dole <strong>≡</strong> → <strong>Pridať stránku do</strong> → <strong>Domovská obrazovka</strong>.</p><div class="row"><button class="btn line sm" data-instoff>Neskôr</button></div></div>`;
+  for (const id of ['#linst', '#ainst']) { const el = $(id); if (el) el.innerHTML = h; }
+}
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-instoff]')) { try { sessionStorage.setItem('leonarto-inst-off', '1'); } catch (er) {} renderInstall(); }
+  if (e.target.closest('[data-instgo]') && deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (er) {} deferredInstall = null; renderInstall(); }
+});
+renderInstall();
 
 start();
 </script>
