@@ -163,7 +163,7 @@ form.bill{display:grid;gap:14px;border:1.5px solid var(--line);border-radius:18p
 .loading{padding:60px 0;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<meta name="lp-version" content="202612171017">
+<meta name="lp-version" content="202612181301">
 <script src="../update.js" defer></script>
 </head>
 <body>
@@ -224,7 +224,7 @@ const num = n => (Number(n) || 0).toLocaleString('sk-SK');
 const MONTHS_IN = ['januári', 'februári', 'marci', 'apríli', 'máji', 'júni', 'júli', 'auguste', 'septembri', 'októbri', 'novembri', 'decembri'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'máj', 'jún', 'júl', 'aug', 'sep', 'okt', 'nov', 'dec'];
 const ADDONS = { reviews: ['Google recenzie', 19], winback: ['„Chýbaš nám“', 29], lastminute: ['Last-minute', 19], report: ['Report v peniazoch', 15], tuning: ['Mesačné doladenie', 49] };
-const PLANS = { start: { name: 'Štart', fee: 69, setup: 199 }, profi: { name: 'Profi', fee: 149, setup: 349 }, premium: { name: 'Premium', fee: 279, setup: 690 }, custom: { name: 'Na mieru', fee: null, setup: null } };
+const PLANS = { free: { name: 'Mini zadarmo', fee: 0, setup: 0 }, mini: { name: 'Mini', fee: 9, setup: 0 }, start: { name: 'Štart', fee: 59, setup: 79 }, profi: { name: 'Profi', fee: 129, setup: 149 }, premium: { name: 'Premium', fee: 249, setup: 290 }, custom: { name: 'Na mieru', fee: null, setup: null } };
 const STATUS = { active: 'Platí', pilot: 'Pilot', paused: 'Pozastavená', cancelled: 'Zrušená', test: 'Test', demo: 'Demo' };
 const PAYING = s => s === 'active' || s === 'pilot';
 const st = { data: null, showDemo: false, firm: null, chart: 'bookings' };
@@ -340,7 +340,7 @@ function firmRow(f) {
   return `<button class="firm" type="button" data-f="${f.id}">
     <span class="dot" style="background:${esc(f.brand_color || '#9aa1ad')}"></span>
     <span><span class="nm">${esc(f.name)} <span class="badge ${esc(f.billing_status)}">${esc(STATUS[f.billing_status] || f.billing_status)}</span></span>
-      <span class="meta" style="display:block">${esc(f.business_type || 'firma')}${plan ? ' · ' + esc(plan) : ''}${fee} · ${num(f.staff)} ľudí${(f.app_plan || f.plan) === 'profi' && f.staff > 5 ? ` <b style="color:#b45309">(${f.staff - 5} nad limit → +${(f.staff - 5) * 15} €)</b>` : ''}</span></span>
+      <span class="meta" style="display:block">${esc(f.business_type || 'firma')}${plan ? ' · ' + esc(plan) : ''}${fee} · ${num(f.staff)} ľudí${(f.app_plan || f.plan) === 'profi' && f.staff > 5 ? ` <b style="color:#b45309">(${f.staff - 5} nad limit → +${(f.staff - 5) * 10} €)</b>` : ''}</span></span>
     <span class="nums"><b>${num(f.bookings_m)} rez.</b><span>${eur(f.revenue_m)} ${trend(f.bookings_m, f.bookings_pm)}</span></span>
   </button>`;
 }
@@ -428,9 +428,9 @@ function calcInit(m) {
     const x = { start: n('start'), profi: n('profi'), premium: n('premium'), addons: n('addons'), extra: n('extra'), perfirm: n('perfirm'), fixed: n('fixed') };
     try { localStorage.setItem(KEY, JSON.stringify(x)); } catch (e) {}
     const firms = x.start + x.profi + x.premium;
-    const mrr = x.start * 69 + x.profi * (149 + x.addons) + x.premium * 279 + x.extra * 15;
+    const mrr = x.start * 59 + x.profi * (129 + x.addons) + x.premium * 249 + x.extra * 10;
     const cost = x.fixed + firms * x.perfirm;
-    const setup = x.start * 199 + x.profi * 349 + x.premium * 690;
+    const setup = x.start * 79 + x.profi * 149 + x.premium * 290;
     $('#calco').innerHTML = `<div style="color:#c9cdd6;font-size:15px">Pri ${firms} ${firms === 1 ? 'firme' : 'firmách'} by si mal</div>
       <div class="big">${eur(mrr)} <small>/ mesiac</small></div>
       <dl>
@@ -488,11 +488,11 @@ function renderHome() {
       <div class="sechead"><h2>Kalkulačka: čo keby</h2><button class="btn ghost sm" type="button" id="cnow">Začať od toho, čo mám teraz</button></div>
       <div class="calc">
         <form class="in" id="calcf">
-          <label><span>Firmy na Štarte<small>69 € mesačne, nastavenie 199 €</small></span><input name="start" type="number" min="0" inputmode="numeric"></label>
-          <label><span>Firmy na Profi<small>149 € mesačne, nastavenie 349 €</small></span><input name="profi" type="number" min="0" inputmode="numeric"></label>
-          <label><span>Firmy na Premium<small>279 € mesačne, nastavenie 690 €</small></span><input name="premium" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Štarte<small>59 € mesačne, nastavenie 79 €</small></span><input name="start" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Profi<small>129 € mesačne, nastavenie 149 €</small></span><input name="profi" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Firmy na Premium<small>249 € mesačne, nastavenie 290 €</small></span><input name="premium" type="number" min="0" inputmode="numeric"></label>
           <label><span>Doplnky na jednu Profi firmu<small>priemer v € mesačne (napr. 19–48)</small></span><input name="addons" type="number" min="0" inputmode="numeric"></label>
-          <label><span>Ľudia nad 5 v Profi spolu<small>15 € mesačne za každého</small></span><input name="extra" type="number" min="0" inputmode="numeric"></label>
+          <label><span>Ľudia nad 5 v Profi spolu<small>10 € mesačne za každého</small></span><input name="extra" type="number" min="0" inputmode="numeric"></label>
           <label><span>Náklad na jednu firmu<small>AI, správy… v € mesačne</small></span><input name="perfirm" type="number" min="0" step="0.5" inputmode="decimal"></label>
           <label><span>Pevné náklady<small>z tvojho zoznamu nákladov</small></span><input name="fixed" type="number" min="0" inputmode="numeric"></label>
         </form>
@@ -619,7 +619,7 @@ function renderFirm(f) {
             <div class="field"><label for="b_start">Platí od</label><input id="b_start" name="started" type="date" value="${esc(f.started_on ?? '')}"></div>
             <div class="field"><label for="b_pilot">Pilot do</label><input id="b_pilot" name="pilot" type="date" value="${esc(f.pilot_until ?? '')}"></div>
           </div>
-          <div class="field"><label for="b_note">Poznámka pre teba</label><textarea id="b_note" name="note" rows="3" placeholder="napr. pilot 3 mesiace za 75 €, potom 149 €">${esc(f.admin_note ?? '')}</textarea></div>
+          <div class="field"><label for="b_note">Poznámka pre teba</label><textarea id="b_note" name="note" rows="3" placeholder="napr. pilot 3 mesiace za 65 €, potom 129 €">${esc(f.admin_note ?? '')}</textarea></div>
           <button class="btn primary" type="submit">Uložiť</button>
           <p class="muted" style="margin:0;font-size:14px">Do tvojho príjmu sa rátajú firmy v stave „Platí“ a „Pilot“.</p>
         </form>
@@ -630,7 +630,7 @@ function renderFirm(f) {
           <div><span>Telefón</span>${f.phone ? `<a href="tel:${esc(f.phone)}">${esc(f.phone)}</a>` : '–'}</div>
           <div><span>E-mail</span>${f.email ? `<a href="mailto:${esc(f.email)}">${esc(f.email)}</a>` : '–'}</div>
           <div><span>Adresa</span>${esc(f.address || '–')}</div>
-          <div><span>Ľudia v appke</span>${num(f.staff)}${(f.app_plan || f.plan) === 'profi' && f.staff > 5 ? ` – ${f.staff - 5} nad 5 v Profi, pripočítaj ${(f.staff - 5) * 15} € mesačne` : ''}</div>
+          <div><span>Ľudia v appke</span>${num(f.staff)}${(f.app_plan || f.plan) === 'profi' && f.staff > 5 ? ` – ${f.staff - 5} nad 5 v Profi, pripočítaj ${(f.staff - 5) * 10} € mesačne` : ''}</div>
           <div><span>V systéme od</span>${new Date(f.created_at).toLocaleDateString('sk-SK')}</div>
         </div>
         <div class="links">
@@ -654,7 +654,7 @@ function renderFirm(f) {
   const showSum = () => {
     const p = PLANS[$('#b_plan').value]; const a = $('#b_plan').value === 'profi' ? addonSum() : 0;
     $('#b_addons').hidden = $('#b_plan').value !== 'profi';
-    $('#b_sum').textContent = p && p.fee != null && a ? `Profi ${p.fee} € + doplnky ${a} € = ${p.fee + a} € mesačne${p.fee + a >= 279 ? ' – to už je drahšie ako Premium (279 €)' : ''}` : '';
+    $('#b_sum').textContent = p && p.fee != null && a ? `Profi ${p.fee} € + doplnky ${a} € = ${p.fee + a} € mesačne${p.fee + a >= 249 ? ' – to už je drahšie ako Premium (279 €)' : ''}` : '';
   };
   showSum();
   let prevSum = addonSum();

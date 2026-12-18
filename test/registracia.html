@@ -97,7 +97,7 @@ input.t:focus,select:focus{border-color:var(--cobalt)}
         <legend>Balík</legend>
         <div class="plans">
           <label class="opt"><input type="radio" name="plan" value="free" checked><b>Mini zadarmo</b><span class="pr">0 € <small>navždy</small></span><span class="d">do 30 online rezervácií mesačne</span></label>
-          <label class="opt"><input type="radio" name="plan" value="mini"><b>Mini</b><span class="pr">9 € <small>/ mesiac</small></span><span class="d">bez limitu rezervácií, bez DPH</span></label>
+          <label class="opt" id="optMini"><input type="radio" name="plan" value="mini"><b>Mini</b><span class="pr">9 € <small>/ mesiac</small></span><span class="d" id="miniNote">bez limitu rezervácií, bez DPH</span></label>
         </div>
       </fieldset>
 
@@ -144,7 +144,10 @@ const SUPABASE_KEY = 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4';
 const $ = s => document.querySelector(s);
 const f = $('#reg'), msg = $('#msg'), go = $('#go');
 const q = new URLSearchParams(location.search);
-if (q.get('plan') === 'mini') f.elements.plan.value = 'mini';
+// Mini za 9 € spustíme od januára 2027 (po založení firmy); v testovacej verzii sa dá vyskúšať
+const PAID_OK = SUPABASE_URL.includes('dwthyhgwpcqrsyrshini');
+if (!PAID_OK) { const o = $('#optMini'); o.querySelector('input').disabled = true; o.style.opacity = '.55'; o.style.cursor = 'default'; $('#miniNote').textContent = 'od januára 2027 – zatiaľ začnite zadarmo'; }
+if (q.get('plan') === 'mini' && PAID_OK) f.elements.plan.value = 'mini';
 const syncType = () => { const other = f.elements.type.value === 'other'; $('#otherNote').hidden = !other; go.disabled = other; };
 f.querySelectorAll('input[name=type]').forEach(i => i.addEventListener('change', syncType)); syncType();
 

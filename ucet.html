@@ -220,7 +220,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   .loy .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{width:0}}
 }
 </style>
-<meta name="lp-version" content="202612171017">
+<meta name="lp-version" content="202612181301">
 <script src="net.js"></script>
 <script src="update.js" defer></script>
 </head>
@@ -276,7 +276,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   const chatUrl = (extra = {}) => 'chat.html?' + new URLSearchParams({ b: D.business.id, ...(D.customer.name ? { n: D.customer.name } : {}), ...(D.customer.phone ? { p: D.customer.phone } : {}), ...extra });
   const avatar = (name, photo, color) => `<span class="av" style="background:${esc(color || '#555')}">${photo ? `<img src="${esc(photo)}" alt="">` : esc(initials(name))}</span>`;
   const L = () => D.loyalty;
-  const isStart = () => D && D.business.plan === 'start';
+  const isStart = () => D && ['free', 'mini', 'start'].includes(D.business.plan);
   const KIND = { before: 'Pred', after: 'Po' };
   const DAY_IN = ['', 'v pondelok', 'v utorok', 'v stredu', 'vo štvrtok', 'v piatok', 'v sobotu', 'v nedeľu'];
   const todayDow = () => { const d = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', weekday: 'short' }).format(new Date()); return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(d) + 1; };
@@ -642,6 +642,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     const y = window.scrollY;
     try {
       const r = await call({ action: 'get' });
+      if (!r.error && r.business && ['free', 'mini'].includes(r.business.plan)) return fail('Účet zákazníka tu nie je', 'Tento podnik má len online rezervácie. Termín si zarezervujete alebo zrušíte v rezervačnom chate.');
       if (r.error === 'auth') { try { if (bizHint && saved[bizHint] === token) { delete saved[bizHint]; localStorage.setItem('lp-accounts', JSON.stringify(saved)); } } catch (e) {} return fail('Odkaz už neplatí', bizHint ? 'Prihláste sa kódom, ktorý vám pošleme na e-mail.' : 'Popros firmu o nový odkaz na svoj účet.'); }
       D = r;
       try { saved[D.business.id] = token; localStorage.setItem('lp-accounts', JSON.stringify(saved)); } catch (e) {}

@@ -65,7 +65,7 @@ const AZGARD = {
 };
 // =======================================================
 
-const PLANS = { start: { name: 'Štart', fee: 69, setup: 199 }, profi: { name: 'Profi', fee: 149, setup: 349 }, premium: { name: 'Premium', fee: 279, setup: 690 } };
+const PLANS = { free: { name: 'Mini zadarmo', fee: 0, setup: 0 }, mini: { name: 'Mini', fee: 9, setup: 0 }, start: { name: 'Štart', fee: 59, setup: 79 }, profi: { name: 'Profi', fee: 129, setup: 149 }, premium: { name: 'Premium', fee: 249, setup: 290 } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const v = (x, w) => x ? `<span class="f">${esc(x)}</span>` : `<span class="blank" style="min-width:${w || 120}pt">&nbsp;</span>`;
 const d = x => x ? new Date(x).toLocaleDateString('sk-SK') : '';
@@ -164,11 +164,11 @@ function render(f) {
   <h3>Balíky a cenník (bez DPH)</h3>
   <table>
     <tr><th>Balík</th><th>Nastavenie</th><th>Mesačne</th><th>Ľudia v appke</th><th>Hlavné funkcie</th></tr>
-    <tr><td>Štart</td><td>199 €</td><td>69 €</td><td>1</td><td>AI asistent, rezervácie, appka majiteľa, upozornenia, QR plagát, bublina na web</td></tr>
-    <tr><td>Profi</td><td>349 €</td><td>149 €</td><td>do 5 (ďalší 15 € mesačne)</td><td>Štart + appky pre tím, appka zákazníka vo farbách firmy, vernostný program, mesačný prehľad</td></tr>
-    <tr><td>Premium</td><td>690 €</td><td>279 €</td><td>bez obmedzenia</td><td>Profi + všetky doplnky (Google recenzie, „Chýbaš nám“, last-minute ponuky, report v peniazoch, mesačné doladenie); SMS, kampane a vlastnú adresu dostane Klient bez príplatku, keď budú hotové</td></tr>
+    <tr><td>Štart</td><td>79 €</td><td>59 €</td><td>1</td><td>AI asistent, rezervácie, appka majiteľa, upozornenia, QR plagát, bublina na web</td></tr>
+    <tr><td>Profi</td><td>149 €</td><td>129 €</td><td>do 5 (ďalší 10 € mesačne)</td><td>Štart + appky pre tím, appka zákazníka vo farbách firmy, vernostný program, mesačný prehľad</td></tr>
+    <tr><td>Premium</td><td>290 €</td><td>249 €</td><td>bez obmedzenia</td><td>Profi + všetky doplnky (Google recenzie, „Chýbaš nám“, last-minute ponuky, report v peniazoch, mesačné doladenie); SMS, kampane a vlastnú adresu dostane Klient bez príplatku, keď budú hotové</td></tr>
   </table>
-  <p>Vernostný program k balíku Štart: 29 € mesačne. Pri ročnej platbe sú 2 mesiace zadarmo. Pilotné firmy: nastavenie zadarmo a prvé 3 mesiace za polovicu.</p>
+  <p>Vernostný program k balíku Štart: 25 € mesačne. Pri ročnej platbe sú 2 mesiace zadarmo a jednorazové nastavenie zadarmo. Pilotné firmy: nastavenie zadarmo a prvé 3 mesiace za polovicu.</p>
   <p>Doplnky k balíku Profi (mesačne): Google recenzie po návšteve 19 €, „Chýbaš nám“ 29 €, last-minute ponuky 19 €, report v peniazoch 15 €, mesačné doladenie 49 €. Doplnok Poskytovateľ zapne do 2 pracovných dní od žiadosti Klienta (e-mailom, telefonicky alebo tlačidlom v aplikácii) a účtuje sa od začiatku nasledujúceho mesiaca. Zrušiť sa dá k začiatku ďalšieho mesiaca. Premium obsahuje všetky doplnky.</p>
   <h3>Povinnosti Klienta</h3>
   <ol>

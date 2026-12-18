@@ -88,7 +88,7 @@ const SPLATNOST_DNI = 14;
 // ==============================================================================
 
 const TEST = location.pathname.includes('/test/');
-const PLANS = { start: { name: 'Štart', fee: 69, setup: 199 }, profi: { name: 'Profi', fee: 149, setup: 349 }, premium: { name: 'Premium', fee: 279, setup: 690 } };
+const PLANS = { free: { name: 'Mini zadarmo', fee: 0, setup: 0 }, mini: { name: 'Mini', fee: 9, setup: 0 }, start: { name: 'Štart', fee: 59, setup: 79 }, profi: { name: 'Profi', fee: 129, setup: 149 }, premium: { name: 'Premium', fee: 249, setup: 290 } };
 const ADDONS = { reviews: ['Google recenzie', 19], winback: ['„Chýbaš nám“', 29], lastminute: ['Last-minute ponuky', 19], report: ['Report v peniazoch', 15], tuning: ['Mesačné doladenie', 49] };
 const MES = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -124,10 +124,13 @@ function buildItems(f, period, yearly) {
     out.push({ desc: `${what} – ročná platba ${period}`, qty: 12, price: fee });
     out.push({ desc: 'Zľava za ročnú platbu (2 mesiace zadarmo)', qty: 2, price: -fee });
   } else out.push({ desc: `${what} – ${period}`, qty: 1, price: fee });
-  if (f.plan === 'profi' && f.staff > 5) out.push({ desc: `Ďalší ľudia v appke nad 5 v balíku Profi – ${period}`, qty: (f.staff - 5) * (yearly ? 12 : 1), price: 15 });
+  if (f.plan === 'profi' && f.staff > 5) out.push({ desc: `Ďalší ľudia v appke nad 5 v balíku Profi – ${period}`, qty: (f.staff - 5) * (yearly ? 12 : 1), price: 10 });
   if (!f.invoices && !pilot) {
     const setup = Number(f.setup_fee ?? plan.setup);
-    if (setup > 0) out.push({ desc: 'Jednorazové nastavenie LeadPilot', qty: 1, price: setup });
+    if (setup > 0) {
+      out.push({ desc: 'Jednorazové nastavenie LeadPilot', qty: 1, price: setup });
+      if (yearly) out.push({ desc: 'Nastavenie zadarmo pri ročnej platbe', qty: 1, price: -setup });
+    }
   }
   return out;
 }
