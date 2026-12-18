@@ -85,6 +85,7 @@ h1 em{font-style:italic;color:var(--acc)}
     const ty = /tyk/i.test(info.tone || '');
     const T = (a, b) => (ty ? a : b);
     const barber = info.business_type === 'barbershop';
+    const mini = ['free', 'mini'].includes(info.plan); // Mini nemá appku zákazníka ani body
     const logo = info.logo_url ? `<img src="${esc(info.logo_url)}" alt="">` : esc(initials(info.name).slice(0, 1));
     const code = qr();
     const head = barber ? `${T('Rezervuj si', 'Rezervujte si')} <em>strih</em> 24/7` : `${T('Objednaj', 'Objednajte')} <em>auto</em> 24/7`;
@@ -94,14 +95,14 @@ h1 em{font-style:italic;color:var(--acc)}
         <div class="logo">${logo}</div>
         <div class="name">${esc(info.name)}</div>
         <h1>${head}</h1>
-        <div class="lead">${T('Naskenuj kód mobilom – vyber si termín a daj si našu appku na plochu. Bez volania, bez registrácie.', 'Naskenujte kód mobilom – vyberte si termín a dajte si našu appku na plochu. Bez volania, bez registrácie.')}</div>
+        <div class="lead">${mini ? T('Naskenuj kód mobilom a vyber si termín. Bez volania, bez registrácie.', 'Naskenujte kód mobilom a vyberte si termín. Bez volania, bez registrácie.') : T('Naskenuj kód mobilom – vyber si termín a daj si našu appku na plochu. Bez volania, bez registrácie.', 'Naskenujte kód mobilom – vyberte si termín a dajte si našu appku na plochu. Bez volania, bez registrácie.')}</div>
         <div class="qrbox">${code}<div class="tag">📱 ${T('Naskenuj ma', 'Naskenujte ma')}</div></div>
         <div class="how">
           <div><b>1</b>${T('Namier foťák na kód', 'Namierte foťák na kód')}</div>
           <div><b>2</b>${T('Vyber si termín', 'Vyberte si termín')}</div>
-          <div><b>3</b>${T('Daj si appku na plochu', 'Dajte si appku na plochu')}</div>
+          <div><b>3</b>${mini ? T('Príde ti potvrdenie', 'Príde vám potvrdenie') : T('Daj si appku na plochu', 'Dajte si appku na plochu')}</div>
         </div>
-        <div class="perks"><span>🗓️ ${T('voľné termíny hneď', 'voľné termíny hneď')}</span><span>${barber ? '✂️ fotky tvojich strihov' : '🚗 fotky auta pred a po'}</span><span>🎁 body a odmeny</span><span>🔔 upozornenia na termín a akcie</span></div>
+        ${mini ? '' : `<div class="perks"><span>🗓️ ${T('voľné termíny hneď', 'voľné termíny hneď')}</span><span>${barber ? '✂️ fotky tvojich strihov' : '🚗 fotky auta pred a po'}</span><span>🎁 body a odmeny</span><span>🔔 upozornenia na termín a akcie</span></div>`}
         <div class="foot">${esc(info.address || '')}${info.phone ? ' · ' + esc(info.phone) : ''}</div>
       </section>
       <section class="page sheet">

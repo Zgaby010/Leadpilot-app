@@ -150,7 +150,7 @@ label.check input{width:22px;height:22px;accent-color:var(--acc)}
 .net[hidden]{display:none}.net button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}
 .net.ok{background:#1f7a4d}
 </style>
-<meta name="lp-version" content="t20261218124652">
+<meta name="lp-version" content="t20261218125720">
 <script src="update.js" defer></script>
 </head>
 <body>
@@ -415,7 +415,7 @@ function pragueDate(dayKeyStr, minutes) {
   return new Date(utc - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - utc));
 }
 const addDays = (k, n) => dayKey(new Date(k + 'T12:00:00Z').getTime() + n * 864e5);
-const voucherCard = () => `<form class="card vform" data-form="voucher"><label>🎟️ Kupón zákazníka – zadaj kód z jeho appky<div class="bar2" style="margin:0"><input name="code" required maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="napr. VAN6CH" style="flex:1;text-transform:uppercase;letter-spacing:.15em"><button class="btn acc">Uplatniť</button></div></label></form>`;
+const voucherCard = () => isMini() ? '' : `<form class="card vform" data-form="voucher"><label>🎟️ Kupón zákazníka – zadaj kód z jeho appky<div class="bar2" style="margin:0"><input name="code" required maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="napr. VAN6CH" style="flex:1;text-transform:uppercase;letter-spacing:.15em"><button class="btn acc">Uplatniť</button></div></label></form>`;
 const actionBar = () => `<div class="bar2 topacts"><button class="btn acc" data-act="new-booking">+ Nová rezervácia</button>${isFree() ? '' : '<button class="btn" data-act="new-block">🚫 Blokovať čas</button>'}</div>`;
 const STATUS = { completed: ['hotovo', 'ok'], no_show: ['neprišiel', 'bad'], cancelled: ['zrušená', 'bad'], pending: ['čaká na potvrdenie', 'warn'], confirmed: ['', ''] };
 
@@ -613,10 +613,10 @@ function viewZakaznici() {
       <h2>${esc(c.name || 'Zákazník')}</h2>
       <div class="note">${tel ? `<a href="${esc(telHref(tel))}">📞 ${esc(tel)}</a>` : 'telefón nevieme'}</div>
       ${(() => { const full = (st.customers || []).find(x => x.id === st.cust) || c; return `<form class="card" data-form="note" data-id="${st.cust}" style="margin-top:12px"><label>📝 Poznámka (vidíš len ty a tím)<textarea name="notes" rows="2" placeholder="napr. fade 2 mm, kávu bez cukru">${esc(full.notes || '')}</textarea></label><button class="btn sm acc">Uložiť poznámku</button></form>
-      <form class="card bar2" data-form="bday" data-id="${st.cust}" style="align-items:end"><label style="flex:1">🎂 Narodeniny (body na narodeniny)<input name="birthday" type="date" value="${esc(full.birthday || '')}"></label><button class="btn sm">Uložiť</button></form>
+      ${isMini() ? '' : `<form class="card bar2" data-form="bday" data-id="${st.cust}" style="align-items:end"><label style="flex:1">🎂 Narodeniny (body na narodeniny)<input name="birthday" type="date" value="${esc(full.birthday || '')}"></label><button class="btn sm">Uložiť</button></form>`}
       <form class="card bar2" data-form="cemail" data-id="${st.cust}" style="align-items:end"><label style="flex:1">✉️ E-mail (potvrdenia a pripomienky)<input name="email" type="email" inputmode="email" value="${esc(full.email || '')}" placeholder="nepovinné"></label><button class="btn sm">Uložiť</button></form>
       <div class="bar2" style="margin-top:10px"><button class="btn sm acc" data-act="portal" data-id="${st.cust}">📲 Účet zákazníka – poslať odkaz</button></div>
-      ${st.custLoy ? `<div class="card"><b>🎁 ${st.custLoy.balance} ${st.custLoy.balance === 1 ? 'bod' : st.custLoy.balance >= 2 && st.custLoy.balance <= 4 ? 'body' : 'bodov'}</b><div class="note">získal ${st.custLoy.earned} · minul ${st.custLoy.spent}${st.custLoy.referrals ? ' · priviedol kamarátov: ' + st.custLoy.referrals : ''}</div>
+      ${st.custLoy && !isMini() ? `<div class="card"><b>🎁 ${st.custLoy.balance} ${st.custLoy.balance === 1 ? 'bod' : st.custLoy.balance >= 2 && st.custLoy.balance <= 4 ? 'body' : 'bodov'}</b><div class="note">získal ${st.custLoy.earned} · minul ${st.custLoy.spent}${st.custLoy.referrals ? ' · priviedol kamarátov: ' + st.custLoy.referrals : ''}</div>
         ${(st.custLoy.vouchers || []).map(v => `<div class="bar2" style="align-items:center;margin:0"><span>🎟️ ${esc(v.name)} · <b style="letter-spacing:.12em">${esc(v.code)}</b></span><button class="btn sm acc" data-act="use-voucher" data-code="${esc(v.code)}">Uplatniť</button></div>`).join('')}
         ${isOwner() ? `<form data-form="points" data-id="${st.cust}" class="bar2" style="margin:0;align-items:end"><label style="flex:1">Pridať / ubrať body<input name="points" type="number" step="1" required placeholder="20"></label><label style="flex:2">Dôvod<input name="reason" placeholder="napr. narodeniny"></label><button class="btn sm">Uložiť</button></form>` : ''}</div>` : ''}
       ${isOwner() ? (full.blocked ? `<div class="card"><b>🚫 Zákazník je zablokovaný</b><div class="note">Z jeho čísla sa nedá rezervovať online.</div><button class="btn sm" data-act="unblock-cust" data-id="${st.cust}">Odblokovať</button></div>`
@@ -690,8 +690,8 @@ function viewFirma() {
   const chatUrlFree = base + 'chat.html?b=' + st.biz.id;
   if (isFree()) return demoBox + planBox + `<h2>🔗 Odkaz na rezervácie</h2><div class="card"><div class="note">Dajte ho do Instagramu, Google profilu alebo pošlite zákazníkom.</div><div class="bar2" style="margin-top:8px"><button class="btn sm acc" type="button" data-act="copy-link" data-url="${esc(chatUrlFree)}">Kopírovať odkaz</button><a class="btn sm" href="${esc(chatUrlFree)}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Otvoriť</a></div></div>
   <h2>🖨️ QR plagát a bublina na web</h2>` + locked('🔒', 'QR plagát a rezervačná bublina', 'Plagát a nálepky s QR kódom na tlač a tlačidlo „Rezervovať“ priamo na vašom webe.', 'mini') + viewFirmaRest();
-  return demoBox + planBox + `<h2>📲 Appka pre vašich zákazníkov</h2><div class="card">
-    <div class="note">Zákazník naskenuje QR kód (plagát, nálepka na zrkadle) → zarezervuje si termín → dá si vašu appku na plochu. Odvtedy má termíny, históriu, fotky, body a upozornenia v mobile.</div>
+  return demoBox + planBox + `<h2>📲 ${isMini() ? 'QR kód a odkaz na rezervácie' : 'Appka pre vašich zákazníkov'}</h2><div class="card">
+    <div class="note">${isMini() ? 'Zákazník naskenuje QR kód (plagát, nálepka na zrkadle) a hneď si zarezervuje termín.' : 'Zákazník naskenuje QR kód (plagát, nálepka na zrkadle) → zarezervuje si termín → dá si vašu appku na plochu. Odvtedy má termíny, históriu, fotky, body a upozornenia v mobile.'}</div>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px">
       ${qrImg ? `<img src="${qrImg}" alt="QR kód appky" style="width:132px;height:132px;border-radius:12px;background:#fff;padding:6px">` : ''}
       <div style="display:grid;gap:8px;flex:1;min-width:180px">
@@ -895,7 +895,7 @@ function render() {
 
 async function openCustomer(id) {
   st.cust = id; st.msgs = null; st.custLoy = null; render(); window.scrollTo(0, 0);
-  sb.rpc('lp_customer_loyalty', { p_customer: id }).then(({ data: l }) => { if (st.cust === id && l) { st.custLoy = l; render(); } });
+  if (!isMini()) sb.rpc('lp_customer_loyalty', { p_customer: id }).then(({ data: l }) => { if (st.cust === id && l) { st.custLoy = l; render(); } });
   const { data, error } = await sb.from('messages').select('role,content,created_at').eq('customer_id', id).order('created_at', { ascending: true }).limit(80);
   st.msgs = error ? [] : data; render();
 }
