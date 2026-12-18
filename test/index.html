@@ -150,7 +150,7 @@ label.check input{width:22px;height:22px;accent-color:var(--acc)}
 .net[hidden]{display:none}.net button{background:#fff;color:#b42318;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer}
 .net.ok{background:#1f7a4d}
 </style>
-<meta name="lp-version" content="t20261217105054">
+<meta name="lp-version" content="t20261218124652">
 <script src="update.js" defer></script>
 </head>
 <body>
@@ -239,10 +239,11 @@ const telHref = p => 'tel:' + String(p || '').replace(/[^\d+]/g, '');
 
 const st = { me: null, biz: null, staff: [], services: [], bookings: [], tab: 'dnes', day: dayKey(Date.now()), filter: 'all', period: 'week', cust: null, msgs: null, confirm: null, busy: false };
 const isOwner = () => st.me?.role === 'owner';
-// balíky: free < mini < start < profi < premium (Mini = bez AI, free = do 50 online rezervácií mesačne)
+// balíky: free < mini < start < profi < premium (Mini = bez AI, free = do 30 online rezervácií mesačne, bez zákazníkov, štatistík, QR, bubliny a pripomienok)
 const PLANS = { free: 'Mini zadarmo', mini: 'Mini', start: 'Štart', profi: 'Profi', premium: 'Premium' };
 const ORDER = ['free', 'mini', 'start', 'profi', 'premium'];
 const isMini = () => ['free', 'mini'].includes(planKey());
+const isFree = () => planKey() === 'free';
 const planKey = () => st.bizFull?.plan || st.biz?.plan || 'profi';
 const atLeast = p => ORDER.indexOf(planKey()) >= ORDER.indexOf(p);
 const ADDONS = { reviews: ['⭐', 'Google recenzie po návšteve', 19], winback: ['👋', '„Chýbaš nám“', 29], lastminute: ['⚡', 'Last-minute ponuky', 19], report: ['💰', 'Report v peniazoch', 15], tuning: ['🛠️', 'Mesačné doladenie s nami', 49] };
@@ -415,7 +416,7 @@ function pragueDate(dayKeyStr, minutes) {
 }
 const addDays = (k, n) => dayKey(new Date(k + 'T12:00:00Z').getTime() + n * 864e5);
 const voucherCard = () => `<form class="card vform" data-form="voucher"><label>🎟️ Kupón zákazníka – zadaj kód z jeho appky<div class="bar2" style="margin:0"><input name="code" required maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="napr. VAN6CH" style="flex:1;text-transform:uppercase;letter-spacing:.15em"><button class="btn acc">Uplatniť</button></div></label></form>`;
-const actionBar = () => `<div class="bar2 topacts"><button class="btn acc" data-act="new-booking">+ Nová rezervácia</button><button class="btn" data-act="new-block">🚫 Blokovať čas</button></div>`;
+const actionBar = () => `<div class="bar2 topacts"><button class="btn acc" data-act="new-booking">+ Nová rezervácia</button>${isFree() ? '' : '<button class="btn" data-act="new-block">🚫 Blokovať čas</button>'}</div>`;
 const STATUS = { completed: ['hotovo', 'ok'], no_show: ['neprišiel', 'bad'], cancelled: ['zrušená', 'bad'], pending: ['čaká na potvrdenie', 'warn'], confirmed: ['', ''] };
 
 function bookingRow(b, showBarber) {
@@ -673,8 +674,8 @@ function viewFirma() {
   try { if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(appUrl); q.make(); qrImg = q.createDataURL(5, 2); } } catch (e) {}
   const demoBox = b.is_demo ? `<h2>Demo</h2><div class="card"><div class="note">Toto je ukážková firma. Vymyslené rezervácie sa obnovujú samé každú noc okolo dnešného dňa. Pred stretnutím ich môžeš obnoviť aj ručne.</div><button class="btn acc" data-act="demo-refresh">Obnoviť demo dáta</button></div>` : '';
   const PL = planKey();
-  const INC = { free: ['Rezervácia klikaním 24/7 (bez AI)', 'Kalendár, zákazníci a štatistiky', 'Potvrdenia a pripomienky e-mailom', '1 človek v appke', 'Do 50 online rezervácií mesačne'],
-    mini: ['Rezervácia klikaním 24/7 (bez AI)', 'Kalendár, zákazníci a štatistiky', 'Potvrdenia a pripomienky e-mailom', '1 človek v appke', 'Neobmedzene rezervácií'],
+  const INC = { free: ['Rezervačná stránka, rezervácia klikaním 24/7 (bez AI)', 'Kalendár a rezervácie v mobile', 'Potvrdenie rezervácie e-mailom', '1 človek v appke', 'Do 30 online rezervácií mesačne'],
+    mini: ['Rezervácia klikaním 24/7 (bez AI)', 'Kalendár, zákazníci a štatistiky', 'Potvrdenia a pripomienky e-mailom', 'QR plagát a bublina na web', 'Čakací zoznam, blokovanie času, opakované termíny', '1 človek v appke, bez limitu rezervácií'],
     start: ['AI asistent a rezervácie 24/7', 'Kalendár, zákazníci a štatistiky', 'Pripomienky deň vopred', '1 človek v appke'],
     profi: ['Všetko zo Štartu', 'Do 5 ľudí, každý s vlastnou appkou', 'Appka pre zákazníkov vo vašich farbách', 'Vernostný program, akcie, fotky pred a po', 'Mesačný prehľad tržieb'],
     premium: ['Všetko z Profi, ľudia bez obmedzenia', 'Všetkých 5 Premium funkcií', 'SMS, kampane a vlastnú adresu dostanete, keď budú hotové'] };
@@ -682,10 +683,13 @@ function viewFirma() {
   const planBox = `<h2>Váš balík</h2><div class="card"><b style="display:flex;gap:10px;align-items:center">LeadPilot <span class="plantag">${PLANS[PL]}</span></b>
     <ul class="note" style="margin:8px 0 0;padding-left:18px">${INC[PL].map(x => `<li>${esc(x)}</li>`).join('')}${owned.map(a => `<li><b>+ ${ADDONS[a][0]} ${esc(ADDONS[a][1])}</b></li>`).join('')}</ul>
     ${PL === 'profi' ? `<div class="note" style="margin-top:8px">${owned.length < 5 ? 'Ďalšie Premium funkcie si zapnete jednotlivo v sekcii 🚀 Premium funkcie nižšie.' : ''}${owned.length >= 3 ? ' Pri toľkých doplnkoch sa vám môže viac oplatiť celé Premium – ozvite sa, prepočítame to.' : ''}</div>` : ''}
-    ${PL === 'free' ? `<div class="note" style="margin-top:8px">Online rezervácie tento mesiac: <b>${onlineThisMonth()} z 50</b>. Keď ich minie, zákazníci uvidia „zavolajte nám“.</div>` + reqBtn('plan', 'mini', 'Chcem Mini bez limitu za 9 € mesačne') : ''}
+    ${PL === 'free' ? `<div class="note" style="margin-top:8px">Online rezervácie tento mesiac: <b>${onlineThisMonth()} z 30</b>. Keď ich minie, zákazníci uvidia „zavolajte nám“.</div>` + reqBtn('plan', 'mini', 'Chcem Mini bez limitu za 9 € mesačne') : ''}
     ${isMini() ? reqBtn('plan', 'start', 'Chcem Štart s AI recepciou (59 €)') : ''}
     ${PL === 'start' ? reqBtn('plan', 'profi', 'Chcem Profi') : PL === 'profi' ? reqBtn('plan', 'premium', 'Chcem celé Premium') : ''}
     <div class="note" style="margin-top:8px">Doplnok zapneme do 2 pracovných dní a platíte ho od ďalšieho mesiaca. Otázky: +421 915 801 717.</div></div>`;
+  const chatUrlFree = base + 'chat.html?b=' + st.biz.id;
+  if (isFree()) return demoBox + planBox + `<h2>🔗 Odkaz na rezervácie</h2><div class="card"><div class="note">Dajte ho do Instagramu, Google profilu alebo pošlite zákazníkom.</div><div class="bar2" style="margin-top:8px"><button class="btn sm acc" type="button" data-act="copy-link" data-url="${esc(chatUrlFree)}">Kopírovať odkaz</button><a class="btn sm" href="${esc(chatUrlFree)}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Otvoriť</a></div></div>
+  <h2>🖨️ QR plagát a bublina na web</h2>` + locked('🔒', 'QR plagát a rezervačná bublina', 'Plagát a nálepky s QR kódom na tlač a tlačidlo „Rezervovať“ priamo na vašom webe.', 'mini') + viewFirmaRest();
   return demoBox + planBox + `<h2>📲 Appka pre vašich zákazníkov</h2><div class="card">
     <div class="note">Zákazník naskenuje QR kód (plagát, nálepka na zrkadle) → zarezervuje si termín → dá si vašu appku na plochu. Odvtedy má termíny, históriu, fotky, body a upozornenia v mobile.</div>
     <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px">
@@ -703,7 +707,11 @@ function viewFirma() {
       <button class="btn acc" type="button" data-act="copy-link" data-url="${esc(widgetCode)}">Kopírovať kód</button>
       <a class="btn" style="display:grid;place-items:center;text-decoration:none" href="${esc(base + 'web-demo.html?b=' + st.biz.id)}" target="_blank" rel="noopener">Ukážka na webe</a>
     </div></div>
-  <h2>Firma</h2>
+` + viewFirmaRest();
+}
+function viewFirmaRest() {
+  const b = st.bizFull || {};
+  return `<h2>Firma</h2>
   <form class="card" data-form="biz">
     <label>Názov<input name="name" value="${esc(b.name)}" required></label>
     <label>Adresa<input name="address" value="${esc(b.address)}"></label>
@@ -845,7 +853,7 @@ function viewForm() {
   const staffSel = isOwner() ? st.staff.filter(x => x.active) : st.staff.filter(x => x.id === st.me.id);
   const dflt = f.day || (st.tab === 'kalendar' ? st.day : dayKey(Date.now()));
   const nowM = Math.ceil((new Date().getHours() * 60 + new Date().getMinutes()) / 30) * 30, tm = `${String(Math.min(23, Math.floor(nowM / 60))).padStart(2, '0')}:${String(nowM % 60).padStart(2, '0')}`;
-  const repeat = `<div class="two"><label>Opakovať<select name="repeat"><option value="0">Nie</option><option value="7">Každý týždeň</option><option value="14">Každé 2 týždne</option><option value="28">Každé 4 týždne</option></select></label>
+  const repeat = isFree() ? '' : `<div class="two"><label>Opakovať<select name="repeat"><option value="0">Nie</option><option value="7">Každý týždeň</option><option value="14">Každé 2 týždne</option><option value="28">Každé 4 týždne</option></select></label>
       <label>Koľkokrát<input name="times" type="number" min="2" max="26" value="4"></label></div>`;
   if (f.type === 'booking') return `<div style="margin-top:14px"><button class="btn sm" data-act="form-cancel">← Späť</button></div><h2>Nová rezervácia</h2>
     <form class="card" data-form="booking">
@@ -878,6 +886,9 @@ function render() {
   dirty = false;
   renderTabs();
   if (st.form) { $('#view').innerHTML = viewForm(); return; }
+  // bezplatný Mini: zákazníci a štatistiky sú zamknuté (sú v Mini za 9 €)
+  if (isFree() && st.tab === 'zakaznici') { $('#view').innerHTML = '<h2>Zákazníci</h2>' + locked('🔒', 'Zákazníci', 'Zoznam zákazníkov s poznámkami, históriou návštev, kontaktmi a blokovaním. Pri každom uvidíte, kedy prišiel naposledy a koľko utratil.', 'mini'); return; }
+  if (isFree() && st.tab === 'trzba') { $('#view').innerHTML = '<h2>Tržba a štatistiky</h2>' + locked('🔒', 'Tržba a štatistiky', 'Tržba za deň, týždeň a mesiac, najčastejšie služby, noví zákazníci, koľko ľudí neprišlo a kedy máte najviac práce.', 'mini'); return; }
   const v = { dnes: viewDnes, kalendar: viewKalendar, trzba: viewTrzba, zakaznici: viewZakaznici, tim: viewTim, firma: viewFirma }[st.tab] || viewDnes;
   $('#view').innerHTML = v();
 }

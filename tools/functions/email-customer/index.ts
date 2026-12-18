@@ -104,6 +104,9 @@ Deno.serve(async (req) => {
     };
     const t = T[kind];
     if (!t) return new Response("unknown kind");
+    // balík Mini: bezplatný bez pripomienok, žiadny Mini bez účtu zákazníka
+    const mini = ["free", "mini"].includes(z?.plan || "");
+    if (kind === "reminder" && z?.plan === "free") { await sb.from("email_log").delete().eq("booking_id", b.id).eq("kind", key); return new Response("free: no reminder"); }
     if (kind === "review") {
       // recenzia: len Premium / doplnok, s odkazom na Google a len tým, čo nemajú appku (tí dostanú upozornenie do appky)
       if (!has(z?.plan || "", z?.addons, "reviews") || !z?.google_review_url) { await sb.from("email_log").delete().eq("booking_id", b.id).eq("kind", key); return new Response("no reviews"); }
@@ -127,11 +130,11 @@ Deno.serve(async (req) => {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ece7df;border-radius:14px;font-size:15px">
 ${rows.map(([k, v], i) => `<tr><td style="padding:11px 14px;color:#8a847b;width:110px;${i ? "border-top:1px solid #ece7df" : ""}">${esc(k)}</td><td style="padding:11px 14px;font-weight:600;${i ? "border-top:1px solid #ece7df" : ""}">${esc(v)}</td></tr>`).join("")}
 </table>
-<div style="margin-top:18px">${kind === "review" ? btn(z!.google_review_url, "⭐ Napísať recenziu", true) : active ? btn(ics, "Pridať do kalendára", true) + btn(manage, rest ? "Zmeniť alebo zrušiť" : "Moja rezervácia", false) : btn(rest ? `${ROOT}stol.html?b=${z!.id}` : manage, "Nová rezervácia", true)}${z?.phone ? btn("tel:" + z.phone.replace(/\s/g, ""), "Zavolať " + esc(z.phone), false) : ""}</div>
+<div style="margin-top:18px">${kind === "review" ? btn(z!.google_review_url, "⭐ Napísať recenziu", true) : active ? btn(ics, "Pridať do kalendára", true) + (mini ? "" : btn(manage, rest ? "Zmeniť alebo zrušiť" : "Moja rezervácia", false)) : btn(rest || mini ? `${ROOT}${rest ? "stol" : "chat"}.html?b=${z!.id}` : manage, "Nová rezervácia", true)}${z?.phone ? btn("tel:" + z.phone.replace(/\s/g, ""), "Zavolať " + esc(z.phone), false) : ""}</div>
 </td></tr>
 <tr><td style="padding:14px 24px 20px;color:#a39d94;font-size:12px;line-height:1.5;border-top:1px solid #f1ede6">Tento e-mail ste dostali, lebo ste si vytvorili rezerváciu v ${esc(name)}. Na e-mail môžete odpovedať – odpoveď príde priamo podniku.<br>Rezervácie cez LeadPilot · Azgard</td></tr>
 </table></td></tr></table></body></html>`;
-    const text = `${name}\n\n${t[1]}\n${t[2]}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${active ? `Pridať do kalendára: ${ics}\nVaša rezervácia: ${manage}` : ""}\n${z?.phone ? `Telefón: ${z.phone}\n` : ""}`;
+    const text = `${name}\n\n${t[1]}\n${t[2]}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${active ? `Pridať do kalendára: ${ics}${mini ? "" : `\nVaša rezervácia: ${manage}`}` : ""}\n${z?.phone ? `Telefón: ${z.phone}\n` : ""}`;
 
     try {
       await sendMail({ fromName: name, to, replyTo: z?.email || undefined, subject: t[0], content: kind === "review" ? `${name}\n\n${t[2]}\n\n${z!.google_review_url}` : text, html });

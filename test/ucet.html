@@ -220,7 +220,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   .loy .bar i{animation:grow .9s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{width:0}}
 }
 </style>
-<meta name="lp-version" content="t20261217105054">
+<meta name="lp-version" content="t20261218124652">
 <script src="net.js"></script>
 <script src="update.js" defer></script>
 </head>
@@ -642,6 +642,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     const y = window.scrollY;
     try {
       const r = await call({ action: 'get' });
+      if (!r.error && r.business && ['free', 'mini'].includes(r.business.plan)) return fail('Účet zákazníka tu nie je', 'Tento podnik má len online rezervácie. Termín si zarezervujete alebo zrušíte v rezervačnom chate.');
       if (r.error === 'auth') { try { if (bizHint && saved[bizHint] === token) { delete saved[bizHint]; localStorage.setItem('lp-accounts', JSON.stringify(saved)); } } catch (e) {} return fail('Odkaz už neplatí', bizHint ? 'Prihláste sa kódom, ktorý vám pošleme na e-mail.' : 'Popros firmu o nový odkaz na svoj účet.'); }
       D = r;
       try { saved[D.business.id] = token; localStorage.setItem('lp-accounts', JSON.stringify(saved)); } catch (e) {}

@@ -68,7 +68,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
   @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 }
 </style>
-<meta name="lp-version" content="t20261217105054">
+<meta name="lp-version" content="t20261218124652">
 <script src="net.js"></script>
 <script src="update.js" defer></script>
 </head>
@@ -190,6 +190,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset
     } catch (e) {}
     if (!info || !info.name) { $('#app').innerHTML = '<div class="hero"><h1>Nepodarilo sa načítať</h1><p class="sub">Skontroluj pripojenie a skús to znova.</p></div>'; return; }
     info.staff = info.staff || []; info.services = info.services || [];
+    // balík Mini nemá appku zákazníka – rovno rezervácia
+    if (['free', 'mini'].includes(info.plan)) { location.replace('chat.html?b=' + BIZ); return; }
     render();
   })();
 })();

@@ -334,13 +334,14 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
     }
     if (!slots.length) {
       await aiSay(`${dayText.charAt(0).toUpperCase() + dayText.slice(1)} je už ${store.pick.staff ? store.pick.staff + ' ' : ''}plne obsadený 😕 ${T('Vyber iný deň, alebo sa daj na čakací zoznam – keď sa niečo uvoľní, ozveme sa.', 'Vyberte iný deň, alebo sa dajte na čakací zoznam – keď sa niečo uvoľní, ozveme sa.')}`);
-      waitlistOffer(dayKey); stepDay(); return;
+      if (info.plan !== 'free') waitlistOffer(dayKey); stepDay(); return;
     }
     bubble('q', 'O koľkej?', false);
     const am = slots.filter(x => x < '12:00'), pm = slots.filter(x => x >= '12:00');
     const grp = (lbl, l) => l.length ? `<div class="tlabel">${lbl}</div>${l.map(x => `<button class="time" data-t="${x}">${x}</button>`).join('')}` : '';
     const el = block(grp('Doobeda', am) + grp('Poobede', pm) + `<button class="wl-link" type="button">${T('Nevyhovuje ti žiadny čas? Čakací zoznam →', 'Nevyhovuje vám žiadny čas? Čakací zoznam →')}</button>`, 'times');
-    el.querySelector('.wl-link').addEventListener('click', ev => { ev.stopPropagation(); if (!el.classList.contains('picked')) { el.classList.add('picked'); waitlistOffer(dayKey, true); } });
+    if (info.plan === 'free') el.querySelector('.wl-link').remove();
+    else el.querySelector('.wl-link').addEventListener('click', ev => { ev.stopPropagation(); if (!el.classList.contains('picked')) { el.classList.add('picked'); waitlistOffer(dayKey, true); } });
     el.addEventListener('click', async e => {
       const b = e.target.closest('.time'); if (!b || el.classList.contains('picked') || busy) return;
       lock(el, b);
@@ -446,7 +447,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 
   // odkaz na zákaznícky účet (len pre nového zákazníka – stálym ho pošle firma)
   async function accountLink() {
-    const slot = [...feed.querySelectorAll('.acc-slot')].pop(); if (!slot) return;
+    const slot = [...feed.querySelectorAll('.acc-slot')].pop(); if (!slot || noAI()) return;
     let tok = null;
     for (let i = 0; i < 3 && !tok; i++) {
       try {
