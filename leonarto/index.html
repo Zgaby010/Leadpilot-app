@@ -147,6 +147,8 @@ table.months th:first-child,table.months td:first-child{text-align:left}
 table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.t .pill,table.months .pill{padding:3px 7px}
 .set{display:grid;gap:14px}
+.wk p{margin:0 0 8px;font-size:16px;line-height:1.55}.wk p:last-child{margin:0}.wk .li{padding-left:1.1em;text-indent:-1.1em}
+.wka{margin-top:14px}.wka h3{font-family:var(--serif);font-size:22px;margin:0 0 6px}.wka li{list-style:none;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.wka ul{margin:0;padding:0}.wka .s{display:block;color:var(--muted);font-size:13.5px}
 .set .val{font-family:var(--serif);font-size:44px;font-weight:700;color:var(--gold-ink);line-height:1}
 input[type=range]{width:100%;accent-color:var(--gold-ink)}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14.5px;transition:.25s;z-index:50;pointer-events:none}
@@ -251,6 +253,13 @@ table.t td .s{white-space:normal}
         <p id="mgnote" style="font-size:15px;margin:8px 0 0"></p>
       </div>
       <button class="btn gold" id="mgsave">Uložiť maržu</button>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
+      <div>
+        <div style="font-weight:600">Upozornenia na mobil</div>
+        <p class="muted" style="margin:4px 0 10px;font-size:14.5px">Telefón sa ozve, keď niektorá krajina začne strácať peniaze, reklama sa zastaví alebo prudko stúpnu náklady. V pondelok ráno príde zhrnutie týždňa.</p>
+        <p id="pushst" style="font-size:15px;margin:0 0 10px"></p>
+        <button class="btn gold" id="pushbtn" type="button" style="width:100%">Zapnúť upozornenia</button>
+      </div>
       <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
       <form id="pwform" class="set" autocomplete="off">
         <div class="field"><label for="pw1">Nové heslo</label><input type="password" id="pw1" autocomplete="new-password" minlength="10" required></div>
@@ -395,7 +404,7 @@ async function load(manual) {
   }
   st.raw = data; index(data);
   try { const ag = await sb.rpc('ads_agency'); st.agency = ag.error ? null : ag.data; } catch (e) { st.agency = null; }
-  st.details = {}; st.shop = {};
+  st.details = {}; st.shop = {}; st.reports = null;
   render();
   if (manual) toast('Obnovené');
 }
@@ -450,6 +459,7 @@ function render() {
 
   $('#view').innerHTML = `
     ${hero}
+    <section class="blk" id="tyzden" hidden><h2>Zhrnutie týždňa</h2><p class="sub" id="wksub"></p><div class="fc wk" id="wk"></div><div id="wkalerts"></div></section>
     <section class="blk" id="shopblk" ${st.brand === 'all' || st.brand === 'leonarto' ? '' : 'hidden'}><h2>Skutočné tržby e-shopu Leonarto</h2><p class="sub">Priamo z Upgates, bez DPH, bez stornovaných objednávok</p><div id="shop"><div class="loading">Načítavam e-shop…</div></div></section>
     <section class="blk"><h2>Na čo si dať pozor</h2><p class="sub">Za posledných 14 dní, bez ohľadu na zvolené obdobie</p><div class="alerts" id="alerts"></div></section>
     <section class="blk"><h2>Odhad do konca mesiaca</h2><p class="sub">Podľa tempa posledných 7 dní</p><div class="fc" id="fc"></div></section>
@@ -463,7 +473,7 @@ function render() {
     <section class="blk"><h2>Krajiny a e-shopy</h2><p class="sub">Zoradené podľa toho, koľko do nich ide. Ťuknite pre detail.</p><div class="list" id="acclist">${list}</div></section>
     <footer class="foot"><span id="sync"></span><span>Hodnoty z Google Ads. Tržby sú tak, ako ich nameria Google.</span></footer>`;
 
-  renderAlerts(); renderInsights(rows, cur); renderSync(); renderForecast(); renderAgency(); renderShop(from, to); renderShopList(from, to);
+  renderAlerts(); renderInsights(rows, cur); renderSync(); renderForecast(); renderAgency(); renderShop(from, to); renderShopList(from, to); renderWeekly();
   drawChart($('#chart'), $('#tip'), ids, from, to);
 }
 
@@ -589,6 +599,68 @@ document.addEventListener('click', async e => {
   const { error } = await sb.rpc('ads_set_margin', { p_margin: m });
   if (error) { toast('Maržu sa nepodarilo uložiť'); b.disabled = false; return; }
   st.margin = m; render(); toast('Marža nastavená na ' + pct(m));
+});
+
+
+// ---------- týždenné zhrnutie ----------
+async function renderWeekly() {
+  const sec = $('#tyzden'); if (!sec) return;
+  if (!st.reports) { const r = await sb.rpc('ads_reports_list'); if (r.error) return; st.reports = r.data; }
+  if ($('#tyzden') !== sec) return;
+  const rep = (st.reports.reports || [])[0], al = (st.reports.alerts || []).filter(a => Date.now() - new Date(a.at) < 14 * 864e5);
+  if (!rep && !al.length) return;
+  sec.hidden = false;
+  if (rep) {
+    $('#wksub').textContent = `${dLong(rep.from)} – ${dLong(rep.to)}`;
+    $('#wk').innerHTML = rep.text.split('\n').filter(Boolean).map(t => `<p class="${/^[•\-]/.test(t) ? 'li' : ''}">${esc(t).replace(/^Odporúčam:/, '<b>Odporúčam:</b>')}</p>`).join('');
+  } else { $('#wk').hidden = true; $('#wksub').textContent = 'Prvé zhrnutie príde v pondelok ráno.'; }
+  $('#wkalerts').innerHTML = al.length ? `<div class="wka"><h3>Upozornenia za 14 dní</h3><ul>${al.map(a => `<li>${esc(a.title)}<span class="s">${new Date(a.at).toLocaleDateString('sk-SK', { day: 'numeric', month: 'numeric' })}, ${esc(a.body)}</span></li>`).join('')}</ul></div>` : '';
+  if (location.hash === '#tyzden') sec.scrollIntoView({ block: 'start' });
+}
+
+// ---------- upozornenia na mobil ----------
+const VAPID = 'BPqIUXY6Wu9zyFxa95Ufksc-FcNh164P1g1ddHhyXc97Mj1t5YRa1gYL6C8cvVHz1kxomvX0zv5J99rcceCdGoQ';
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let swReg = null;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).then(r => { swReg = r; }).catch(() => {});
+async function pushState() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return isIOS() && !isStandalone() ? 'ios-browser' : 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  const reg = swReg || await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  return sub ? 'on' : 'off';
+}
+async function paintPush() {
+  const s = await pushState().catch(() => 'unsupported'), b = $('#pushbtn'), t = $('#pushst');
+  const T = { on: ['✓ Upozornenia sú zapnuté na tomto telefóne.', 'Vypnúť upozornenia', false], off: ['', 'Zapnúť upozornenia', false],
+    'ios-browser': ['Na iPhone fungujú upozornenia len v appke pridanej na plochu. Otvorte Leonarto z ikony na ploche a zapnite ich tam.', 'Zapnúť upozornenia', true],
+    denied: ['Upozornenia sú v telefóne zakázané. Povoľte ich v nastaveniach telefónu (Upozornenia → Leonarto, prípadne v nastaveniach prehliadača pre túto stránku).', 'Zapnúť upozornenia', true],
+    unsupported: ['Tento prehliadač upozornenia nepodporuje. Na Samsungu použite Chrome, na iPhone appku z plochy.', 'Zapnúť upozornenia', true] }[s];
+  t.textContent = T[0]; b.textContent = T[1]; b.disabled = T[2]; b.dataset.state = s;
+  b.className = 'btn ' + (s === 'on' ? 'line' : 'gold'); b.style.width = '100%';
+}
+$('#pushbtn').addEventListener('click', async () => {
+  const b = $('#pushbtn'); b.disabled = true;
+  try {
+    const reg = swReg || await navigator.serviceWorker.ready;
+    if (b.dataset.state === 'on') {
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) { await sb.rpc('ads_push_unsubscribe', { p_endpoint: sub.endpoint }); await sub.unsubscribe(); }
+      toast('Upozornenia vypnuté');
+    } else {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') { await paintPush(); return; }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      const j = sub.toJSON();
+      const { error } = await sb.rpc('ads_push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent });
+      if (error) { await sub.unsubscribe(); throw error; }
+      reg.showNotification('Leonarto', { body: 'Upozornenia sú zapnuté. Ozveme sa, keď sa bude niečo diať.', icon: 'icon-192.png', tag: 'test' });
+      toast('Upozornenia zapnuté');
+    }
+  } catch (e) { toast('Nepodarilo sa, skúste znova'); }
+  await paintPush();
 });
 
 // ---------- odhad do konca mesiaca ----------
@@ -810,7 +882,7 @@ function mgNote() {
   $('#mgv').textContent = Math.round(m * 100) + ' %';
   $('#mgnote').innerHTML = `Reklama sa potom oplatí, keď z 1 € prinesie aspoň <b>${dec(1 / m)} €</b> tržieb.`;
 }
-$('#opset').addEventListener('click', () => { $('#mg').value = Math.round(st.margin * 100); mgNote(); $('#pwform').reset(); $('#pwerr').textContent = ''; $('#setd').showModal(); });
+$('#opset').addEventListener('click', () => { $('#mg').value = Math.round(st.margin * 100); mgNote(); $('#pwform').reset(); $('#pwerr').textContent = ''; paintPush(); $('#setd').showModal(); });
 $('#mg').addEventListener('input', mgNote);
 $('#mgsave').addEventListener('click', async () => {
   const m = +$('#mg').value / 100, b = $('#mgsave'); b.disabled = true;
