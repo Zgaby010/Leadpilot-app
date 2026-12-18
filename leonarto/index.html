@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leonarto</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leonarto">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="leonarto.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff; --wall:#f7f5f0; --ink:#1e1b16; --muted:#6f6656; --line:#e9e2d4;
+  --gold:#b08a3e; --gold-ink:#7e6121; --gold-pale:#efe5cf; --gold-wash:#faf6ec;
+  --good:#2f7a4f; --good-soft:#e7f3ec; --warn:#8a6100; --warn-soft:#fbf1d9; --bad:#a8322b; --bad-soft:#fbeceb;
+  --cost:#4a4337;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+h1,h2,h3{margin:0;font-weight:600}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;font-weight:600;font-size:15.5px}
+.btn.gold{background:var(--gold-ink);color:#fff}
+.btn.line{background:#fff;border:1px solid var(--line)}
+.btn.sm{min-height:38px;padding:0 16px;font-size:14.5px}
+.btn:disabled{opacity:.55}
+
+/* ---------- login ---------- */
+.login{min-height:100svh;display:grid;place-items:center;padding:24px;background:var(--wall)}
+.login .card{width:min(400px,100%);background:#fff;padding:38px 30px 30px;position:relative;border:1px solid var(--gold)}
+.login .card::before{content:"";position:absolute;inset:7px;border:1px solid var(--gold-pale);pointer-events:none}
+.login h1{font-family:var(--serif);font-size:46px;font-weight:600;letter-spacing:.01em;line-height:1;color:var(--gold-ink)}
+.login p.lead{margin:8px 0 24px;color:var(--muted)}
+.login form{display:grid;gap:16px;position:relative}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:14.5px}
+.field input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px}
+.field input:focus{outline:none;border-color:var(--gold)}
+.check{display:flex;gap:10px;align-items:center;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--gold-ink)}
+.err{color:var(--bad);font-size:15px;min-height:1.2em}
+.pwwrap{position:relative}
+.pwwrap input{padding-right:52px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;cursor:pointer;border-radius:8px;color:var(--muted)}
+
+/* ---------- top ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+.brand{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--gold-ink);letter-spacing:.01em;line-height:1}
+.top .r{display:flex;gap:8px}
+.iconbtn{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.iconbtn svg{width:19px;height:19px}
+
+/* ---------- controls ---------- */
+.controls{padding:16px 0 4px;display:grid;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:14.5px;font-weight:500;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--gold-ink);border-color:var(--gold-ink);color:#fff}
+.chips.brands .chip[aria-pressed=true]{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-ink)}
+
+/* ---------- hero (the frame) ---------- */
+.hero{margin:14px 0 8px;position:relative;border:1px solid var(--gold);padding:30px 24px 24px;background:#fff}
+.hero::before{content:"";position:absolute;inset:7px;border:1px solid var(--gold-pale);pointer-events:none}
+.hero .say{font-family:var(--serif);font-size:23px;line-height:1.2;font-weight:500;color:var(--ink);max-width:30ch}
+.hero .big{font-family:var(--serif);font-weight:700;color:var(--gold-ink);font-size:clamp(68px,17vw,112px);line-height:.95;letter-spacing:-.01em;margin:6px 0 6px}
+.hero .verdict{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;padding:5px 12px;border-radius:999px}
+.figs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 20px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line);position:relative}
+.fig .k{font-size:14px;color:var(--muted)}
+.fig .v{font-size:24px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.fig .d{font-size:13.5px;margin-top:2px}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--muted)}
+.cmp{font-size:13.5px;color:var(--muted);margin-top:16px;position:relative}
+
+.s-good{background:var(--good-soft);color:var(--good)} .s-warn{background:var(--warn-soft);color:var(--warn)} .s-bad{background:var(--bad-soft);color:var(--bad)} .s-off{background:var(--wall);color:var(--muted)}
+
+/* ---------- sections ---------- */
+section.blk{margin-top:34px}
+.blk h2{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.1}
+.blk .sub{color:var(--muted);font-size:14.5px;margin:4px 0 14px}
+
+.alerts{display:grid;gap:10px}
+.alert{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:15px}
+.alert .dot{width:10px;height:10px;border-radius:50%;margin-top:7px}
+.alert.bad .dot{background:var(--bad)} .alert.warn .dot{background:#c99a2e} .alert.info .dot{background:var(--gold)}
+.alert b{font-weight:700}
+.alert button{all:unset;cursor:pointer;color:var(--gold-ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ok-note{padding:14px 16px;border-radius:12px;background:var(--good-soft);color:var(--good);font-size:15px}
+
+/* chart */
+.chartbox{position:relative;border:1px solid var(--line);border-radius:14px;padding:14px 10px 8px;background:#fff}
+.legend{display:flex;gap:18px;padding:0 6px 8px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+svg.chart{display:block;width:100%;height:240px;touch-action:pan-y}
+svg.chart text{font-family:var(--sans);font-size:11.5px;fill:var(--muted)}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(60,45,10,.35);border-radius:10px;padding:9px 12px;font-size:13.5px;min-width:160px;z-index:5}
+.tip .t{font-weight:700;margin-bottom:4px}
+.tip .row{display:flex;justify-content:space-between;gap:14px}
+
+/* countries */
+.list{display:grid;border-top:1px solid var(--line)}
+.acc{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;text-align:left;width:100%}
+.acc:hover{background:var(--gold-wash)}
+.acc .flag{font-size:26px;line-height:1}
+.acc .nm{font-weight:700;font-size:16px;line-height:1.25}
+.acc .dm{font-size:13px;color:var(--muted)}
+.acc .bar{display:block;height:4px;border-radius:2px;background:var(--wall);margin-top:7px;overflow:hidden;max-width:220px}
+.acc .bar i{display:block;height:100%;background:var(--gold);border-radius:2px}
+.acc .nums{text-align:right;font-size:14px;line-height:1.35}
+.acc .nums b{font-size:15.5px}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;white-space:nowrap}
+
+.insights{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.insights li{padding-left:18px;position:relative;font-size:15.5px;max-width:70ch}
+.insights li::before{content:"";position:absolute;left:0;top:10px;width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg)}
+
+footer.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+/* ---------- sheets ---------- */
+dialog.sheet{border:0;padding:0;width:min(720px,100vw);max-width:100vw;max-height:100svh;height:auto;border-radius:20px 20px 0 0;margin:auto auto 0;box-shadow:0 -20px 60px -20px rgba(40,30,10,.35)}
+@media (min-width:760px){dialog.sheet{border-radius:20px;margin:auto;max-height:92svh}}
+dialog.sheet::backdrop{background:rgba(30,25,15,.42)}
+.sheet .hd{position:sticky;top:0;background:#fff;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.sheet .hd h2{font-family:var(--serif);font-size:30px;line-height:1.05}
+.sheet .bd{padding:18px 18px calc(26px + env(safe-area-inset-bottom));overflow:auto}
+.sheet .grid3{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 18px;margin-bottom:22px}
+@media (min-width:560px){.sheet .grid3{grid-template-columns:repeat(3,1fr)}}
+table.months{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+table.months th{font-weight:600;color:var(--muted);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px}
+table.months th:first-child,table.months td:first-child{text-align:left}
+table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+.set{display:grid;gap:14px}
+.set .val{font-family:var(--serif);font-size:44px;font-weight:700;color:var(--gold-ink);line-height:1}
+input[type=range]{width:100%;accent-color:var(--gold-ink)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14.5px;transition:.25s;z-index:50;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+
+@media (min-width:760px){
+  .figs{grid-template-columns:repeat(4,1fr)}
+  .hero{padding:38px 40px 30px}
+  .twocol{display:grid;grid-template-columns:1.35fr 1fr;gap:34px;align-items:start}
+  .twocol section.blk{margin-top:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="login" id="login" hidden>
+  <div class="card">
+    <h1>Leonarto</h1>
+    <p class="lead">Prehľad reklamy na Google</p>
+    <form id="lform" autocomplete="on">
+      <div class="field"><label for="em">E-mail</label><input type="email" id="em" name="email" autocomplete="username" required></div>
+      <div class="field"><label for="pw">Heslo</label>
+        <div class="pwwrap"><input type="password" id="pw" name="password" autocomplete="current-password" required>
+          <button class="eye" type="button" id="eye" aria-label="Ukázať heslo" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <label class="check"><input type="checkbox" id="rem" checked> Zostať prihlásený</label>
+      <div class="err" id="lerr" role="alert"></div>
+      <button class="btn gold" id="lbtn" type="submit">Prihlásiť sa</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><div class="wrap">
+    <div class="brand">Leonarto</div>
+    <div class="r">
+      <button class="iconbtn" id="refresh" aria-label="Obnoviť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+      <button class="iconbtn" id="opset" aria-label="Nastavenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <div class="controls">
+      <div class="chips" id="periods" role="group" aria-label="Obdobie"></div>
+      <div class="chips brands" id="brands" role="group" aria-label="Značka"></div>
+    </div>
+    <div id="view"><div class="empty">Načítavam…</div></div>
+  </main>
+</div>
+
+<dialog class="sheet" id="acc" aria-labelledby="acct">
+  <div class="hd"><h2 id="acct"></h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bd" id="accbd"></div>
+</dialog>
+
+<dialog class="sheet" id="setd" aria-labelledby="sett">
+  <div class="hd"><h2 id="sett">Nastavenia</h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bd">
+    <div class="set">
+      <div>
+        <label for="mg" style="font-weight:600">Priemerná marža na objednávke</label>
+        <p class="muted" style="margin:4px 0 10px;font-size:14.5px">Podľa nej appka počíta, či sa reklama oplatí. Marža je to, čo vám z tržby ostane po odpočítaní tovaru, výroby a dopravy (bez reklamy).</p>
+        <div class="val" id="mgv">45 %</div>
+        <input type="range" id="mg" min="10" max="85" step="1" value="45">
+        <p id="mgnote" style="font-size:15px;margin:8px 0 0"></p>
+      </div>
+      <button class="btn gold" id="mgsave">Uložiť maržu</button>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
+      <form id="pwform" class="set" autocomplete="off">
+        <div class="field"><label for="pw1">Nové heslo</label><input type="password" id="pw1" autocomplete="new-password" minlength="10" required></div>
+        <div class="field"><label for="pw2">Nové heslo ešte raz</label><input type="password" id="pw2" autocomplete="new-password" minlength="10" required></div>
+        <div class="err" id="pwerr" role="alert"></div>
+        <button class="btn line" type="submit" id="pwsave">Zmeniť heslo</button>
+      </form>
+      <button class="btn line" id="logout">Odhlásiť sa</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const REM = 'leonarto-remember', KEY = 'leonarto-auth';
+const remembered = () => { try { return localStorage.getItem(REM) !== '0'; } catch (e) { return true; } };
+const makeClient = remember => createClient('https://cxgjwxajmnbvmojefxqz.supabase.co', 'sb_publishable_oocCH072f57H76x0hSc64w_GZfKKfvB',
+  { auth: { persistSession: true, autoRefreshToken: true, storageKey: KEY, storage: remember ? localStorage : sessionStorage } });
+let sb = makeClient(remembered());
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const eur = n => Math.round(Number(n) || 0).toLocaleString('sk-SK') + ' €';
+const eur2 = n => (Number(n) || 0).toLocaleString('sk-SK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const num = n => Math.round(Number(n) || 0).toLocaleString('sk-SK');
+const dec = (n, d = 2) => (Number(n) || 0).toLocaleString('sk-SK', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = n => Math.round(n * 100) + ' %';
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
+
+// ---------- dates (Europe/Prague) ----------
+const todayYmd = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague' }).format(new Date());
+const D = s => new Date(s + 'T00:00:00Z');
+const Y = d => d.toISOString().slice(0, 10);
+const add = (s, n) => { const d = D(s); d.setUTCDate(d.getUTCDate() + n); return Y(d); };
+const days = (a, b) => Math.round((D(b) - D(a)) / 864e5) + 1;
+const shiftYear = (s, n) => { const d = D(s); d.setUTCFullYear(d.getUTCFullYear() + n); return Y(d); };
+const MON = ['jan', 'feb', 'mar', 'apr', 'máj', 'jún', 'júl', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const MONL = ['január', 'február', 'marec', 'apríl', 'máj', 'jún', 'júl', 'august', 'september', 'október', 'november', 'december'];
+const dShort = s => { const d = D(s); return `${d.getUTCDate()}. ${d.getUTCMonth() + 1}.`; };
+const dLong = s => { const d = D(s); return `${d.getUTCDate()}. ${d.getUTCMonth() + 1}. ${d.getUTCFullYear()}`; };
+
+const PERIODS = [
+  ['7', '7 dní'], ['30', '30 dní'], ['mtd', 'Tento mesiac'], ['lm', 'Minulý mesiac'], ['ytd', 'Tento rok'], ['ly', 'Minulý rok']
+];
+function range(p) {
+  const t = todayYmd(), y = +t.slice(0, 4), m = +t.slice(5, 7);
+  if (p === '7') return [add(t, -7), add(t, -1)];
+  if (p === '30') return [add(t, -30), add(t, -1)];
+  if (p === 'mtd') return [t.slice(0, 8) + '01', t];
+  if (p === 'lm') { const f = m === 1 ? `${y - 1}-12-01` : `${y}-${String(m - 1).padStart(2, '0')}-01`; return [f, add(t.slice(0, 8) + '01', -1)]; }
+  if (p === 'ytd') return [`${y}-01-01`, t];
+  return [`${y - 1}-01-01`, `${y - 1}-12-31`];
+}
+const PSUB = { '7': 'Za posledných 7 celých dní', '30': 'Za posledných 30 celých dní', mtd: 'Tento mesiac', lm: 'Minulý mesiac', ytd: 'Tento rok', ly: 'Minulý rok' };
+const PLABEL = { '7': 'za posledných 7 dní', '30': 'za posledných 30 dní', mtd: 'tento mesiac', lm: 'minulý mesiac', ytd: 'tento rok', ly: 'minulý rok' };
+
+// ---------- accounts ----------
+const COUNTRY = { bg: ['🇧🇬', 'Bulharsko'], hr: ['🇭🇷', 'Chorvátsko'], hu: ['🇭🇺', 'Maďarsko'], it: ['🇮🇹', 'Taliansko'], ro: ['🇷🇴', 'Rumunsko'], si: ['🇸🇮', 'Slovinsko'], sk: ['🇸🇰', 'Slovensko'], cz: ['🇨🇿', 'Česko'], at: ['🇦🇹', 'Rakúsko'], eu: ['🇪🇺', 'Európa'], de: ['🇩🇪', 'Nemecko'], pl: ['🇵🇱', 'Poľsko'] };
+const BRANDS = [['all', 'Všetko'], ['leonarto', 'Leonarto'], ['platna', 'Maľovanie podľa čísiel'], ['bestposters', 'Bestposters']];
+function meta(a) {
+  const n = a.name || a.id, tld = (n.match(/\.([a-z]{2})$/i) || [])[1]?.toLowerCase();
+  const brand = /^leonarto/i.test(n) ? 'leonarto' : /malir|maliar/i.test(n) ? 'platna' : /bestposter/i.test(n) ? 'bestposters' : 'ine';
+  const [flag, country] = COUNTRY[tld] || ['🖼️', n];
+  const title = brand === 'leonarto' ? country : brand === 'platna' ? `Plátna ${country}` : brand === 'bestposters' ? `Bestposters ${country}` : n;
+  return { ...a, brand, flag, country, title, domain: n };
+}
+
+// ---------- state ----------
+const st = { raw: null, acc: [], idx: {}, period: '30', brand: 'all', margin: 0.45 };
+try { const s = JSON.parse(localStorage.getItem('leonarto-view') || '{}'); if (s.period) st.period = s.period; if (s.brand) st.brand = s.brand; } catch (e) {}
+const saveView = () => { try { localStorage.setItem('leonarto-view', JSON.stringify({ period: st.period, brand: st.brand })); } catch (e) {} };
+const be = () => 1 / st.margin; // break-even ROAS
+
+function index(data) {
+  st.acc = data.accounts.map(meta);
+  st.idx = {};
+  for (const a of st.acc) st.idx[a.id] = new Map();
+  for (const [cid, date, c, v, n, k] of data.daily) {
+    const m = st.idx[cid]; if (m) m.set(date, { c: +c, v: +v, n: +n, k: +k });
+  }
+  st.margin = Number(data.margin) || 0.45;
+}
+const inBrand = a => st.brand === 'all' || a.brand === st.brand;
+function sum(ids, from, to) {
+  const r = { c: 0, v: 0, n: 0, k: 0 };
+  for (const id of ids) {
+    const m = st.idx[id]; if (!m) continue;
+    for (let d = from; d <= to; d = add(d, 1)) { const x = m.get(d); if (x) { r.c += x.c; r.v += x.v; r.n += x.n; r.k += x.k; } }
+  }
+  return r;
+}
+const roas = r => r.c > 0 ? r.v / r.c : 0;
+function verdict(r, c) {
+  if (!c) return ['s-off', 'Nebeží'];
+  const b = be();
+  if (r >= b * 1.4) return ['s-good', 'Zarába'];
+  if (r >= b) return ['s-warn', 'Na hrane'];
+  return ['s-bad', 'Stráca'];
+}
+function delta(a, b, invert) {
+  if (!b) return a ? '<span class="flat">nové</span>' : '<span class="flat">–</span>';
+  const p = (a - b) / b, good = invert === 'neutral' ? null : invert ? p < 0 : p > 0;
+  if (Math.abs(p) < 0.005) return '<span class="flat">bez zmeny</span>';
+  return `<span class="${good === null ? 'flat' : good ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} ${Math.abs(Math.round(p * 100))} %</span>`;
+}
+
+// ---------- auth ----------
+function clearAuth() { for (const s of [localStorage, sessionStorage]) { try { Object.keys(s).filter(k => k.startsWith(KEY)).forEach(k => s.removeItem(k)); } catch (e) {} } }
+async function hardLogout() { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} clearAuth(); }
+function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#lerr').textContent = msg || ''; }
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return showLogin();
+  $('#login').hidden = true; $('#app').hidden = false;
+  await load();
+}
+$('#lform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#em').value.trim(), password = $('#pw').value;
+  if (!email || !password) { $('#lerr').textContent = 'Zadajte e-mail aj heslo.'; return; }
+  $('#lbtn').disabled = true; $('#lerr').textContent = '';
+  const remember = $('#rem').checked;
+  try { localStorage.setItem(REM, remember ? '1' : '0'); } catch (err) {}
+  sb = makeClient(remember);
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  $('#lbtn').disabled = false;
+  if (error) { $('#lerr').textContent = 'Nesprávny e-mail alebo heslo.'; return; }
+  location.replace(location.pathname);
+});
+$('#rem').checked = remembered();
+$('#eye').addEventListener('click', e => { const pw = $('#pw'), show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', String(show)); e.currentTarget.setAttribute('aria-label', show ? 'Skryť heslo' : 'Ukázať heslo'); });
+
+async function load(manual) {
+  st.loadedAt = Date.now();
+  const { data, error } = await sb.rpc('ads_data');
+  if (error) {
+    if (/no access/.test(error.message)) { await hardLogout(); return showLogin('Tento účet nemá prístup.'); }
+    if (/JWT|session|auth|token|signature|claim/i.test(error.message) || error.code === 'PGRST301' || error.status === 401) { await hardLogout(); return showLogin('Prihláste sa znova.'); }
+    $('#view').innerHTML = '<div class="empty">Údaje sa nepodarilo načítať. Skontrolujte pripojenie a ťuknite na obnoviť.</div>'; return;
+  }
+  st.raw = data; index(data); render();
+  if (manual) toast('Obnovené');
+}
+
+// ---------- render ----------
+function renderControls() {
+  $('#periods').innerHTML = PERIODS.map(([k, l]) => `<button class="chip" data-p="${k}" aria-pressed="${st.period === k}">${l}</button>`).join('');
+  $('#brands').innerHTML = BRANDS.filter(([k]) => k === 'all' || st.acc.some(a => a.brand === k))
+    .map(([k, l]) => `<button class="chip" data-b="${k}" aria-pressed="${st.brand === k}">${l}</button>`).join('');
+}
+$('#periods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; st.period = b.dataset.p; saveView(); render(); });
+$('#brands').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; st.brand = b.dataset.b; saveView(); render(); });
+
+function render() {
+  if (!st.raw) return;
+  renderControls();
+  const [from, to] = range(st.period), len = days(from, to);
+  const pFrom = add(from, -len), pTo = add(from, -1);
+  const lFrom = shiftYear(from, -1), lTo = shiftYear(to, -1);
+  const accs = st.acc.filter(inBrand), ids = accs.map(a => a.id);
+  const cur = sum(ids, from, to), prev = sum(ids, pFrom, pTo), ly = sum(ids, lFrom, lTo);
+  const r = roas(cur), [vc, vl] = verdict(r, cur.c);
+  const lyHasData = ly.c > 0;
+
+  const hero = `
+  <div class="hero">
+    <div class="say">Každé euro dané do reklamy ${st.period === 'ly' || st.period === 'lm' ? 'prinieslo' : 'prináša'} ${PLABEL[st.period]}</div>
+    <div class="big">${cur.c ? dec(r) + ' €' : '–'}</div>
+    <span class="verdict ${vc}">${vl}${cur.c ? `, reklama sa oplatí od ${dec(be())} €` : ''}</span>
+    <div class="figs">
+      <div class="fig"><div class="k">Do reklamy</div><div class="v">${eur(cur.c)}</div><div class="d">${delta(cur.c, prev.c, 'neutral')} <span class="muted">oproti predch.</span></div></div>
+      <div class="fig"><div class="k">Tržby z reklamy</div><div class="v">${eur(cur.v)}</div><div class="d">${delta(cur.v, prev.v)} <span class="muted">oproti predch.</span></div></div>
+      <div class="fig"><div class="k">Objednávky</div><div class="v">${num(cur.n)}</div><div class="d">${delta(cur.n, prev.n)} <span class="muted">oproti predch.</span></div></div>
+      <div class="fig"><div class="k">Reklama na 1 objednávku</div><div class="v">${cur.n ? eur2(cur.c / cur.n) : '–'}</div><div class="d">${cur.n && prev.n ? delta(cur.c / cur.n, prev.c / prev.n, true) : '<span class="flat">–</span>'} <span class="muted">oproti predch.</span></div></div>
+    </div>
+    <div class="cmp">${dLong(from)} – ${dLong(to)}${lyHasData ? `. Vlani v rovnakom období: ${eur(ly.c)} do reklamy, ${eur(ly.v)} tržieb, každé euro ${dec(roas(ly))} €.` : '.'}</div>
+  </div>`;
+
+  // accounts
+  const rows = accs.map(a => { const s = sum([a.id], from, to), l = sum([a.id], lFrom, lTo); return { a, s, l, r: roas(s) }; })
+    .filter(x => x.s.c > 0 || x.s.v > 0).sort((x, y) => y.s.c - x.s.c);
+  const maxC = Math.max(1, ...rows.map(x => x.s.c));
+  const list = rows.length ? rows.map(({ a, s, l, r }) => {
+    const [cls, lab] = verdict(r, s.c);
+    const lyTxt = l.c > 0 ? `vlani ${dec(roas(l))}` : '';
+    return `<button class="acc" data-acc="${esc(a.id)}">
+      <span class="flag" aria-hidden="true">${a.flag}</span>
+      <span><span class="nm">${esc(a.title)}</span><br><span class="dm">${esc(a.domain)}, ${pct(s.c / (cur.c || 1))} rozpočtu</span><span class="bar"><i style="width:${(s.c / maxC * 100).toFixed(1)}%"></i></span></span>
+      <span class="nums"><b>${dec(r)} €</b> <span class="muted">na 1 €</span><br>${eur(s.c)} → ${eur(s.v)}<br><span class="pill ${cls}">${lab}</span>${lyTxt ? ` <span class="muted" style="font-size:12.5px">${lyTxt}</span>` : ''}</span>
+    </button>`;
+  }).join('') : '<div class="empty">V tomto období reklama nebežala.</div>';
+
+  $('#view').innerHTML = `
+    ${hero}
+    <section class="blk"><h2>Na čo si dať pozor</h2><p class="sub">Za posledných 14 dní, bez ohľadu na zvolené obdobie</p><div class="alerts" id="alerts"></div></section>
+    <div class="twocol">
+      <section class="blk"><h2>Vývoj</h2><p class="sub">${len <= 45 ? 'Po dňoch' : len <= 200 ? 'Po týždňoch' : 'Po mesiacoch'}</p>
+        <div class="chartbox" id="chartbox"><div class="legend"><span><i style="background:var(--gold)"></i>Tržby z reklamy</span><span><i style="background:var(--cost)"></i>Do reklamy</span></div><svg class="chart" id="chart" role="img" aria-label="Graf tržieb a nákladov na reklamu"></svg><div class="tip" id="tip" hidden></div></div>
+      </section>
+      <section class="blk"><h2>Postrehy</h2><p class="sub">${PSUB[st.period]}</p><ul class="insights" id="ins"></ul></section>
+    </div>
+    <section class="blk"><h2>Krajiny a e-shopy</h2><p class="sub">Zoradené podľa toho, koľko do nich ide. Ťuknite pre detail.</p><div class="list">${list}</div></section>
+    <footer class="foot"><span id="sync"></span><span>Hodnoty z Google Ads. Tržby sú tak, ako ich nameria Google.</span></footer>`;
+
+  renderAlerts(); renderInsights(rows, cur); renderSync();
+  drawChart($('#chart'), $('#tip'), ids, from, to);
+}
+
+function renderSync() {
+  const s = st.raw.synced_at;
+  $('#sync').textContent = s ? `Aktualizované ${new Date(s).toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Zatiaľ bez aktualizácie';
+}
+
+function renderAlerts() {
+  const t = todayYmd(), out = [];
+  const s = st.raw.synced_at, hrs = s ? (Date.now() - new Date(s)) / 36e5 : 999;
+  if (hrs > 8 || st.raw.last_error) out.push(['bad', `<b>Čísla sa neaktualizujú</b> od ${s ? new Date(s).toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'začiatku'}. ${st.raw.is_admin ? 'Pravdepodobne vypršalo prepojenie s Google Ads, treba obnoviť refresh token.' : 'Dajte vedieť Arturovi.'}`]);
+  for (const a of st.acc.filter(inBrand)) {
+    const c14 = sum([a.id], add(t, -13), t), c30 = sum([a.id], add(t, -29), t);
+    const c7 = sum([a.id], add(t, -6), t), p7 = sum([a.id], add(t, -13), add(t, -7));
+    const last2 = sum([a.id], add(t, -1), t);
+    if (c30.c > 30 && c30.v < c30.c * 0.05) { out.push(['bad', `<b>${esc(a.title)}</b>: za 30 dní ${eur(c30.c)} do reklamy, ale nameraná hodnota objednávok je len ${eur(c30.v)}. Buď nefunguje meranie objednávok, alebo reklama nepredáva. <button data-acc="${esc(a.id)}">Detail</button>`]); continue; }
+    if (c14.c > 50 && roas(c14) < be()) out.push(['bad', `<b>${esc(a.title)}</b> za 14 dní stráca: z 1 € len ${dec(roas(c14))} € (oplatí sa od ${dec(be())} €). Minuté ${eur(c14.c)}. <button data-acc="${esc(a.id)}">Detail</button>`]);
+    if (p7.c > 50 && c7.c > p7.c * 1.6) out.push(['warn', `<b>${esc(a.title)}</b>: náklady za posledný týždeň vyskočili o ${Math.round((c7.c / p7.c - 1) * 100)} % (${eur(p7.c)} → ${eur(c7.c)}).`]);
+    if (p7.c / 7 > 15 && last2.c === 0) out.push(['warn', `<b>${esc(a.title)}</b>: reklama včera ani dnes nič neminula. Nezastavila sa?`]);
+  }
+  const order = { bad: 0, warn: 1, info: 2 };
+  out.sort((x, y) => order[x[0]] - order[y[0]]);
+  $('#alerts').innerHTML = out.length ? out.map(([k, h]) => `<div class="alert ${k}"><span class="dot" aria-hidden="true"></span><span>${h}</span></div>`).join('')
+    : '<div class="ok-note">Všetko vyzerá v poriadku. Žiadna krajina nestráca a čísla sú aktuálne.</div>';
+}
+
+function renderInsights(rows, cur) {
+  const out = [], b = be();
+  const big = rows.filter(x => x.s.c >= Math.max(30, cur.c * 0.03));
+  if (big.length) {
+    const best = [...big].sort((x, y) => y.r - x.r)[0], worst = [...big].sort((x, y) => x.r - y.r)[0];
+    out.push(`Najlepšie sa vracia <b>${esc(best.a.title)}</b>: z 1 € je ${dec(best.r)} €.${best.r > b * 2 ? ' Ak tam reklama naráža na denný rozpočet, pridať peniaze je najistejšia stávka.' : ''}`);
+    if (worst !== best) out.push(`Najslabšie je <b>${esc(worst.a.title)}</b>: z 1 € je ${dec(worst.r)} €${worst.r < b ? ', čo je pod hranicou, od ktorej sa reklama oplatí' : ''}.`);
+    const top = rows[0];
+    if (top && cur.c) out.push(`Najviac peňazí ide do <b>${esc(top.a.title)}</b>: ${pct(top.s.c / cur.c)} celého rozpočtu (${eur(top.s.c)}).`);
+    const losing = big.filter(x => x.r < b);
+    if (losing.length) { const lost = losing.reduce((s, x) => s + (x.s.c - x.s.v * st.margin), 0); if (lost > 0) out.push(`V krajinách, ktoré strácajú, išlo do reklamy o približne <b>${eur(lost)}</b> viac, než priniesla marža z ich objednávok.`); }
+    const withLy = big.filter(x => x.l.c > 0);
+    const better = withLy.filter(x => x.r > roas(x.l) * 1.15).map(x => x.a.title), worse = withLy.filter(x => x.r < roas(x.l) * 0.85).map(x => x.a.title);
+    if (better.length) out.push(`Oproti vlaňajšku sa zlepšili: ${better.map(esc).join(', ')}.`);
+    if (worse.length) out.push(`Oproti vlaňajšku sa zhoršili: ${worse.map(esc).join(', ')}.`);
+  }
+  if (!out.length) out.push('Na postrehy je v tomto období málo dát.');
+  $('#ins').innerHTML = out.map(t => `<li>${t}</li>`).join('');
+}
+
+// ---------- chart ----------
+function buckets(ids, from, to) {
+  const len = days(from, to), mode = len <= 45 ? 'd' : len <= 200 ? 'w' : 'm', out = [];
+  const keyOf = d => { if (mode === 'd') return d; if (mode === 'm') return d.slice(0, 7); const x = D(d), wd = (x.getUTCDay() + 6) % 7; return add(d, -wd); };
+  const map = new Map();
+  for (let d = from; d <= to; d = add(d, 1)) {
+    const k = keyOf(d); if (!map.has(k)) { const o = { k, from: d, to: d, c: 0, v: 0, n: 0 }; map.set(k, o); out.push(o); }
+    const o = map.get(k); o.to = d;
+    for (const id of ids) { const x = st.idx[id]?.get(d); if (x) { o.c += x.c; o.v += x.v; o.n += x.n; } }
+  }
+  return { mode, out };
+}
+function niceStep(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function bLabel(b, mode, long) {
+  if (mode === 'm') { const d = D(b.from); return long ? `${MONL[d.getUTCMonth()]} ${d.getUTCFullYear()}` : MON[d.getUTCMonth()]; }
+  if (mode === 'w') return long ? `${dShort(b.from)} – ${dShort(b.to)}` : dShort(b.from);
+  return long ? dLong(b.from) : dShort(b.from);
+}
+function drawChart(svg, tip, ids, from, to) {
+  const box = svg.parentElement, W = Math.max(280, svg.clientWidth || box.clientWidth - 20), H = 240;
+  const t0 = todayYmd(); if (to === t0 && days(from, to) <= 45 && from < t0) to = add(t0, -1); // dnešok je neúplný – v dennom grafe by robil falošný prepad
+  const { mode, out } = buckets(ids, from, to);
+  const L = 50, R = 10, T = 12, B = 26, pw = W - L - R, ph = H - T - B;
+  const stp = niceStep(Math.max(...out.map(b => Math.max(b.v, b.c)), 1) / 4), max = stp * 4;
+  const x = i => L + (out.length === 1 ? pw / 2 : i * pw / (out.length - 1)), y = v => T + ph - v / max * ph;
+  const ticks = [0, .25, .5, .75, 1].map(f => f * max);
+  const fmtK = v => v >= 1000 ? (v / 1000).toLocaleString('sk-SK', { maximumFractionDigits: 1 }) + ' tis.' : Math.round(v);
+  const path = key => out.map((b, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(b[key]).toFixed(1)}`).join('');
+  const step = Math.ceil(out.length / Math.max(2, Math.floor(pw / 62)));
+  let s = `<g>${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? '#f0ebe0' : '#d9d0bd'}" stroke-width="1"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${fmtK(t)}</text>`).join('')}</g>`;
+  s += `<g>${out.map((b, i) => i % step === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${bLabel(b, mode)}</text>` : '').join('')}</g>`;
+  s += `<path d="${path('v')}" fill="none" stroke="#b08a3e" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<path d="${path('c')}" fill="none" stroke="#4a4337" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<g id="hov" visibility="hidden"><line id="hl" y1="${T}" y2="${T + ph}" stroke="#cbbf9f" stroke-width="1"/><circle id="hv" r="4.5" fill="#b08a3e" stroke="#fff" stroke-width="2"/><circle id="hc" r="4.5" fill="#4a4337" stroke="#fff" stroke-width="2"/></g>`;
+  s += `<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent" id="hit"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  const hov = svg.querySelector('#hov'), hit = svg.querySelector('#hit');
+  const show = ev => {
+    const rect = svg.getBoundingClientRect(), px = (ev.clientX - rect.left) * (W / rect.width);
+    const i = Math.max(0, Math.min(out.length - 1, Math.round((px - L) / (pw / Math.max(1, out.length - 1)))));
+    const b = out[i];
+    hov.setAttribute('visibility', 'visible');
+    svg.querySelector('#hl').setAttribute('x1', x(i)); svg.querySelector('#hl').setAttribute('x2', x(i));
+    svg.querySelector('#hv').setAttribute('cx', x(i)); svg.querySelector('#hv').setAttribute('cy', y(b.v));
+    svg.querySelector('#hc').setAttribute('cx', x(i)); svg.querySelector('#hc').setAttribute('cy', y(b.c));
+    tip.hidden = false;
+    tip.innerHTML = `<div class="t">${bLabel(b, mode, true)}</div><div class="row"><span>Tržby</span><b>${eur(b.v)}</b></div><div class="row"><span>Do reklamy</span><b>${eur(b.c)}</b></div><div class="row"><span>Z 1 €</span><b>${b.c ? dec(b.v / b.c) + ' €' : '–'}</b></div><div class="row"><span>Objednávky</span><b>${num(b.n)}</b></div>`;
+    const bx = box.getBoundingClientRect(), tx = x(i) * (rect.width / W) + rect.left - bx.left;
+    tip.style.left = Math.min(bx.width - tip.offsetWidth - 6, Math.max(6, tx + 12 + tip.offsetWidth > bx.width ? tx - tip.offsetWidth - 12 : tx + 12)) + 'px';
+    tip.style.top = '40px';
+  };
+  const hide = () => { hov.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
+}
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { render(); if ($('#acc').open && st.openAcc) openAcc(st.openAcc); }, 150); });
+
+// ---------- account detail ----------
+document.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b) openAcc(b.dataset.acc); });
+function openAcc(id) {
+  const a = st.acc.find(x => x.id === id); if (!a) return;
+  st.openAcc = id;
+  const [from, to] = range(st.period), len = days(from, to);
+  const s = sum([id], from, to), p = sum([id], add(from, -len), add(from, -1)), l = sum([id], shiftYear(from, -1), shiftYear(to, -1));
+  const r = roas(s), [vc, vl] = verdict(r, s.c);
+  $('#acct').textContent = `${a.flag} ${a.title}`;
+  const t = todayYmd(); const months = [];
+  for (let i = 0; i < 12; i++) {
+    const d = D(t.slice(0, 8) + '01'); d.setUTCMonth(d.getUTCMonth() - i);
+    const f = Y(d), e = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)); const to2 = Y(e) > t ? t : Y(e);
+    const m = sum([id], f, to2); if (m.c || m.v) months.push({ f, m });
+  }
+  $('#accbd').innerHTML = `
+    <p class="muted" style="margin:0 0 14px">${esc(a.domain)}, ${PLABEL[st.period]}</p>
+    <div class="grid3">
+      <div class="fig"><div class="k">Z 1 € v reklame</div><div class="v">${s.c ? dec(r) + ' €' : '–'}</div><div class="d"><span class="pill ${vc}">${vl}</span></div></div>
+      <div class="fig"><div class="k">Do reklamy</div><div class="v">${eur(s.c)}</div><div class="d">${delta(s.c, p.c, 'neutral')} <span class="muted">oproti predch.</span></div></div>
+      <div class="fig"><div class="k">Tržby z reklamy</div><div class="v">${eur(s.v)}</div><div class="d">${delta(s.v, p.v)} <span class="muted">oproti predch.</span></div></div>
+      <div class="fig"><div class="k">Objednávky</div><div class="v">${num(s.n)}</div><div class="d">${delta(s.n, p.n)} <span class="muted">oproti predch.</span></div></div>
+      <div class="fig"><div class="k">Reklama na 1 objednávku</div><div class="v">${s.n ? eur2(s.c / s.n) : '–'}</div></div>
+      <div class="fig"><div class="k">Kliknutia</div><div class="v">${num(s.k)}</div><div class="d"><span class="muted">${s.k ? eur2(s.c / s.k) + ' za klik' : ''}</span></div></div>
+    </div>
+    ${l.c ? `<p style="margin:0 0 20px;font-size:15px">Vlani v rovnakom období: ${eur(l.c)} do reklamy, ${eur(l.v)} tržieb, z 1 € bolo ${dec(roas(l))} €.</p>` : ''}
+    <div class="chartbox"><div class="legend"><span><i style="background:var(--gold)"></i>Tržby z reklamy</span><span><i style="background:var(--cost)"></i>Do reklamy</span></div><svg class="chart" id="achart" role="img" aria-label="Graf"></svg><div class="tip" id="atip" hidden></div></div>
+    <h3 style="font-family:var(--serif);font-size:24px;margin:26px 0 0">Po mesiacoch</h3>
+    <table class="months"><thead><tr><th>Mesiac</th><th>Do reklamy</th><th>Tržby</th><th>Z 1 €</th></tr></thead><tbody>
+      ${months.map(({ f, m }) => { const rr = roas(m), [c2] = verdict(rr, m.c); return `<tr><td>${MONL[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}</td><td>${eur(m.c)}</td><td>${eur(m.v)}</td><td><span class="pill ${c2}" style="margin:0">${m.c ? dec(rr) + ' €' : '–'}</span></td></tr>`; }).join('')}
+    </tbody></table>`;
+  const dlg = $('#acc'); if (!dlg.open) dlg.showModal();
+  requestAnimationFrame(() => drawChart($('#achart'), $('#atip'), [id], from, to));
+}
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+document.querySelectorAll('dialog.sheet').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+$('#acc').addEventListener('close', () => { st.openAcc = null; });
+
+// ---------- settings ----------
+function mgNote() {
+  const m = +$('#mg').value / 100;
+  $('#mgv').textContent = Math.round(m * 100) + ' %';
+  $('#mgnote').innerHTML = `Reklama sa potom oplatí, keď z 1 € prinesie aspoň <b>${dec(1 / m)} €</b> tržieb.`;
+}
+$('#opset').addEventListener('click', () => { $('#mg').value = Math.round(st.margin * 100); mgNote(); $('#pwform').reset(); $('#pwerr').textContent = ''; $('#setd').showModal(); });
+$('#mg').addEventListener('input', mgNote);
+$('#mgsave').addEventListener('click', async () => {
+  const m = +$('#mg').value / 100, b = $('#mgsave'); b.disabled = true;
+  const { error } = await sb.rpc('ads_set_margin', { p_margin: m }); b.disabled = false;
+  if (error) { toast('Maržu sa nepodarilo uložiť'); return; }
+  st.margin = m; $('#setd').close(); render(); toast('Marža uložená');
+});
+$('#pwform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('#pw1').value, c = $('#pw2').value, err = $('#pwerr');
+  if (a.length < 10) return err.textContent = 'Heslo musí mať aspoň 10 znakov.';
+  if (a !== c) return err.textContent = 'Heslá sa nezhodujú.';
+  const btn = $('#pwsave'); btn.disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a }); btn.disabled = false;
+  if (error) { err.textContent = /same|different/i.test(error.message) ? 'Nové heslo musí byť iné ako staré.' : 'Nepodarilo sa: ' + error.message; return; }
+  $('#pwform').reset(); toast('Heslo zmenené');
+});
+$('#logout').addEventListener('click', async () => { $('#setd').close(); await hardLogout(); st.raw = null; showLogin(); });
+$('#refresh').addEventListener('click', () => load(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && st.raw && Date.now() - (st.loadedAt || 0) > 6e5) load(); });
+
+start();
+</script>
+</body>
+</html>
