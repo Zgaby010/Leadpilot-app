@@ -150,6 +150,15 @@ table.t .pill,table.months .pill{padding:3px 7px}
 .ph{font-family:var(--serif);font-size:24px;margin:22px 0 2px}
 .iss{border-top:1px solid var(--line);padding:4px 0}.iss summary{display:flex;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;list-style:none}.iss summary::-webkit-details-marker{display:none}.iss summary span::before{content:"▸ ";color:var(--gold)}.iss[open] summary span::before{content:"▾ "}
 .iss ul{margin:0 0 10px;padding-left:1.1em;font-size:14.5px}.iss li{margin:4px 0}.iss .s{display:block;color:var(--muted);font-size:12.5px}
+.task{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;background:#fff}
+.task .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.task h3{font-size:17px;margin:0;line-height:1.35}
+.task .cat{font-size:12px;color:var(--muted);text-transform:none;margin:0 0 4px;display:block}.task p{margin:6px 0 0;font-size:15px;line-height:1.5;color:#3d3a33}
+.task .imp{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:600;color:var(--good,#2c7a4b);background:#e9f4ed;border-radius:99px;padding:3px 10px}
+.task .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.task .act .btn{width:auto;padding:0 16px;min-height:42px;font-size:15px}
+.task .st{white-space:nowrap;font-size:12.5px;font-weight:600;border-radius:99px;padding:3px 10px;background:#f3eddd;color:var(--gold-ink)}
+.task .st.done{background:#e9f4ed;color:#2c7a4b}.task .note{background:#faf7ef;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px}
+.task textarea,.tnew textarea,.tnew input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff;color:var(--ink)}
+.task.done{opacity:.8}
 .news{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}.news:last-child{border-bottom:0}
 .news h3{font-family:var(--serif);font-size:22px;margin:0 0 2px}.news .d{color:var(--muted);font-size:13.5px;margin:0 0 8px}.news ul{margin:0;padding-left:1.2em}.news li{margin:5px 0;line-height:1.5}
 .news.fresh h3::after{content:"Nové";font-family:var(--sans,inherit);font-size:12px;font-weight:600;color:#fff;background:var(--gold);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle}
@@ -533,6 +542,7 @@ function render() {
   $('.controls').hidden = T === 'stock' || T === 'costs';
   const sec = {
     hero,
+    tasks: `<section class="blk" id="ulohy"><h2>Čo urobiť</h2><p class="sub">Appka sama navrhuje, čo sa oplatí spraviť. Ťuknite „Poslať Arturovi“ a príde mu to. Môžete napísať aj vlastnú úlohu.</p><div id="tasks"><div class="loading">Načítavam…</div></div></section>`,
     ask: `<section class="blk" id="askblk"><h2>Opýtajte sa</h2><p class="sub">Na čokoľvek o predaji, reklame, sklade či nákladoch. Odpovedá AI z vašich dát.</p>
       <form id="askf" class="askf"><textarea id="askq" rows="2" maxlength="500" placeholder="Napríklad: Koľko sme predali stojanov v Maďarsku v novembri?"></textarea><button class="btn gold" type="submit" id="askb">Opýtať sa</button></form>
       <div class="seg" id="askx" style="margin-top:10px">${['Ktorá krajina zarába najviac po reklame?', 'Čo by som mal tento týždeň doobjednať?', 'Ktoré produkty v reklame prerábajú?', 'Ako sa nám darí oproti vlaňajšku?'].map(x => `<button type="button">${x}</button>`).join('')}</div>
@@ -561,11 +571,11 @@ function render() {
     costs: `<section class="blk"><div id="costbd"></div></section>`,
     foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
   };
-  const order = { home: ['hero', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
+  const order = { home: ['hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
   $('#view').innerHTML = order.map(k => sec[k]).join('') + sec.foot;
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
   renderSync();
-  if (T === 'home') { renderAsk(); renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
+  if (T === 'home') { renderTasks(); renderAsk(); renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
   if (T === 'sales') { renderShop(from, to); renderSales(from, to); renderOps(); renderCust(); }
   if (T === 'stock') renderStock();
   if (T === 'ads') { renderMerch(); renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
@@ -1120,6 +1130,56 @@ async function renderMerch() {
     ${tbl8('<th>Účet</th><th>V reklame</th><th>Mimo kampaní</th><th>S chybou</th>', acc.map(a => `<tr><td>${nm(a)}<span class="s">${num(a.total)} produktov a variantov</span></td><td>${num(a.ok)}<span class="s">${a.total ? pct(a.ok / a.total) : ''}</span></td><td>${num(a.no_campaign)}</td><td class="${a.bad ? 'down' : ''}">${num(a.bad)}</td></tr>`))}
     ${issues.length ? `<h3 class="ph">Prečo sa nezobrazujú</h3>${issues.map((i, k) => `<details class="iss"><summary><span>${esc(ISSUE_SK[i.code] || i.d || i.code)}</span><b>${num(i.n)}</b></summary><ul>${(i.examples || []).map(x => `<li>${esc(x.t || '')}<span class="s">${esc(x.a || '')}</span></li>`).join('')}</ul>${i.n > 12 ? `<p class="muted" style="font-size:13px;margin:4px 0 0">…a ďalšie. Celý zoznam je v Merchant Center → Produkty → Diagnostika.</p>` : ''}</details>`).join('')}` : ''}
     <p class="muted" style="font-size:13px;margin:10px 0 0">Aktualizované ${d.updated ? new Date(d.updated).toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–'}. Údaje sa len čítajú cez Google Ads, v Merchant Center po nich nezostáva žiadna stopa.</p>`;
+}
+
+// ---------- čo urobiť (úlohy pre Artura) ----------
+const TST = { requested: ['Čaká na Artura', ''], in_progress: ['Artur na tom pracuje', ''], done: ['Hotovo ✓', 'done'] };
+async function renderTasks() {
+  const el = $('#tasks'); if (!el) return;
+  const r = await sb.rpc('ads_tasks_list');
+  if ($('#tasks') !== el) return;
+  if (r.error) { el.innerHTML = '<div class="muted">Úlohy sa nepodarilo načítať.</div>'; return; }
+  const T = r.data || [], sug = T.filter(t => t.status === 'suggested'), act = T.filter(t => t.status !== 'suggested');
+  const card = t => `<div class="task ${t.status === 'done' ? 'done' : ''}" data-tid="${t.id}">
+      <div class="top"><div><span class="cat">${esc(t.source === 'owner' ? 'Vaša úloha' : (t.category || ''))}</span><h3>${esc(t.title)}</h3></div>${TST[t.status] ? `<span class="st ${TST[t.status][1]}">${TST[t.status][0]}</span>` : ''}</div>
+      ${t.detail ? `<p>${esc(t.detail)}</p>` : ''}${t.impact ? `<span class="imp">${esc(t.impact)}</span>` : ''}
+      ${t.owner_note ? `<div class="note"><b>Vaša poznámka:</b> ${esc(t.owner_note)}</div>` : ''}
+      ${t.reply ? `<div class="note"><b>Artur:</b> ${esc(t.reply)}</div>` : ''}
+      ${t.status === 'suggested' ? `<div class="act"><button class="btn gold" type="button" data-tsend>Poslať Arturovi</button><button class="btn line" type="button" data-thide>Skryť</button></div>` : ''}
+    </div>`;
+  el.innerHTML = `
+    ${act.length ? act.map(card).join('') : ''}
+    ${sug.length ? `${act.length ? '<h3 class="ph" style="font-size:20px">Návrhy appky</h3>' : ''}${sug.slice(0, 4).map(card).join('')}${sug.length > 4 ? `<div class="more" hidden>${sug.slice(4).map(card).join('')}</div><button class="morebtn" type="button" id="tmore">Ukázať všetky návrhy (${sug.length})</button>` : ''}` : (act.length ? '' : '<p class="muted">Zatiaľ nič. Návrhy pribúdajú každé ráno.</p>')}
+    <form class="tnew" id="tnew"><button class="btn line" type="button" id="tnewbtn" style="width:100%">Napísať Arturovi vlastnú úlohu</button>
+      <div id="tnewf" hidden><input id="tnt" maxlength="160" placeholder="Čo treba urobiť"><textarea id="tnd" rows="3" maxlength="2000" placeholder="Podrobnosti (nepovinné)"></textarea>
+      <div class="act" style="display:flex;gap:8px;margin-top:10px"><button class="btn gold" type="submit">Poslať</button><button class="btn line" type="button" id="tncancel">Zrušiť</button></div></div></form>`;
+  if ($('#tmore')) $('#tmore').onclick = () => { el.querySelector('.more').hidden = false; $('#tmore').remove(); };
+  el.querySelectorAll('[data-tsend]').forEach(b => b.onclick = () => {
+    const c = b.closest('.task'); if (c.querySelector('textarea')) return;
+    b.closest('.act').insertAdjacentHTML('beforebegin', `<textarea rows="2" maxlength="1000" placeholder="Poznámka pre Artura (nepovinné)"></textarea>`);
+    b.textContent = 'Odoslať'; c.querySelector('textarea').focus();
+    b.onclick = async () => {
+      b.disabled = true;
+      const { error } = await sb.rpc('ads_task_request', { p_id: +c.dataset.tid, p_note: c.querySelector('textarea').value });
+      if (error) { b.disabled = false; toast('Nepodarilo sa odoslať'); return; }
+      toast('Poslané Arturovi'); renderTasks();
+    };
+  });
+  el.querySelectorAll('[data-thide]').forEach(b => b.onclick = async () => {
+    const c = b.closest('.task'); b.disabled = true;
+    const { error } = await sb.rpc('ads_task_dismiss', { p_id: +c.dataset.tid });
+    if (error) { b.disabled = false; toast('Nepodarilo sa'); return; }
+    renderTasks();
+  });
+  $('#tnewbtn').onclick = () => { $('#tnewf').hidden = false; $('#tnewbtn').hidden = true; $('#tnt').focus(); };
+  $('#tncancel').onclick = () => { $('#tnewf').hidden = true; $('#tnewbtn').hidden = false; };
+  $('#tnew').onsubmit = async e => {
+    e.preventDefault(); const t = $('#tnt').value.trim(); if (!t) { $('#tnt').focus(); return; }
+    const { error } = await sb.rpc('ads_task_create', { p_title: t, p_detail: $('#tnd').value });
+    if (error) { toast('Nepodarilo sa odoslať'); return; }
+    toast('Poslané Arturovi'); renderTasks();
+  };
+  if (location.hash === '#ulohy') $('#ulohy').scrollIntoView({ block: 'start' });
 }
 
 // ---------- kam presunúť peniaze ----------

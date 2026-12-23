@@ -1,5 +1,15 @@
 [
   {
+    "id": 8,
+    "date": "2026-12-23",
+    "title": "Čo urobiť: úlohy pre Artura",
+    "items": [
+      "Na Prehľade je nový zoznam „Čo urobiť“. Appka sama navrhuje, čo sa oplatí spraviť (doobjednať tovar, opraviť obrázky, vypnúť stratové produkty, preveriť storná…).",
+      "Ťuknite „Poslať Arturovi“ a úloha mu príde aj s vašou poznámkou. Môžete napísať aj vlastnú úlohu.",
+      "Keď ju Artur vybaví, príde vám upozornenie a uvidíte jeho odpoveď."
+    ]
+  },
+  {
     "id": 7,
     "date": "2026-12-23",
     "title": "Oprava: počet produktov s chybou",

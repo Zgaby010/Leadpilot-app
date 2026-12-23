@@ -292,6 +292,7 @@ async function load(manual) {
   }
   try { const ml = await sb.rpc('lp_admin_mm_list'); st.mm = ml.error ? null : ml.data || []; } catch (e) { st.mm = null; }
   try { const iv = await sb.rpc('lp_admin_invoices'); st.invoices = iv.error ? [] : iv.data || []; } catch (e) { st.invoices = []; }
+  try { const tk = await sb.rpc('ads_tasks_admin'); st.tasks = tk.error ? [] : tk.data || []; } catch (e) { st.tasks = []; }
   st.data = data; route(); if (manual) toast('Obnovené ✓');
 }
 
@@ -300,7 +301,7 @@ function route() {
   const m = location.hash.match(/f=(\d+)/);
   const f = m && st.data?.firms.find(x => x.id === Number(m[1]));
   f ? renderFirm(f) : renderHome();
-  scrollTo(0, 0);
+  if (!f && location.hash === '#ulohy' && $('#ulohy')) $('#ulohy').scrollIntoView({ block: 'start' }); else scrollTo(0, 0);
 }
 addEventListener('hashchange', () => st.data && route());
 
@@ -351,6 +352,28 @@ function overdueHtml() {
   const name = id => (st.data.firms.find(x => x.id === id) || {}).name || 'firma';
   return `<div class="sec"><div class="sechead"><h2>Nezaplatené po splatnosti</h2><span class="muted" style="font-size:15px">${eur(L.reduce((a, i) => a + Number(i.total), 0))}</span></div>
     <div class="leads">${L.map(i => `<button class="firm" type="button" data-f="${i.business_id}"><span class="dot" style="background:#b91c1c"></span><span><span class="nm">${esc(name(i.business_id))} · č. ${esc(i.number)}</span><span class="meta" style="display:block">${eur(i.total)} · splatná ${new Date(i.due_on + 'T12:00:00').toLocaleDateString('sk-SK')}</span></span></button>`).join('')}</div></div>`;
+}
+// úlohy od otca z appky Leonarto
+function tasksHtml() {
+  const T = st.tasks || [];
+  if (!T.length) return '';
+  const open = T.filter(t => t.status !== 'done').length;
+  const lbl = { requested: 'Nové', in_progress: 'Pracuješ na tom', done: 'Hotovo ✓' };
+  const when = d => d ? new Date(d).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  return `<div class="sec" id="ulohy">
+      <div class="sechead"><h2>Úlohy od otca (Leonarto)</h2><span class="muted" style="font-size:15px">${open} otvorené</span></div>
+      <div class="leads">${T.map(t => `<div class="lead ${t.status === 'requested' ? 'new' : ''}" data-task="${t.id}">
+        <div class="h"><b>${esc(t.title)}</b><span class="muted" style="font-size:14px">${lbl[t.status] || ''} · ${when(t.requested_at)}</span></div>
+        ${t.detail ? `<div class="d">${esc(t.detail)}</div>` : ''}${t.impact ? `<div class="d"><b>${esc(t.impact)}</b></div>` : ''}
+        ${t.owner_note ? `<div class="d" style="margin-top:6px"><b>Otec píše:</b> ${esc(t.owner_note)}</div>` : ''}
+        ${t.reply ? `<div class="d" style="margin-top:6px"><b>Tvoja odpoveď:</b> ${esc(t.reply)}</div>` : ''}
+        ${t.status !== 'done' ? `<textarea class="treply" rows="2" maxlength="2000" placeholder="Odpoveď pre otca (nepovinné)" style="width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          ${t.status === 'requested' ? `<button class="btn ghost sm" type="button" data-tk="in_progress">Pracujem na tom</button>` : ''}
+          <button class="btn primary sm" type="button" data-tk="done">Hotovo</button>
+        </div>` : ''}
+      </div>`).join('')}</div>
+    </div>`;
 }
 function requestsHtml() {
   const R = st.data.requests || [];
@@ -467,6 +490,7 @@ function renderHome() {
       <div class="kpi"><b>${eur(m.setupAll)}</b><span>za nastavenia spolu</span></div>
     </div>
     ${alertsHtml()}
+    ${tasksHtml()}
     <div class="sec">
       <div class="sechead"><h2>Firmy</h2>
         <label class="toggle"><input type="checkbox" id="demo" ${st.showDemo ? 'checked' : ''}> Ukázať aj demo</label></div>
@@ -505,6 +529,12 @@ function renderHome() {
     try { await navigator.clipboard.writeText(b.dataset.copy); toast('Skopírované ✓'); } catch (e) { prompt('Skopíruj:', b.dataset.copy); }
   }));
   $('#demo').addEventListener('change', e => { st.showDemo = e.target.checked; renderHome(); });
+  document.querySelectorAll('[data-tk]').forEach(b => b.addEventListener('click', async () => {
+    const c = b.closest('[data-task]'); b.disabled = true;
+    const { error } = await sb.rpc('ads_task_admin_update', { p_id: +c.dataset.task, p_status: b.dataset.tk, p_reply: c.querySelector('.treply') ? c.querySelector('.treply').value : null });
+    if (error) { b.disabled = false; toast('Nepodarilo sa: ' + error.message); return; }
+    toast(b.dataset.tk === 'done' ? 'Hotovo, otcovi príde upozornenie ✓' : 'Otec uvidí, že na tom pracuješ'); load();
+  }));
   document.querySelectorAll('.firm').forEach(b => b.addEventListener('click', () => { location.hash = 'f=' + b.dataset.f; }));
   document.querySelectorAll('[data-rq]').forEach(b => b.addEventListener('click', async () => {
     const r = st.data.requests.find(x => String(x.id) === b.dataset.id); if (!r) return;
