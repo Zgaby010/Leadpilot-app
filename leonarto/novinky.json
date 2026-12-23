@@ -1,5 +1,15 @@
 [
   {
+    "id": 13,
+    "date": "2026-12-23",
+    "title": "Nezaplatené prevody, veľké objednávky a rekordy",
+    "items": [
+      "Predaj → Čakajú na platbu prevodom: objednávky, ktoré zákazník ešte nezaplatil. Keď sa im včas pripomenie, nezrušia sa. Keď ich čaká 3 a viac, príde upozornenie.",
+      "Keď príde objednávka nad 500 € bez DPH, telefón sa ozve (medzi 7:00 a 22:00). Hranica sa dá zmeniť v Nastaveniach.",
+      "Rekordy: keď padne najlepší deň, týždeň alebo mesiac v histórii e-shopu, appka zagratuluje a príde upozornenie. Prehľad rekordov je v karte Predaj."
+    ]
+  },
+  {
     "id": 12,
     "date": "2026-12-23",
     "title": "Oprava: názvy produktov po slovensky",
