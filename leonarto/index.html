@@ -175,6 +175,10 @@ table.t .pill,table.months .pill{padding:3px 7px}
 .recban{display:flex;gap:14px;align-items:center;border-radius:18px;padding:16px 18px;background:linear-gradient(120deg,#8a6a1f,#c9a43a 55%,#e9cf7a);color:#fff;box-shadow:0 10px 26px -14px rgba(120,90,20,.7)}
 .recban .tr{font-size:42px;flex:none}.recban b{font-family:var(--serif);font-size:23px;display:block;line-height:1.15}.recban span{font-size:14.5px;opacity:.95}
 .recgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.recgrid div{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.recgrid span{font-size:13px;color:var(--muted);display:block}.recgrid b{font-family:var(--serif);font-size:24px;display:block;margin:2px 0}.recgrid small{font-size:13px;color:var(--muted)}
+.ptbl td small{display:block;color:var(--muted);font-size:12.5px}.pact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pact .btn{width:100%}
+.pmap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px 10px;align-items:center;font-size:14.5px}.pmap select,.pfrm input,.pfrm select{box-sizing:border-box;width:100%;font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:0}
+.pfrm{display:grid;gap:10px}.pfrm label{font-size:13.5px;color:var(--muted);display:block;margin-bottom:3px}.pfrm .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.pfrm .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.emp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}.warnb{background:#fff8f5;border:1px solid #e8b9a8;border-radius:12px;padding:10px 12px;font-size:14.5px;margin:0 0 12px}
 .steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.steps3 div{border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:13px;line-height:1.35;color:var(--muted)}.steps3 b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.steps3 .now{border-color:var(--gold);background:#fffaf0}.steps3 .now b{color:#8a6a1f}
 .act{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}.act h4{margin:0 0 4px;font-size:16px;line-height:1.35}.act .aacc{font-size:13px;color:var(--muted)}.act p{margin:6px 0 0;font-size:14.5px;line-height:1.45}
 .act .imp{font-weight:700;color:#2c7a4b;margin-top:6px;font-size:14.5px}.act .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}.act .row .btn{padding:8px 14px;font-size:14.5px}
@@ -541,6 +545,7 @@ async function load(manual) {
   st.details = {}; st.shop = {}; st.reports = null; st.prod = {};
   for (const k in cache) delete cache[k];
   try { const c = await sb.rpc('ads_costs_list'); st.costs = c.error ? [] : (c.data || []); } catch (e) { st.costs = []; }
+  try { const pm = await sb.rpc('ads_payroll_months'); st.payM = pm.error ? [] : (pm.data || []); } catch (e) { st.payM = []; }
   render();
   if (!st.newsChecked) { st.newsChecked = true; applySeason(); renderSeasonBanner(); setTimeout(async () => { await checkNews(); setTimeout(checkSince, 400); }, 800); }
   if (manual) toast('Obnovené');
@@ -634,11 +639,12 @@ function render() {
     ops: `<section class="blk" id="opsblk"><h2>Objednávky</h2><p class="sub">Čo visí, storná a rýchlosť doručenia</p><div id="ops"><div class="loading">Načítavam…</div></div></section>`,
     cust: `<section class="blk" id="custblk"><h2>Zákazníci</h2><p class="sub">Koľkí sa vracajú. Mená ani e-maily sa neukladajú, len anonymný kód.</p><div id="cust"><div class="loading">Načítavam…</div></div></section>`,
     stock: `<section class="blk" id="stockblk"><h2>Sklad</h2><p class="sub">Leonarto a Malirskeplatna.cz zo spoločného skladu v Upgates</p><div id="stock"><div class="loading">Načítavam sklad…</div></div></section>`,
-    costs: `<section class="blk"><div id="costbd"></div></section>`,
+    pay: `<section class="blk" id="payblk" hidden><h2>Mzdy z dochádzky</h2><p class="sub">Z dochádzkového systému AMS. Vidíte to len vy a Artur.</p><div id="paybd"><div class="loading">Načítavam…</div></div></section>`,
+    costs: `<section class="blk"><h2 id="costh" hidden>Ostatné náklady</h2><div id="costbd"></div></section>`,
     market: `<section class="blk"><h2>Trh</h2><p class="sub">Čo sa deje na trhu, čo ľudia hľadajú, konkurencia a influenceri</p><div id="mkt"><div class="loading">Načítavam…</div></div></section>`,
     foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
   };
-  const order = { home: ['rec', 'today', 'hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'unpaid', 'sales', 'records', 'season', 'basket', 'price', 'ops', 'returns', 'cust'], stock: ['stock'], market: ['market'], ai: ['ai'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
+  const order = { home: ['rec', 'today', 'hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'unpaid', 'sales', 'records', 'season', 'basket', 'price', 'ops', 'returns', 'cust'], stock: ['stock'], market: ['market'], ai: ['ai'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['pay', 'costs'] }[T] || [];
   $('#view').innerHTML = '<div id="sban"></div>' + order.map(k => sec[k]).join('') + sec.foot;
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
   renderSync();
@@ -648,7 +654,7 @@ function render() {
   if (T === 'sales') { renderShop(from, to); renderSales(from, to); renderUnpaid(); renderRecords(); renderSeason(); renderBasket(); renderPrice(); renderOps(); renderReturns(); renderCust(); }
   if (T === 'stock') renderStock();
   if (T === 'ads') { renderMerch(); renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
-  if (T === 'costs') costList();
+  if (T === 'costs') { costList(); renderPay(); }
   if (T === 'market') renderMarket();
 }
 
@@ -712,8 +718,12 @@ function varCost(lang, n, net, from, to) {
   return costsIn(from, to).filter(c => !c.lang || c.lang === lang).reduce((x, c) => x + (c.kind === 'per_order' ? +c.amount * n : c.kind === 'percent' ? +c.amount / 100 * net : 0), 0);
 }
 // pevné náklady za obdobie: mesačné pomerne podľa dní + jednorazové v období
+function payCost(from, to) {
+  return (st.payM || []).reduce((x, m) => { const ms = m.month, me = add(add(ms.slice(0, 8) + '28', 4).slice(0, 8) + '01', -1);
+    const f = ms > from ? ms : from, t = me < to ? me : to; return f > t ? x : x + +m.cost * days(f, t) / days(ms, me); }, 0);
+}
 function fixedCost(from, to) {
-  return costsIn(from, to).reduce((x, c) => {
+  return payCost(from, to) + costsIn(from, to).reduce((x, c) => {
     if (c.kind === 'monthly') { const f = c.valid_from > from ? c.valid_from : from, t = c.valid_to && c.valid_to < to ? c.valid_to : to; return x + +c.amount * Math.max(0, days(f, t)) / 30.4375; }
     if (c.kind === 'one_off' && c.valid_from >= from && c.valid_from <= to) return x + +c.amount;
     return x;
@@ -1686,6 +1696,128 @@ async function renderRecords() {
   const bm = d.best_month, bd = d.best_day, R = (d.recent || []).slice(0, 6);
   el.innerHTML = `<div class="recgrid">${bd ? `<div><span>Najlepší deň</span><b>${eur(+bd.net)}</b><small>${dLong(bd.d)}</small></div>` : ''}${bm ? `<div><span>Najlepší mesiac</span><b>${eur(+bm.net)}</b><small>${MONL[+bm.m.slice(5, 7) - 1].replace(/^./, c => c.toUpperCase())} ${bm.m.slice(0, 4)}</small></div>` : ''}</div>
     ${R.length ? `<h3 class="ph">Posledné rekordy</h3><ul style="margin:0;padding-left:1.1em;font-size:15px;line-height:1.6">${R.map(r => `<li>🏆 ${esc(r.kind === 'milestone' ? r.label : REC_L[r.kind] || 'Rekord')}: <b>${eur(+r.value)}</b> <span class="muted">(${dShort(r.d)})</span></li>`).join('')}</ul>` : '<p class="muted" style="font-size:14px;margin:10px 0 0">Keď padne nový rekord, appka zagratuluje a príde upozornenie na mobil.</p>'}`;
+}
+
+// ---------- mzdy z dochádzky ----------
+const PAYF = [['name', 'Meno zamestnanca', /meno|priezv|zamestnan|osoba|name/i], ['ams_id', 'Osobné číslo', /osobn|osob\.|č\.|cislo|číslo|\bid\b|kód|kod/i],
+  ['hours', 'Odpracované hodiny', /odprac|odpr|hodin|hod\.|fond|spolu|celkom|worked/i], ['overtime', 'Nadčas (hodiny)', /nadč|nadc|overtime/i],
+  ['weekend', 'Sobota a nedeľa (hodiny)', /sobot|nedeľ|nedel|víkend|vikend|weekend/i], ['holiday', 'Sviatok (hodiny)', /sviat/i], ['night', 'Noc (hodiny)', /noc|nočn|nocn/i],
+  ['vacation', 'Dovolenka (hodiny)', /dovol/i], ['sick_days', 'PN (dni)', /\bpn\b|práceneschop|praceneschop|choroba|nemoc/i], ['bonus', 'Prémie / odmeny (€)', /prémi|premi|odmen|bonus/i]];
+const hNum = v => { if (v == null || v === '') return 0; if (typeof v === 'number') return v; const t = String(v).trim().replace(/\s/g, ''); const hm = t.match(/^(-?\d+):(\d{1,2})(?::\d{1,2})?$/); if (hm) return +hm[1] + (hm[1].startsWith('-') ? -1 : 1) * hm[2] / 60; const n = parseFloat(t.replace(',', '.')); return isFinite(n) ? n : 0; };
+const monthName = m => { const x = MONL[+m.slice(5, 7) - 1]; return x.charAt(0).toUpperCase() + x.slice(1) + ' ' + m.slice(0, 4); };
+const prevMonth = () => { const t = todayYmd(); return add(t.slice(0, 8) + '01', -1).slice(0, 8) + '01'; };
+async function renderPay(month) {
+  const sec = $('#payblk'), el = $('#paybd'); if (!el) return;
+  st.payMonth = month || st.payMonth || prevMonth();
+  const { data: d, error } = await sb.rpc('ads_payroll', { p_month: st.payMonth });
+  if ($('#paybd') !== el) return;
+  if (error || !d) { sec.hidden = true; return; }
+  sec.hidden = false; $('#costh').hidden = false; st.payData = d;
+  const rows = d.rows || [], T = d.total || {}, done = rows.filter(r => r.has), cur = todayYmd().slice(0, 8) + '01';
+  const months = [...new Set([prevMonth(), cur, ...(d.months || []).map(m => m.month)])].sort().reverse().slice(0, 8);
+  const dup = (st.costs || []).some(c => c.kind === 'monthly' && /mzd|odvod/i.test(c.name) && overlaps(c, st.payMonth, add(add(st.payMonth.slice(0, 8) + '28', 4).slice(0, 8) + '01', -1)));
+  el.innerHTML = `<div class="seg" id="paym" style="margin-bottom:12px">${months.map(m => `<button type="button" data-m="${m}" aria-pressed="${m === st.payMonth}">${monthName(m)}</button>`).join('')}</div>
+    ${dup && done.length ? '<div class="warnb"><b>Pozor:</b> v nákladoch nižšie sú ručne zapísané aj mzdy alebo odvody. Keď sú mzdy z dochádzky, ručnú položku na tento mesiac ukončite, aby sa nerátali dvakrát.</div>' : ''}
+    ${done.length ? `<div class="fc csum"><div><span>Hrubé mzdy</span><b>${eur(+T.gross)}</b></div><div><span>Náklad firmy s odvodmi</span><b>${eur(+T.cost)}</b></div><div><span>Odpracované hodiny</span><b>${num(Math.round(+T.hours))}</b></div><div><span>Hodina práce stojí firmu</span><b>${T.hours ? eur2(+T.cost / +T.hours) : '–'}</b></div></div>
+      ${T.norate ? `<div class="warnb">${T.norate} ${T.norate === 1 ? 'zamestnanec nemá' : 'zamestnanci nemajú'} zapísanú hodinovú sadzbu, preto sa im mzda nepočíta. Doplňte ju v časti Zamestnanci a sadzby.</div>` : ''}
+      <table class="t ptbl"><thead><tr><th>Zamestnanec</th><th>Hodiny</th><th>Hrubá mzda</th></tr></thead><tbody>${done.map(r => `<tr data-pe="${r.id}" style="cursor:pointer"><td>${esc(r.name)}<small>${r.rate ? dec(+r.rate) + ' €/h' : '<span class="down">bez sadzby</span>'}${r.ams_id ? ', č. ' + esc(r.ams_id) : ''}${[+r.overtime ? `nadčas ${dec(+r.overtime, 1)} h` : '', +r.weekend ? `víkend ${dec(+r.weekend, 1)} h` : '', +r.night ? `noc ${dec(+r.night, 1)} h` : '', +r.holiday ? `sviatok ${dec(+r.holiday, 1)} h` : '', +r.vacation ? `dovolenka ${dec(+r.vacation, 1)} h` : '', +r.sick_days ? `PN ${dec(+r.sick_days, 0)} d` : '', +r.bonus ? `prémie ${eur(+r.bonus)}` : ''].filter(Boolean).map(x => ', ' + x).join('')}</small></td>
+        <td>${dec(+r.hours, 1)}</td>
+        <td>${eur(+r.gross)}<small>s odvodmi<br>${eur(+r.cost)}</small></td></tr>`).join('')}</tbody></table>`
+    : `<div class="fc">Za ${monthName(st.payMonth).toLowerCase()} ešte nie je nahratá dochádzka.${rows.length ? '' : ' Začnite nahratím mesačného prehľadu z AMS, zamestnanci sa vytvoria sami.'}</div>`}
+    <div class="pact"><button class="btn gold" type="button" id="payimp">Nahrať dochádzku z AMS</button><button class="btn line" type="button" id="payemp">Zamestnanci a sadzby</button></div>
+    <button class="morebtn" type="button" id="payset" style="margin-top:10px">Príplatky a odvody (${dec(+((d.settings || {}).employer || 36.2), 1)} %)</button>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">Je to odhad pre prehľad a čistý zisk: hodiny × sadzba, príplatky v % zo sadzby, odvody firmy. Presnú výplatu (dane, PN, dovolenka podľa priemeru) počíta účtovníčka.</p>`;
+  $('#paym').onclick = e => { const b = e.target.closest('button'); if (b) renderPay(b.dataset.m); };
+  $('#payimp').onclick = payImport; $('#payemp').onclick = payEmployees; $('#payset').onclick = paySettings;
+  el.querySelectorAll('[data-pe]').forEach(tr => tr.onclick = () => payEditRow(rows.find(r => r.id === +tr.dataset.pe)));
+}
+const payBack = () => `<button class="morebtn" type="button" id="payback" style="margin-bottom:10px">‹ Späť na mzdy</button>`;
+const payBackOn = () => { $('#payback').onclick = () => renderPay(); };
+function parseCSV(buf) {
+  let txt; try { txt = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { txt = new TextDecoder('windows-1250').decode(buf); }
+  txt = txt.replace(/^\uFEFF/, '');
+  const first = txt.split(/\r?\n/).find(l => l.trim()) || '', dl = [';', '\t', ','].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const out = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < txt.length; i++) { const ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"') q = true; else if (ch === dl) { row.push(cell); cell = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; } else cell += ch; }
+  if (cell !== '' || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+async function loadXLSX() { if (window.XLSX) return window.XLSX; await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); return window.XLSX; }
+function payImport() {
+  const el = $('#paybd');
+  el.innerHTML = `${payBack()}<div class="pfrm"><div><label>Za ktorý mesiac</label><input type="month" id="pim" value="${st.payMonth.slice(0, 7)}"></div>
+    <div><label>Súbor z AMS (Excel alebo CSV)</label><input type="file" id="pif" accept=".xlsx,.xls,.csv,.txt"></div>
+    <p class="muted" style="font-size:13.5px;margin:0">V AMS: mesačný prehľad dochádzky → export do Excelu (alebo CSV). Stačí jeden riadok na zamestnanca, denné záznamy appka sčíta sama.</p><div id="pimap"></div></div>`;
+  payBackOn();
+  $('#pif').onchange = async () => {
+    const f = $('#pif').files[0]; if (!f) return;
+    $('#pimap').innerHTML = '<div class="loading">Čítam súbor…</div>';
+    let rows;
+    try {
+      if (/\.(csv|txt)$/i.test(f.name)) rows = parseCSV(await f.arrayBuffer());
+      else { const X = await loadXLSX(); const wb = X.read(await f.arrayBuffer(), { type: 'array', raw: false, codepage: 1250 }); rows = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: false }); }
+    }
+    catch (e) { $('#pimap').innerHTML = '<div class="warnb">Súbor sa nepodarilo prečítať. Skúste ho uložiť z AMS ako Excel (.xlsx) alebo CSV.</div>'; return; }
+    const hi = rows.findIndex(r => r.filter(c => /[a-zá-ž]/i.test(String(c))).length >= 2);
+    if (hi < 0) { $('#pimap').innerHTML = '<div class="warnb">V súbore som nenašiel hlavičku s názvami stĺpcov.</div>'; return; }
+    const head = rows[hi].map(c => String(c).trim()), data = rows.slice(hi + 1).filter(r => r.some(c => String(c).trim() !== ''));
+    const guess = {}; PAYF.forEach(([k, , re]) => { const i = head.findIndex((h, j) => re.test(h) && !Object.values(guess).includes(j)); if (i >= 0) guess[k] = i; });
+    const opt = sel => `<option value="">— nie je —</option>` + head.map((h, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${esc(h || 'stĺpec ' + (i + 1))}</option>`).join('');
+    $('#pimap').innerHTML = `<h3 class="ph" style="margin-top:6px">Ktorý stĺpec je čo</h3><p class="muted" style="font-size:13.5px;margin:0 0 8px">Appka odhadla podľa názvov, skontrolujte. Hodiny môžu byť aj v tvare 160:30.</p>
+      <div class="pmap">${PAYF.map(([k, l]) => `<span>${l}</span><select data-k="${k}">${opt(guess[k])}</select>`).join('')}</div><div id="piprev" style="margin-top:12px"></div>
+      <button class="btn gold" type="button" id="pisave" style="width:100%;margin-top:12px">Uložiť dochádzku</button>`;
+    const build = () => { const map = {}; $('#pimap').querySelectorAll('select').forEach(s => { if (s.value !== '') map[s.dataset.k] = +s.value; });
+      const agg = new Map();
+      for (const r of data) { const name = map.name != null ? String(r[map.name]).trim() : '', id = map.ams_id != null ? String(r[map.ams_id]).trim() : '';
+        if (!name && !id) continue; if (/^(spolu|celkom|súčet|sucet|total|suma)/i.test(name) || /^(spolu|celkom|súčet|sucet|total|suma)/i.test(id)) continue;
+        const key = (id || name).toLowerCase(), o = agg.get(key) || { name, ams_id: id }; if (!o.name && name) o.name = name;
+        for (const [k] of PAYF.slice(2)) if (map[k] != null) o[k] = (o[k] || 0) + hNum(r[map[k]]);
+        agg.set(key, o); }
+      return [...agg.values()]; };
+    const prev = () => { const L = build(); st.payImp = L;
+      $('#piprev').innerHTML = L.length ? `<p style="margin:0 0 6px;font-size:14.5px"><b>${L.length}</b> zamestnancov, spolu ${dec(L.reduce((x, o) => x + (o.hours || 0), 0), 1)} hodín.</p>${tbl8('<th>Zamestnanec</th><th>Hodiny</th><th>Nadčas</th>', L.map(o => `<tr><td>${esc(o.name || o.ams_id)}</td><td>${dec(o.hours || 0, 1)}</td><td>${dec(o.overtime || 0, 1)}</td></tr>`))}` : '<div class="warnb">Nevidím žiadnych zamestnancov – vyberte stĺpec s menom alebo osobným číslom.</div>'; };
+    $('#pimap').querySelectorAll('select').forEach(s => s.onchange = prev); prev();
+    $('#pisave').onclick = async () => { if (!(st.payImp || []).length) return; const m = $('#pim').value + '-01'; $('#pisave').disabled = true;
+      const { data: r, error } = await sb.rpc('ads_attendance_import', { p_month: m, p_rows: st.payImp, p_source: 'AMS: ' + f.name.slice(0, 80) });
+      if (error) { toast('Nepodarilo sa uložiť'); $('#pisave').disabled = false; return; }
+      toast(`Uložené: ${r.imported} zamestnancov${r.created ? `, ${r.created} nových` : ''}`); await refreshPayM(); renderPay(m); };
+  };
+}
+async function refreshPayM() { const pm = await sb.rpc('ads_payroll_months'); st.payM = pm.error ? [] : (pm.data || []); }
+async function payEmployees() {
+  const el = $('#paybd'), rows = (st.payData && st.payData.rows) || [];
+  const item = r => `<div class="emp" data-eid="${r ? r.id : ''}"><div class="pfrm"><div class="two"><div><label>Meno</label><input data-f="name" value="${esc(r ? r.name : '')}"></div><div><label>Osobné číslo v AMS</label><input data-f="ams_id" value="${esc(r && r.ams_id || '')}"></div></div>
+    <div class="two"><div><label>Hodinová sadzba (€ brutto)</label><input data-f="rate" inputmode="decimal" value="${r && r.rate != null ? String(r.rate).replace('.', ',') : ''}"></div><div><label>Stav</label><select data-f="active"><option value="true" ${!r || r.active ? 'selected' : ''}>Pracuje</option><option value="false" ${r && !r.active ? 'selected' : ''}>Už nepracuje</option></select></div></div>
+    <button class="btn line" type="button" data-esave>Uložiť</button></div></div>`;
+  el.innerHTML = `${payBack()}<p class="muted" style="font-size:14px;margin:0 0 10px">Zamestnanci sa vytvoria aj sami pri nahratí dochádzky, stačí im doplniť sadzbu.</p>${rows.map(item).join('')}<h3 class="ph">Nový zamestnanec</h3>${item(null)}`;
+  payBackOn();
+  el.querySelectorAll('[data-esave]').forEach(b => b.onclick = async () => { const box = b.closest('.emp'), v = f => box.querySelector(`[data-f="${f}"]`).value;
+    const p = { id: box.dataset.eid || null, name: v('name'), ams_id: v('ams_id'), rate: v('rate').replace(',', '.').trim(), active: v('active') === 'true' };
+    if (!p.name.trim()) { toast('Doplňte meno'); return; } if (p.rate && !isFinite(+p.rate)) { toast('Sadzba musí byť číslo'); return; }
+    b.disabled = true; const { error } = await sb.rpc('ads_employee_save', { p }); b.disabled = false;
+    if (error) { toast('Nepodarilo sa uložiť'); return; } toast('Uložené'); await refreshPayM();
+    const { data } = await sb.rpc('ads_payroll', { p_month: st.payMonth }); st.payData = data; if (!p.id) payEmployees(); });
+}
+function payEditRow(r) {
+  const el = $('#paybd'), F = PAYF.slice(2);
+  el.innerHTML = `${payBack()}<h3 class="ph" style="margin-top:0">${esc(r.name)}, ${monthName(st.payMonth).toLowerCase()}</h3><div class="pfrm"><div class="two">${F.map(([k, l]) => `<div><label>${l}</label><input data-f="${k}" inputmode="decimal" value="${r[k] != null ? String(r[k]).replace('.', ',') : ''}"></div>`).join('')}</div>
+    <button class="btn gold" type="button" id="pesave">Uložiť opravu</button></div>`;
+  payBackOn();
+  $('#pesave').onclick = async () => { const o = { name: r.name, ams_id: r.ams_id || '' }; el.querySelectorAll('[data-f]').forEach(i => o[i.dataset.f] = hNum(i.value));
+    const { error } = await sb.rpc('ads_attendance_import', { p_month: st.payMonth, p_rows: [o], p_source: 'ručne' });
+    if (error) { toast('Nepodarilo sa uložiť'); return; } toast('Uložené'); await refreshPayM(); renderPay(); };
+}
+function paySettings() {
+  const el = $('#paybd'), s = (st.payData && st.payData.settings) || {};
+  const f = (k, l) => `<div><label>${l}</label><input data-f="${k}" inputmode="decimal" value="${String(s[k] ?? '').replace('.', ',')}"></div>`;
+  el.innerHTML = `${payBack()}<div class="pfrm"><p class="muted" style="font-size:14px;margin:0">Príplatky sa pripočítajú k hodinám v % z hodinovej sadzby. Odvody firmy sú % z hrubej mzdy (na Slovensku 2025 spolu 36,2 %, overte s účtovníčkou).</p>
+    <div class="two">${f('overtime', 'Nadčas +%')}${f('weekend', 'Sobota a nedeľa +%')}${f('holiday', 'Sviatok +%')}${f('night', 'Noc +%')}</div>${f('employer', 'Odvody firmy %')}
+    <button class="btn gold" type="button" id="pssave">Uložiť</button></div>`;
+  payBackOn();
+  $('#pssave').onclick = async () => { const p = {}; el.querySelectorAll('[data-f]').forEach(i => p[i.dataset.f] = hNum(i.value));
+    const { error } = await sb.rpc('ads_payroll_settings_save', { p }); if (error) { toast('Nepodarilo sa uložiť'); return; } toast('Uložené'); await refreshPayM(); renderPay(); };
 }
 
 // ---------- kam presunúť peniaze ----------

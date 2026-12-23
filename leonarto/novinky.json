@@ -1,5 +1,15 @@
 [
   {
+    "id": 14,
+    "date": "2026-12-23",
+    "title": "Mzdy z dochádzky",
+    "items": [
+      "Náklady → Mzdy z dochádzky: nahráte mesačný prehľad z dochádzkového systému AMS (Excel alebo CSV) a appka spočíta hrubé mzdy a náklad firmy s odvodmi.",
+      "Zamestnanci sa vytvoria sami, stačí im doplniť hodinovú sadzbu. Príplatky za nadčas, víkend, sviatok a noc sa dajú nastaviť.",
+      "Mzdy sa samy započítajú do čistého zisku. Vidíte ich len vy a Artur."
+    ]
+  },
+  {
     "id": 13,
     "date": "2026-12-23",
     "title": "Nezaplatené prevody, veľké objednávky a rekordy",
