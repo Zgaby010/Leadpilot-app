@@ -1,5 +1,16 @@
 [
   {
+    "id": 10,
+    "date": "2026-12-23",
+    "title": "Prehľadnejšia appka a Vianoce",
+    "items": [
+      "Hore na Prehľade sú dlaždice „Dnes v skratke“: včerajšie tržby, mesiac, reklama, sklad, objednávky a úlohy. Ťuknutím skočíte rovno na detail.",
+      "Na kartách dole sú čísla, keď treba niečo riešiť (napr. koľko produktov dochádza).",
+      "Keď appku otvoríte po dlhšom čase, ukáže sa, čo sa medzitým stalo.",
+      "Vianočná verzia so snehom. Ťuknite na vianočný pás a uvidíte december oproti vlaňajšku. Na Silvestra príde ohňostroj a „Rok 2026 v číslach“, potom sa appka vráti do normálu."
+    ]
+  },
+  {
     "id": 9,
     "date": "2026-12-23",
     "title": "Nová karta Trh",
