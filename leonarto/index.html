@@ -148,6 +148,17 @@ table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:r
 table.t .pill,table.months .pill{padding:3px 7px}
 .set{display:grid;gap:14px}
 .ph{font-family:var(--serif);font-size:24px;margin:22px 0 2px}
+.wf{width:100%;border-collapse:collapse;font-size:16px}.wf td{padding:9px 0;border-bottom:1px solid var(--line)}.wf td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wf tr.tot td{border-bottom:0;border-top:2px solid var(--gold);font-weight:700;font-size:19px;padding-top:12px}.wf .s{display:block;color:var(--muted);font-size:13px}
+.cgrp h3{font-family:var(--serif);font-size:22px;margin:22px 0 4px}
+.citem{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font:inherit;color:inherit;cursor:pointer}
+.citem .s{display:block;color:var(--muted);font-size:13.5px}.citem b{white-space:nowrap}
+.cform{display:grid;gap:14px}.cform label{font-weight:600;font-size:14.5px;display:block;margin-bottom:6px}
+.cform input,.cform select,.cform textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.cform .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.cform>*{min-width:0}.cform input,.cform select{box-sizing:border-box;max-width:100%;min-width:0}#costbd{overflow-x:hidden}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
+.csum{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px}.csum span{display:block;color:var(--muted);font-size:13px}.csum b{font-size:20px}
 body.rep #app,body.rep #login{display:none}
 #report{background:#fff;min-height:100svh;padding:0 0 40px}
 .rbar{position:sticky;top:0;display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
@@ -235,6 +246,7 @@ table.t td .s{white-space:normal}
     <div class="brand">Leonarto</div>
     <div class="r">
       <button class="iconbtn" id="refresh" aria-label="Obnoviť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+      <button class="iconbtn" data-costs aria-label="Náklady firmy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/><path d="M7 6V4.5h10V6"/></svg></button>
       <button class="iconbtn" id="opset" aria-label="Nastavenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </div>
   </div></header>
@@ -250,6 +262,10 @@ table.t td .s{white-space:normal}
 </div>
 
 <div id="report" hidden></div>
+<dialog class="sheet" id="costd" aria-labelledby="costt">
+  <div class="hd"><h2 id="costt">Náklady firmy</h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bd" id="costbd"></div>
+</dialog>
 <dialog class="sheet" id="acc" aria-labelledby="acct">
   <div class="hd"><h2 id="acct"></h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bd" id="accbd"></div>
@@ -269,9 +285,9 @@ table.t td .s{white-space:normal}
       <button class="btn gold" id="mgsave">Uložiť maržu</button>
       <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
       <div>
-        <label for="occ" style="font-weight:600">Doprava, balenie a poplatky na 1 objednávku</label>
-        <p class="muted" style="margin:4px 0 10px;font-size:14.5px">Čo firmu stojí jedna objednávka okrem tovaru: doprava, ktorú neplatí zákazník, krabica, platobná brána. Appka to odpočíta od zisku.</p>
-        <div style="display:flex;gap:10px;align-items:center"><input type="number" id="occ" min="0" max="200" step="0.1" inputmode="decimal" style="width:120px;font-size:20px;padding:10px 12px;border:1px solid var(--line);border-radius:10px"> <span style="font-size:18px">€</span><button class="btn line" id="occsave" type="button" style="margin-left:auto">Uložiť</button></div>
+        <div style="font-weight:600">Náklady firmy</div>
+        <p class="muted" style="margin:4px 0 10px;font-size:14.5px">Mzdy, nájom, doprava, balenie, poplatky a všetko ostatné. Appka z nich spočíta skutočný čistý zisk.</p>
+        <button class="btn line" type="button" data-costs style="width:100%">Otvoriť náklady</button>
       </div>
       <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
       <div>
@@ -431,6 +447,7 @@ async function load(manual) {
   st.raw = data; index(data);
   try { const ag = await sb.rpc('ads_agency'); st.agency = ag.error ? null : ag.data; } catch (e) { st.agency = null; }
   st.details = {}; st.shop = {}; st.reports = null; st.prod = {};
+  try { const c = await sb.rpc('ads_costs_list'); st.costs = c.error ? [] : (c.data || []); } catch (e) { st.costs = []; }
   render();
   if (manual) toast('Obnovené');
 }
@@ -487,6 +504,7 @@ function render() {
     ${hero}
     <section class="blk" id="tyzden" hidden><h2>Zhrnutie týždňa</h2><p class="sub" id="wksub"></p><div class="fc wk" id="wk"></div><div id="wkalerts"></div></section>
     <section class="blk" id="shopblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Skutočné tržby z e-shopu</h2><p class="sub">Leonarto a Malirskeplatna.cz priamo z Upgates, bez DPH, bez storien. Maliarske-platno.sk beží inde, preto tu nie je.</p><div id="shop"><div class="loading">Načítavam e-shop…</div></div></section>
+    <section class="blk" id="netblk" ${st.brand === 'all' ? '' : 'hidden'}><h2>Čistý zisk</h2><p class="sub">Čo firme naozaj zostane ${PLABEL[st.period]} po tovare, reklame a všetkých nákladoch</p><div id="net"><div class="loading">Počítam…</div></div></section>
     <section class="blk" id="budblk" ${st.brand === 'all' ? '' : 'hidden'}><h2>Kam presunúť peniaze</h2><p class="sub">Podľa posledných 30 celých dní. Koľko zisku prinesie 1 € v reklame v každej krajine.</p><div id="bud"><div class="loading">Počítam…</div></div></section>
     <section class="blk" id="prodblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Zisk po produktoch</h2><p class="sub">Reklama na jednotlivé produkty v nákupných kampaniach, po odpočítaní nákupnej ceny</p><div id="prod"><div class="loading">Načítavam produkty…</div></div></section>
     <section class="blk"><h2>Na čo si dať pozor</h2><p class="sub">Za posledných 14 dní, bez ohľadu na zvolené obdobie</p><div class="alerts" id="alerts"></div></section>
@@ -501,7 +519,7 @@ function render() {
     <section class="blk"><h2>Krajiny a e-shopy</h2><p class="sub">Zoradené podľa toho, koľko do nich ide. Ťuknite pre detail.</p><div class="list" id="acclist">${list}</div></section>
     <footer class="foot"><span id="sync"></span><span>Hodnoty z Google Ads. Tržby sú tak, ako ich nameria Google.</span></footer>`;
 
-  renderAlerts(); renderInsights(rows, cur); renderSync(); renderForecast(); renderAgency(); renderShop(from, to); renderShopList(from, to); renderWeekly(); renderBudget(); renderProducts(from, to);
+  renderAlerts(); renderInsights(rows, cur); renderSync(); renderForecast(); renderAgency(); renderShop(from, to); renderShopList(from, to); renderWeekly(); renderNet(from, to); renderBudget(); renderProducts(from, to);
   drawChart($('#chart'), $('#tip'), ids, from, to);
 }
 
@@ -555,6 +573,25 @@ function renderInsights(rows, cur) {
   $('#ins').innerHTML = out.map(t => `<li>${t}</li>`).join('');
 }
 
+// ---------- náklady firmy ----------
+st.costs = [];
+const KIND = { monthly: 'Mesačne', per_order: 'Na objednávku', percent: 'Z tržieb', one_off: 'Jednorazovo' };
+const overlaps = (c, from, to) => c.valid_from <= to && (!c.valid_to || c.valid_to >= from);
+const costsIn = (from, to) => (st.costs || []).filter(c => overlaps(c, from, to));
+// premenlivé náklady jednej krajiny (jazyk e-shopu): na objednávku + % z tržieb
+function varCost(lang, n, net, from, to) {
+  return costsIn(from, to).filter(c => !c.lang || c.lang === lang).reduce((x, c) => x + (c.kind === 'per_order' ? +c.amount * n : c.kind === 'percent' ? +c.amount / 100 * net : 0), 0);
+}
+// pevné náklady za obdobie: mesačné pomerne podľa dní + jednorazové v období
+function fixedCost(from, to) {
+  return costsIn(from, to).reduce((x, c) => {
+    if (c.kind === 'monthly') { const f = c.valid_from > from ? c.valid_from : from, t = c.valid_to && c.valid_to < to ? c.valid_to : to; return x + +c.amount * Math.max(0, days(f, t)) / 30.4375; }
+    if (c.kind === 'one_off' && c.valid_from >= from && c.valid_from <= to) return x + +c.amount;
+    return x;
+  }, 0);
+}
+const hasVar = (from, to) => costsIn(from, to).some(c => c.kind === 'per_order' || c.kind === 'percent');
+
 // ---------- e-shop (Upgates) ----------
 const LANG2CC = { sk: 'sk', hu: 'hu', hr: 'hr', it: 'it', ro: 'ro', sl: 'si', si: 'si', bg: 'bg', cs: 'cz', pl: 'pl', de: 'de', at: 'at' };
 const ccOf = a => ((a.domain.match(/\.([a-z]{2})$/i) || [])[1] || '').toLowerCase();
@@ -595,10 +632,10 @@ async function renderShop(from, to) {
   if (!langs.length) { el.innerHTML = `<div class="muted">${d.first_date && from < d.first_date ? 'E-shop má údaje až od ' + dLong(d.first_date) + '.' : 'V tomto období nie sú v e-shope objednávky.'}</div>`; return; }
   const accOf = l => st.acc.find(x => x.id === LANG_ACC[l.lang]);
   const vis = l => { const a = accOf(l); return st.brand === 'all' || (a ? a.brand === st.brand : st.brand === 'leonarto'); };
-  const oc = +d.order_cost || 0;
+  const hv = hasVar(from, to);
   const rows = langs.filter(vis).map(l => { const a = accOf(l), cc = a ? ccOf(a) : (LANG2CC[l.lang] || l.lang); const ad = a ? sum([a.id], from, to) : { c: 0, v: 0, n: 0, k: 0 };
     const m = l.net_known > 0 ? (l.net_known - l.buy_known) / l.net_known : st.margin;
-    return { l, cc, a, ad, net: +l.net, gross: +l.gross, n: l.n, marginPct: m, margin: (+l.goods) * m - l.n * oc, known: l.net_known > 0 }; });
+    return { l, cc, a, ad, net: +l.net, gross: +l.gross, n: l.n, marginPct: m, margin: (+l.goods) * m - varCost(l.lang, l.n, +l.net, from, to), known: l.net_known > 0 }; });
   if (!rows.length) { el.innerHTML = '<div class="muted">Pre túto značku nie sú údaje z e-shopu.</div>'; return; }
   const T = rows.reduce((s, r) => ({ net: s.net + r.net, gross: s.gross + r.gross, n: s.n + r.n, margin: s.margin + r.margin, ads: s.ads + r.ad.c, gv: s.gv + r.ad.v, adNet: s.adNet + (r.ad.c ? r.net : 0) }), { net: 0, gross: 0, n: 0, margin: 0, ads: 0, gv: 0, adNet: 0 });
   const knownNet = langs.reduce((s, l) => s + (+l.net_known || 0), 0), knownBuy = langs.reduce((s, l) => s + (+l.buy_known || 0), 0);
@@ -607,14 +644,14 @@ async function renderShop(from, to) {
   const name = r => r.a ? r.a.title : COUNTRY[r.cc] ? COUNTRY[r.cc][1] : 'Ostatné', flag = r => r.a ? r.a.flag : (COUNTRY[r.cc] || ['🏳️'])[0];
   const early = d.first_date && from < d.first_date ? `<p class="muted" style="font-size:13.5px;margin:10px 0 0">E-shop má údaje od ${dLong(d.first_date)}, skoršie dni chýbajú.</p>` : '';
   const useM = realMargin && Math.abs(realMargin - st.margin) > 0.02 ? `<p style="margin:12px 0 0;font-size:15px">Skutočná priemerná marža podľa nákupných cien je <b>${pct(realMargin)}</b> (v nastaveniach je ${pct(st.margin)}). <button class="morebtn" data-usemargin="${realMargin.toFixed(3)}" style="margin:0">Použiť ${pct(realMargin)}</button></p>` : '';
-  const ocTxt = oc ? `, po odpočítaní ${eur2(oc)} na objednávku za dopravu a balenie` : '';
+  const ocTxt = hv ? ' po odpočítaní nákladov na objednávky (doprava, balenie, poplatky)' : '';
   const gRows = rows.filter(r => r.ad.c > 0 && r.net > 0);
   el.innerHTML = `
     <div class="fc">
       <div class="row">
         <div><span class="muted">Tržby bez DPH</span><b>${eur(T.net)}</b></div>
         <div><span class="muted">Objednávky</span><b>${num(T.n)}</b></div>
-        <div><span class="muted">${oc ? 'Marža po doprave' : 'Hrubá marža'}</span><b>${eur(T.margin)}</b></div>
+        <div><span class="muted">${hv ? 'Marža po doprave' : 'Hrubá marža'}</span><b>${eur(T.margin)}</b></div>
         <div><span class="muted">Google Ads</span><b>${eur(T.ads)}</b></div>
         <div><span class="muted">Reklama z tržieb</span><b><span class="pill ${pnoCls(pno)}" style="font-size:18px;padding:2px 10px;margin:0">${dec(pno * 100, 1)} %</span></b></div>
         <div><span class="muted">Zostane po reklame</span><b class="${left >= 0 ? 'up' : 'down'}">${eur(left)}</b></div>
@@ -728,18 +765,108 @@ async function renderProducts(from, to) {
   el.innerHTML = sumTxt + prodTables(d, filt) + `<p class="muted" style="font-size:13px;margin:8px 0 0">Zisk = tržby z reklamy × marža produktu (podľa nákupnej a predajnej ceny v e-shope) mínus reklama. Kde nákupnú cenu nepoznáme (Maliarske-platno.sk, niektoré produkty), je marža odhadnutá z nastavení.</p>`;
 }
 
+// ---------- čistý zisk ----------
+async function renderNet(from, to) {
+  const el = $('#net'); if (!el || $('#netblk').hidden) return;
+  const d = await getShop(from, to);
+  if ($('#net') !== el) return;
+  if (!shopReady(d) || !(d.langs || []).length) { el.innerHTML = '<div class="muted">Pre toto obdobie nie sú údaje z e-shopu.</div>'; return; }
+  const L = d.langs;
+  const rev = L.reduce((x, l) => x + +l.net, 0);
+  const goods = L.reduce((x, l) => x + (+l.goods) * (1 - shopMargin(l)), 0);
+  const ads = L.reduce((x, l) => x + (LANG_ACC[l.lang] ? sum([LANG_ACC[l.lang]], from, to).c : 0), 0);
+  const otherAds = st.acc.filter(a => !ACC_LANG[a.id]).reduce((x, a) => x + sum([a.id], from, to).c, 0);
+  const vc = L.reduce((x, l) => x + varCost(l.lang, l.n, +l.net, from, to), 0);
+  const fx = fixedCost(from, to);
+  const profit = rev - goods - ads - otherAds - vc - fx;
+  const none = !(st.costs || []).length;
+  el.innerHTML = `
+    ${none ? `<div class="fc" style="margin-bottom:14px">Zatiaľ nie sú zapísané žiadne náklady firmy (mzdy, nájom, doprava…), preto je tento zisk vyšší než skutočný. <button class="morebtn" data-costs style="margin:0">Zapísať náklady</button></div>` : ''}
+    <table class="wf"><tbody>
+      <tr><td>Tržby e-shopu bez DPH<span class="s">Leonarto a Malirskeplatna.cz</span></td><td>${eur(rev)}</td></tr>
+      <tr><td>− Tovar<span class="s">podľa nákupných cien</span></td><td>−${eur(goods)}</td></tr>
+      <tr><td>− Google reklama<span class="s">Leonarto a Plátna Česko</span></td><td>−${eur(ads)}</td></tr>
+      ${otherAds ? `<tr><td>− Ostatná Google reklama<span class="s">Maliarske-platno.sk a Bestposters, ich tržby tu nie sú</span></td><td>−${eur(otherAds)}</td></tr>` : ''}
+      <tr><td>− Doprava, balenie, poplatky<span class="s">náklady na objednávku a percentom z tržieb</span></td><td>−${eur(vc)}</td></tr>
+      <tr><td>− Mzdy, nájom a ostatné<span class="s">mesačné náklady pomerne za obdobie + jednorazové</span></td><td>−${eur(fx)}</td></tr>
+      <tr class="tot"><td>Čistý zisk${rev ? `<span class="s" style="font-weight:400">${pct(profit / rev)} z tržieb</span>` : ''}</td><td class="${profit >= 0 ? 'up' : 'down'}">${eur(profit)}</td></tr>
+    </tbody></table>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">Pred daňou z príjmu. Tržby Maliarske-platno.sk a Bestposters nie sú napojené, ich reklama je odpočítaná. <button class="morebtn" data-costs style="margin:0">Upraviť náklady</button></p>`;
+}
+
+// ---------- náklady: obrazovka ----------
+const PRESETS = [['Mzdy', 'monthly'], ['Odvody', 'monthly'], ['Nájom a sklad', 'monthly'], ['Energie', 'monthly'], ['Doprava', 'per_order'], ['Balenie', 'per_order'], ['Platobná brána', 'percent'], ['Upgates a softvér', 'monthly'], ['Agentúra', 'monthly'], ['Účtovníctvo', 'monthly'], ['Telefón a internet', 'monthly'], ['Iná reklama', 'monthly'], ['Auto a pohonné hmoty', 'monthly'], ['Iné', 'monthly']];
+const LANGS = [['', 'Všetky krajiny'], ['sk', 'Slovensko'], ['cs', 'Česko (Malirskeplatna.cz)'], ['hu', 'Maďarsko'], ['hr', 'Chorvátsko'], ['ro', 'Rumunsko'], ['it', 'Taliansko'], ['sl', 'Slovinsko'], ['bg', 'Bulharsko']];
+const amtTxt = c => c.kind === 'monthly' ? `${eur2(c.amount)} / mes.` : c.kind === 'per_order' ? `${eur2(c.amount)} / obj.` : c.kind === 'percent' ? `${dec(+c.amount, 2)} % z tržieb` : eur2(c.amount);
+function costList() {
+  const t = todayYmd(), act = (st.costs || []).filter(c => overlaps(c, t, t)), mm = act.filter(c => c.kind === 'monthly').reduce((x, c) => x + +c.amount, 0);
+  const po = act.filter(c => c.kind === 'per_order' && !c.lang).reduce((x, c) => x + +c.amount, 0), pc = act.filter(c => c.kind === 'percent' && !c.lang).reduce((x, c) => x + +c.amount, 0);
+  const groups = ['monthly', 'per_order', 'percent', 'one_off'].map(k => [k, (st.costs || []).filter(c => c.kind === k)]).filter(([, a]) => a.length);
+  const lname = l => (LANGS.find(x => x[0] === (l || '')) || [, l])[1];
+  const when = c => `od ${dLong(c.valid_from)}${c.valid_to ? ' do ' + dLong(c.valid_to) : ''}`;
+  $('#costbd').innerHTML = `
+    <p class="muted" style="margin:0 0 16px">Zapíšte sem všetko, čo firmu stojí peniaze okrem tovaru a Google reklamy (tie appka pozná sama). Z toho sa počíta čistý zisk na hlavnej obrazovke.</p>
+    <div class="fc csum"><div><span>Pevné náklady mesačne</span><b>${eur(mm)}</b></div><div><span>Na 1 objednávku</span><b>${eur2(po)}</b></div><div><span>Percentom z tržieb</span><b>${dec(pc, 2)} %</b></div><div><span>Položiek</span><b>${num((st.costs || []).length)}</b></div></div>
+    <button class="btn gold" type="button" id="cadd" style="width:100%;margin-top:16px">Pridať náklad</button>
+    ${groups.length ? groups.map(([k, arr]) => `<div class="cgrp"><h3>${KIND[k]}</h3>${arr.map(c => `<button class="citem" type="button" data-cedit="${c.id}"><span>${esc(c.name)}<span class="s">${esc(lname(c.lang))}, ${when(c)}${c.note ? ', ' + esc(c.note) : ''}${c.valid_to && c.valid_to < t ? ' (skončené)' : ''}</span></span><b>${amtTxt(c)}</b></button>`).join('')}</div>`).join('')
+      : '<p class="muted" style="margin-top:18px">Zatiaľ tu nič nie je. Začnite napríklad mzdami, nájmom, dopravou a balením.</p>'}`;
+  $('#cadd').onclick = () => costForm();
+}
+function costForm(c) {
+  c = c || { kind: 'monthly', valid_from: todayYmd().slice(0, 8) + '01', lang: '' };
+  const unit = k => k === 'percent' ? '%' : k === 'per_order' ? '€ za 1 objednávku' : k === 'monthly' ? '€ mesačne' : '€ (jednorazovo)';
+  $('#costbd').innerHTML = `
+    <form class="cform" id="cf" novalidate>
+      ${c.id ? '' : `<div><label>Rýchly výber</label><div class="seg" id="cpre">${PRESETS.map(([n, k]) => `<button type="button" data-n="${esc(n)}" data-k="${k}">${esc(n)}</button>`).join('')}</div></div>`}
+      <div><label for="cn">Názov</label><input id="cn" maxlength="80" required value="${esc(c.name || '')}" placeholder="napr. Mzdy sklad"></div>
+      <div><label>Ako sa platí</label><div class="seg" id="ck">${Object.entries(KIND).map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${c.kind === k}">${l}</button>`).join('')}</div></div>
+      <div><label for="ca" id="cal">Suma (${unit(c.kind)})</label><input id="ca" type="number" inputmode="decimal" min="0" step="0.01" required value="${c.amount ?? ''}"></div>
+      <div><label for="cl">Krajina</label><select id="cl">${LANGS.map(([v, l]) => `<option value="${v}" ${(c.lang || '') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="two"><div><label for="cvf" id="cvfl">${c.kind === 'one_off' ? 'Dátum' : 'Platí od'}</label><input id="cvf" type="date" value="${c.valid_from || ''}"></div><div id="cvtw" ${c.kind === 'one_off' ? 'hidden' : ''}><label for="cvt">Platí do (nepovinné)</label><input id="cvt" type="date" value="${c.valid_to || ''}"></div></div>
+      <div><label for="cno">Poznámka (nepovinné)</label><input id="cno" maxlength="300" value="${esc(c.note || '')}"></div>
+      <div class="err" id="cerr" role="alert"></div>
+      <button class="btn gold" type="submit">Uložiť</button>
+      <button class="btn line" type="button" id="cback">Späť</button>
+      ${c.id ? '<button class="btn line" type="button" id="cdel" style="color:var(--bad,#a33)">Zmazať náklad</button>' : ''}
+    </form>`;
+  let kind = c.kind;
+  const setKind = k => { kind = k; $('#ck').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k))); $('#cal').textContent = `Suma (${unit(k)})`; $('#cvtw').hidden = k === 'one_off'; $('#cvfl').textContent = k === 'one_off' ? 'Dátum' : 'Platí od'; };
+  $('#ck').onclick = e => { const b = e.target.closest('[data-k]'); if (b) setKind(b.dataset.k); };
+  if ($('#cpre')) $('#cpre').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; $('#cn').value = b.dataset.n; setKind(b.dataset.k); $('#ca').focus(); };
+  $('#cback').onclick = costList;
+  if ($('#cdel')) $('#cdel').onclick = async () => { if (!confirmDel()) return; const { error } = await sb.rpc('ads_cost_delete', { p_id: c.id }); if (error) { $('#cerr').textContent = 'Nepodarilo sa zmazať.'; return; } await reloadCosts(); toast('Zmazané'); };
+  $('#cf').onsubmit = async e => {
+    e.preventDefault();
+    const name = $('#cn').value.trim(), amount = parseFloat(String($('#ca').value).replace(',', '.'));
+    if (!name) { $('#cerr').textContent = 'Napíšte názov.'; return; }
+    if (!(amount >= 0)) { $('#cerr').textContent = 'Zadajte sumu.'; return; }
+    if (kind === 'percent' && amount > 100) { $('#cerr').textContent = 'Percento môže byť najviac 100.'; return; }
+    const vf = $('#cvf').value, vt = kind === 'one_off' ? '' : $('#cvt').value;
+    if (vt && vf && vt < vf) { $('#cerr').textContent = 'Dátum „do“ je skôr ako „od“.'; return; }
+    const { error } = await sb.rpc('ads_cost_save', { p: { id: c.id || '', name, kind, amount, lang: $('#cl').value, valid_from: vf, valid_to: vt, note: $('#cno').value, category: name } });
+    if (error) { $('#cerr').textContent = 'Nepodarilo sa uložiť, skúste znova.'; return; }
+    await reloadCosts(); toast('Uložené');
+  };
+}
+let delArm = 0; const confirmDel = () => { if (Date.now() - delArm < 4000) return true; delArm = Date.now(); toast('Ťuknite ešte raz na zmazanie'); return false; };
+async function reloadCosts() { const r = await sb.rpc('ads_costs_list'); st.costs = r.error ? st.costs : (r.data || []); costList(); render(); }
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-costs]')) { if ($('#setd').open) $('#setd').close(); costList(); if (!$('#costd').open) $('#costd').showModal(); return; }
+  const ed = e.target.closest('[data-cedit]'); if (ed) costForm((st.costs || []).find(c => String(c.id) === ed.dataset.cedit));
+});
+
 // ---------- kam presunúť peniaze ----------
 async function renderBudget() {
   const el = $('#bud'); if (!el || $('#budblk').hidden) return;
   const t = todayYmd(), from = add(t, -30), to = add(t, -1);
   const d = await getShop(from, to);
   if ($('#bud') !== el) return;
-  const oc = +(d && d.order_cost) || 0;
+  const hv = hasVar(from, to);
   const rows = st.acc.map(a => {
     const s = sum([a.id], from, to); if (s.c < 100) return null;
     const l = d && ACC_LANG[a.id] ? shopLang(d, ACC_LANG[a.id]) : null;
     const m = l && l.net_known > 0 ? (l.net_known - l.buy_known) / l.net_known : st.margin;
-    const rate = (s.v * m - s.n * oc) / s.c - 1; // zisk z 1 € v reklame
+    const rate = (s.v * m - varCost(ACC_LANG[a.id] || '-', s.n, s.v, from, to)) / s.c - 1; // zisk z 1 € v reklame
     return { a, s, m, rate, est: !(l && l.net_known > 0) };
   }).filter(Boolean).sort((x, y) => y.rate - x.rate);
   if (!rows.length) { el.innerHTML = '<div class="muted">Málo dát.</div>'; return; }
@@ -757,7 +884,7 @@ async function renderBudget() {
     <table class="t" style="margin-top:14px"><thead><tr><th>Krajina</th><th>Za 30 dní</th><th>Zisk z 1 €</th><th>Návrh / mes.</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${r.a.flag} ${esc(r.a.title)}<span class="s">marža ${pct(r.m)}${r.est ? ' (odhad)' : ''}</span></td><td>${eur(r.s.c)}</td><td class="${r.rate >= 0.3 ? 'up' : r.rate < 0 ? 'down' : ''}">${r.rate >= 0 ? '+' : ''}${dec(r.rate)} €</td><td>${act(r)}</td></tr>`).join('')}
     </tbody></table>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">„Zisk z 1 €“ = koľko z každého eura v reklame ostane po zaplatení tovaru${oc ? ', dopravy a balenia' : ''} a samotnej reklamy. Návrh je orientačný, zmeny rozpočtov robí ten, kto spravuje kampane.</p>`;
+    <p class="muted" style="font-size:13px;margin:8px 0 0">„Zisk z 1 €“ = koľko z každého eura v reklame ostane po zaplatení tovaru${hv ? ', dopravy, balenia a poplatkov' : ''} a samotnej reklamy. Návrh je orientačný, zmeny rozpočtov robí ten, kto spravuje kampane.</p>`;
 }
 
 // ---------- mesačný report ----------
@@ -770,12 +897,14 @@ async function openReport(which) {
   const [d, pr] = await Promise.all([getShop(from, to), getProd(from, to)]);
   const ids = st.acc.map(a => a.id), tot = sum(ids, from, to);
   const accs = st.acc.map(a => ({ a, s: sum([a.id], from, to) })).filter(x => x.s.c > 0 || x.s.v > 0).sort((p, q) => q.s.c - p.s.c);
-  const oc = +(d && d.order_cost) || 0;
+  const hv = hasVar(from, to);
   let shopHtml = '';
   if (shopReady(d) && (d.langs || []).length) {
-    const S = d.langs.reduce((x, l) => { const mm = shopMargin(l); return { net: x.net + +l.net, n: x.n + l.n, mg: x.mg + (+l.goods) * mm - l.n * oc }; }, { net: 0, n: 0, mg: 0 });
+    const S = d.langs.reduce((x, l) => { const mm = shopMargin(l); return { net: x.net + +l.net, n: x.n + l.n, mg: x.mg + (+l.goods) * mm - varCost(l.lang, l.n, +l.net, from, to) }; }, { net: 0, n: 0, mg: 0 });
     const adsShop = d.langs.reduce((x, l) => x + (LANG_ACC[l.lang] ? sum([LANG_ACC[l.lang]], from, to).c : 0), 0);
-    shopHtml = `<h2>E-shop (Leonarto + Malirskeplatna.cz)</h2><div class="rgrid"><div><span>Tržby bez DPH</span><b>${eur(S.net)}</b></div><div><span>Objednávky</span><b>${num(S.n)}</b></div><div><span>Marža${oc ? ' po doprave' : ''}</span><b>${eur(S.mg)}</b></div><div><span>Reklama</span><b>${eur(adsShop)}</b></div><div><span>Reklama z tržieb</span><b>${S.net ? dec(adsShop / S.net * 100, 1) : '–'} %</b></div><div><span>Zostane po reklame</span><b>${eur(S.mg - adsShop)}</b></div></div>`;
+    shopHtml = `<h2>E-shop (Leonarto + Malirskeplatna.cz)</h2><div class="rgrid"><div><span>Tržby bez DPH</span><b>${eur(S.net)}</b></div><div><span>Objednávky</span><b>${num(S.n)}</b></div><div><span>Marža${hv ? ' po doprave' : ''}</span><b>${eur(S.mg)}</b></div><div><span>Reklama</span><b>${eur(adsShop)}</b></div><div><span>Reklama z tržieb</span><b>${S.net ? dec(adsShop / S.net * 100, 1) : '–'} %</b></div><div><span>Zostane po reklame</span><b>${eur(S.mg - adsShop)}</b></div></div>`;
+    const fx = fixedCost(from, to), oth = st.acc.filter(a => !ACC_LANG[a.id]).reduce((x, a) => x + sum([a.id], from, to).c, 0), np = S.mg - adsShop - oth - fx;
+    shopHtml += `<h2>Čistý zisk</h2><table class="t"><tbody><tr><td>Zostane po reklame (e-shop)</td><td>${eur(S.mg - adsShop)}</td></tr>${oth ? `<tr><td>Ostatná Google reklama (Maliarske-platno.sk, Bestposters)</td><td>−${eur(oth)}</td></tr>` : ''}<tr><td>Mzdy, nájom a ostatné náklady</td><td>−${eur(fx)}</td></tr><tr><td><b>Čistý zisk pred daňou</b></td><td><b>${eur(np)}</b></td></tr></tbody></table>${(st.costs || []).length ? '' : '<p class="muted">Náklady firmy zatiaľ nie sú zapísané.</p>'}`;
   }
   const lose = pr ? (pr.losers || []).slice(0, 8) : [];
   const week = (st.reports && st.reports.reports || [])[0];
@@ -959,7 +1088,7 @@ async function accShop(a, s, from, to) {
   if (!shopReady(d)) { el.innerHTML = '<div class="fc" style="margin-bottom:20px">Skutočné tržby z e-shopu sa ukážu, keď sa dotiahne história objednávok.</div>'; return; }
   const l = shopLang(d, ACC_LANG[a.id]);
   if (!l) { el.innerHTML = '<p class="muted" style="margin:0 0 20px">V e-shope nie sú za toto obdobie objednávky z tejto krajiny.</p>'; return; }
-  const net = +l.net, m = shopMargin(l), margin = (+l.goods) * m - l.n * (+d.order_cost || 0), pno = net ? s.c / net : 0, left = margin - s.c;
+  const net = +l.net, m = shopMargin(l), margin = (+l.goods) * m - varCost(l.lang, l.n, +l.net, from, to), pno = net ? s.c / net : 0, left = margin - s.c;
   el.innerHTML = `<div class="fc" style="margin-bottom:20px">
       <h3 style="font-family:var(--serif);font-size:24px;margin:0 0 2px">Skutočne v e-shope</h3>
       <p class="muted" style="font-size:14px;margin:0 0 10px">Z Upgates, bez DPH, bez storien</p>
@@ -1025,14 +1154,7 @@ function mgNote() {
   $('#mgv').textContent = Math.round(m * 100) + ' %';
   $('#mgnote').innerHTML = `Reklama sa potom oplatí, keď z 1 € prinesie aspoň <b>${dec(1 / m)} €</b> tržieb.`;
 }
-$('#opset').addEventListener('click', () => { $('#mg').value = Math.round(st.margin * 100); mgNote(); $('#pwform').reset(); $('#pwerr').textContent = ''; paintPush(); $('#occ').value = ''; getShop(...range('30')).then(d => { if (d) $('#occ').value = +d.order_cost || 0; }); $('#setd').showModal(); });
-$('#occsave').addEventListener('click', async () => {
-  const v = parseFloat(String($('#occ').value).replace(',', '.'));
-  if (!(v >= 0 && v <= 200)) { toast('Zadajte sumu 0 – 200 €'); return; }
-  const { error } = await sb.rpc('ads_set_order_cost', { p_cost: v });
-  if (error) { toast('Nepodarilo sa uložiť'); return; }
-  st.shop = {}; $('#setd').close(); render(); toast('Uložené');
-});
+$('#opset').addEventListener('click', () => { $('#mg').value = Math.round(st.margin * 100); mgNote(); $('#pwform').reset(); $('#pwerr').textContent = ''; paintPush(); $('#setd').showModal(); });
 $('#mg').addEventListener('input', mgNote);
 $('#mgsave').addEventListener('click', async () => {
   const m = +$('#mg').value / 100, b = $('#mgsave'); b.disabled = true;
