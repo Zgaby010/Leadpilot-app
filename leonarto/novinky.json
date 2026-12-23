@@ -1,5 +1,19 @@
 [
   {
+    "id": 11,
+    "date": "2026-12-23",
+    "title": "Sezóna, balíčky, ceny, storná a ranná správa",
+    "items": [
+      "Predaj → Sezóna: najbližší Valentín, Deň matiek, Deň detí, návrat do školy, Black Friday a Vianoce. Pri každom uvidíte, čo sa predávalo vlani a koľko toho je teraz na sklade. Tri týždne vopred príde upozornenie na mobil.",
+      "Predaj → Čo sa kupuje spolu: ktoré produkty ľudia berú naraz. Dobrý tip na balíčky.",
+      "Predaj → Kde sa dá skúsiť vyššia cena: produkty, ktorým rastie predaj a majú nižšiu maržu.",
+      "Predaj → Storná a vrátenia: kde a pri akej platbe sa objednávky rušia. Pri platbe prevodom sa ich zruší asi štvrtina.",
+      "Každé ráno príde na mobil krátka správa o včerajšku. Vypnúť sa dá v Nastaveniach.",
+      "Opýtajte sa: otázku môžete povedať nahlas (tlačidlo Nahlas).",
+      "Reklama → Pripraviť podklady na stretnutie s agentúrou: prehľad a otázky, dajú sa uložiť ako PDF."
+    ]
+  },
+  {
     "id": 10,
     "date": "2026-12-23",
     "title": "Prehľadnejšia appka a Vianoce",
