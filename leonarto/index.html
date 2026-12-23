@@ -159,17 +159,22 @@ table.t .pill,table.months .pill{padding:3px 7px}
 .task .st.done{background:#e9f4ed;color:#2c7a4b}.task .note{background:#faf7ef;border-radius:10px;padding:8px 10px;margin-top:10px;font-size:14px}
 .task textarea,.tnew textarea,.tnew input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:10px;background:#fff;color:var(--ink)}
 .task.done{opacity:.8}
+.rep{white-space:pre-wrap;line-height:1.6;font-size:15.5px}.srcs{margin:10px 0 0;padding-left:1.1em;font-size:13.5px}.srcs a{color:var(--gold-ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#fff}
+.infl{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font:inherit;color:inherit;cursor:pointer}
+.infl .s{display:block;color:var(--muted);font-size:13.5px}
 .news{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}.news:last-child{border-bottom:0}
 .news h3{font-family:var(--serif);font-size:22px;margin:0 0 2px}.news .d{color:var(--muted);font-size:13.5px;margin:0 0 8px}.news ul{margin:0;padding-left:1.2em}.news li{margin:5px 0;line-height:1.5}
 .news.fresh h3::after{content:"Nové";font-family:var(--sans,inherit);font-size:12px;font-weight:600;color:#fff;background:var(--gold);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 .askf{display:grid;gap:10px}.askf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;resize:vertical;background:#fff;color:var(--ink)}
 .qa{border-top:1px solid var(--line);padding:14px 0}.qa .q{font-weight:600;margin:0 0 6px}.qa .a{white-space:pre-wrap;margin:0;line-height:1.55}.qa .s{color:var(--muted);font-size:12.5px;margin-top:4px}
 .t td:first-child{overflow-wrap:anywhere}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11.5px;color:var(--muted);padding:6px 0;cursor:pointer}
 .tabs svg{width:24px;height:24px}.tabs button[aria-current="true"]{color:var(--gold-ink);font-weight:600}
 #app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-@media (min-width:900px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -12px rgba(40,30,10,.25)}}
+@media (min-width:900px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:640px;bottom:14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -12px rgba(40,30,10,.25)}}
 .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 16px}@media (min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
 .tiles span{display:block;color:var(--muted);font-size:13.5px}.tiles b{font-size:22px}.tiles small{display:block;color:var(--muted);font-size:13px}
 .bars{display:flex;align-items:flex-end;gap:3px;height:150px;margin:14px 0 4px}.bars i{flex:1;background:#e5dcc5;border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars i.cur{background:var(--gold)}
@@ -291,6 +296,7 @@ table.t td .s{white-space:normal}
     <button data-tab="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Predaj</button>
     <button data-tab="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Sklad</button>
     <button data-tab="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>Reklama</button>
+    <button data-tab="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Trh</button>
     <button data-tab="costs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Náklady</button>
   </nav>
 </div>
@@ -539,7 +545,7 @@ function render() {
   }).join('') : '<div class="empty">V tomto období reklama nebežala.</div>';
 
   const T = st.tab;
-  $('.controls').hidden = T === 'stock' || T === 'costs';
+  $('.controls').hidden = T === 'stock' || T === 'costs' || T === 'market';
   const sec = {
     hero,
     tasks: `<section class="blk" id="ulohy"><h2>Čo urobiť</h2><p class="sub">Appka sama navrhuje, čo sa oplatí spraviť. Ťuknite „Poslať Arturovi“ a príde mu to. Môžete napísať aj vlastnú úlohu.</p><div id="tasks"><div class="loading">Načítavam…</div></div></section>`,
@@ -569,9 +575,10 @@ function render() {
     cust: `<section class="blk" id="custblk"><h2>Zákazníci</h2><p class="sub">Koľkí sa vracajú. Mená ani e-maily sa neukladajú, len anonymný kód.</p><div id="cust"><div class="loading">Načítavam…</div></div></section>`,
     stock: `<section class="blk" id="stockblk"><h2>Sklad</h2><p class="sub">Leonarto a Malirskeplatna.cz zo spoločného skladu v Upgates</p><div id="stock"><div class="loading">Načítavam sklad…</div></div></section>`,
     costs: `<section class="blk"><div id="costbd"></div></section>`,
+    market: `<section class="blk"><h2>Trh</h2><p class="sub">Čo sa deje na trhu, čo ľudia hľadajú, konkurencia a influenceri</p><div id="mkt"><div class="loading">Načítavam…</div></div></section>`,
     foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
   };
-  const order = { home: ['hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
+  const order = { home: ['hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], market: ['market'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
   $('#view').innerHTML = order.map(k => sec[k]).join('') + sec.foot;
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
   renderSync();
@@ -580,6 +587,7 @@ function render() {
   if (T === 'stock') renderStock();
   if (T === 'ads') { renderMerch(); renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
   if (T === 'costs') costList();
+  if (T === 'market') renderMarket();
 }
 
 function renderSync() {
@@ -1180,6 +1188,71 @@ async function renderTasks() {
     toast('Poslané Arturovi'); renderTasks();
   };
   if (location.hash === '#ulohy') $('#ulohy').scrollIntoView({ block: 'start' });
+}
+
+// ---------- trh ----------
+const MCC_NAME = { sk: 'Slovensko', cz: 'Česko', hu: 'Maďarsko', hr: 'Chorvátsko', ro: 'Rumunsko', it: 'Taliansko', si: 'Slovinsko', bg: 'Bulharsko' };
+const IST = { tip: 'Tip', contacted: 'Oslovený', agreed: 'Súhlasil', live: 'Spolupráca beží', ended: 'Skončená', rejected: 'Odmietol' };
+st.mcc = st.mcc || 'sk';
+function repHtml(r) {
+  if (!r) return '<p class="muted">Zatiaľ nie je pripravené. Prehľady sa robia automaticky 1. a 15. v mesiaci.</p>';
+  const inf = r.kind === 'influencers', known = new Set(((st.market || {}).influencers || []).map(i => (i.url || '').toLowerCase()));
+  return `<div class="rep">${esc(r.text)}</div>${(r.sources || []).length ? `<ol class="srcs">${r.sources.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.url)}</a>${inf ? (known.has(x.url.toLowerCase()) ? ' <span class="muted">· v zozname</span>' : ` <button class="morebtn" type="button" style="margin:0 0 0 6px;padding:2px 8px" data-addinf="${esc(x.url)}" data-n="${esc(x.title || '')}">+ do zoznamu</button>`) : ''}</li>`).join('')}</ol>` : ''}<p class="muted" style="font-size:12.5px;margin:8px 0 0">Pripravila AI z webu ${dLong(String(r.at).slice(0, 10))}. Over si dôležité veci v zdrojoch.</p>`;
+}
+async function renderMarket() {
+  const el = $('#mkt'); if (!el) return;
+  const r = await sb.rpc('ads_market');
+  if ($('#mkt') !== el) return;
+  if (r.error) { el.innerHTML = '<div class="muted">Nepodarilo sa načítať.</div>'; return; }
+  const d = st.market = r.data || {};
+  const rep = (k, cc) => (d.reports || []).find(x => x.kind === k && (x.cc || '') === (cc || ''));
+  const cc = st.mcc, acc = st.acc.find(a => ccOf(a) === cc && (a.brand === 'leonarto' || (cc === 'cz' && a.brand === 'platna')));
+  const terms = acc ? ((d.terms || {})[acc.id] || []) : [];
+  const vou = d.vouchers || [], infl = d.influencers || [];
+  const vByCode = Object.fromEntries(vou.map(v => [v.code, v]));
+  const scan = d.voucher_scan || {};
+  el.innerHTML = `
+    <h3 class="ph">Čo sa deje na trhu</h3>${repHtml(rep('monthly'))}
+    <h3 class="ph">Krajina</h3><div class="chips" id="mccs">${Object.entries(MCC_NAME).map(([k, n]) => `<button type="button" data-mcc="${k}" aria-pressed="${k === cc}">${n}</button>`).join('')}</div>
+    <h3 class="ph" style="font-size:21px">Čo ľudia hľadajú</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Skutočné vyhľadávania, pri ktorých sa za posledných 30 dní zobrazila vaša reklama${acc ? ` (${esc(acc.title)})` : ''}. Ukazuje, o čo je záujem, a čo predáva.</p>
+    ${tbl8('<th>Hľadali</th><th>Kliky</th><th>Obj.</th><th>Tržby</th>', terms.map(t => `<tr><td>${esc(t.t)}</td><td>${num(t.k)}</td><td>${t.n ? dec(+t.n, 0) : '–'}</td><td>${t.v ? eur(t.v) : '–'}</td></tr>`)) || '<p class="muted">Pre túto krajinu zatiaľ nie sú údaje.</p>'}
+    <h3 class="ph" style="font-size:21px">Konkurencia</h3>${repHtml(rep('competitors', cc))}
+    <h3 class="ph" style="font-size:21px">Tipy na influencerov</h3>${repHtml(rep('influencers', cc))}
+    <h3 class="ph">Spolupráce s influencermi</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Každý influencer dostane vlastný zľavový kód. Appka z objednávok v e-shope spočíta, koľko cez neho predal.</p>
+    ${infl.length ? infl.map(i => { const v = i.code ? vByCode[i.code] : null; return `<button class="infl" type="button" data-inf="${i.id}"><span>${esc(i.name)}<span class="s">${esc([i.platform, MCC_NAME[i.cc] || '', IST[i.status], i.code ? 'kód ' + i.code : ''].filter(Boolean).join(', '))}</span></span><b>${v ? eur(v.net) : ''}${v ? `<span class="s" style="text-align:right">${num(v.n)} obj.</span>` : ''}</b></button>`; }).join('') : '<p class="muted">Zatiaľ žiadne. Pridajte influencera z tipov vyššie alebo vlastného.</p>'}
+    <button class="btn gold" type="button" id="infadd" style="width:100%;margin-top:12px">Pridať influencera</button>
+    <div id="inff"></div>
+    <h3 class="ph" style="font-size:21px">Zľavové kódy v objednávkach</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Všetky kódy, ktoré zákazníci použili, aj s tržbami bez DPH.${scan.done ? '' : ` Históriu kódov práve dopĺňam (${num(Math.min(100, Math.round((scan.page || 1) / 181 * 100)))} %).`}</p>
+    ${tbl8('<th>Kód</th><th>Objednávky</th><th>Tržby</th><th>Naposledy</th>', vou.map(v => `<tr><td>${esc(v.code)}</td><td>${num(v.n)}</td><td>${eur(v.net)}</td><td>${dShort(v.last)}</td></tr>`)) || '<p class="muted">Zatiaľ žiadne kódy.</p>'}`;
+  $('#mccs').onclick = e => { const b = e.target.closest('[data-mcc]'); if (b) { st.mcc = b.dataset.mcc; renderMarket(); } };
+  $('#infadd').onclick = () => inflForm();
+  el.querySelectorAll('[data-addinf]').forEach(b => b.onclick = () => { const u = b.dataset.addinf; inflForm({ status: 'tip', cc: st.mcc, name: b.dataset.n, url: u, platform: /instagram/.test(u) ? 'Instagram' : /youtube|youtu\.be/.test(u) ? 'YouTube' : /tiktok/.test(u) ? 'TikTok' : /facebook/.test(u) ? 'Facebook' : 'Iné' }); });
+  el.querySelectorAll('[data-inf]').forEach(b => b.onclick = () => inflForm(infl.find(i => String(i.id) === b.dataset.inf)));
+}
+function inflForm(i) {
+  i = i || { status: 'tip', cc: st.mcc };
+  $('#inff').innerHTML = `<form class="cform" id="iform" style="margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px">
+    <div><label for="in">Meno / prezývka</label><input id="in" maxlength="120" value="${esc(i.name || '')}" required></div>
+    <div class="two"><div><label for="ip">Platforma</label><select id="ip">${['Instagram', 'YouTube', 'TikTok', 'Facebook', 'Blog', 'Iné'].map(x => `<option ${i.platform === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+      <div><label for="ic">Krajina</label><select id="ic">${Object.entries(MCC_NAME).map(([k, n]) => `<option value="${k}" ${i.cc === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <div><label for="iu">Odkaz na profil</label><input id="iu" type="url" value="${esc(i.url || '')}" placeholder="https://"></div>
+    <div class="two"><div><label for="is">Stav</label><select id="is">${Object.entries(IST).map(([k, n]) => `<option value="${k}" ${i.status === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div><label for="ik">Zľavový kód</label><input id="ik" maxlength="40" value="${esc(i.code || '')}" placeholder="napr. JANA10"></div></div>
+    <div class="two"><div><label for="if">Cena spolupráce (€)</label><input id="if" type="number" min="0" step="1" value="${i.fee ?? ''}"></div><div><label for="id">Začiatok</label><input id="id" type="date" value="${i.started || ''}"></div></div>
+    <div><label for="ino">Poznámka</label><input id="ino" maxlength="1000" value="${esc(i.note || '')}"></div>
+    <div class="err" id="ierr"></div>
+    <button class="btn gold" type="submit">Uložiť</button><button class="btn line" type="button" id="icancel">Zrušiť</button>
+    ${i.id ? '<button class="btn line" type="button" id="idel">Zmazať</button>' : ''}
+  </form>`;
+  $('#inff').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  $('#icancel').onclick = () => { $('#inff').innerHTML = ''; };
+  if ($('#idel')) $('#idel').onclick = async () => { if (!confirmDel()) return; await sb.rpc('ads_influencer_delete', { p_id: i.id }); toast('Zmazané'); renderMarket(); };
+  $('#iform').onsubmit = async e => {
+    e.preventDefault(); if (!$('#in').value.trim()) { $('#ierr').textContent = 'Napíšte meno.'; return; }
+    const { error } = await sb.rpc('ads_influencer_save', { p: { id: i.id || '', name: $('#in').value, platform: $('#ip').value, cc: $('#ic').value, url: $('#iu').value, status: $('#is').value, code: $('#ik').value, fee: $('#if').value, started: $('#id').value, note: $('#ino').value } });
+    if (error) { $('#ierr').textContent = /unique|duplicate/.test(error.message) ? 'Tento profil už v zozname je.' : 'Nepodarilo sa uložiť.'; return; }
+    toast('Uložené'); renderMarket();
+  };
 }
 
 // ---------- kam presunúť peniaze ----------
