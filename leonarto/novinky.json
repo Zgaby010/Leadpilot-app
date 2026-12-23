@@ -1,0 +1,59 @@
+[
+  {
+    "id": 6,
+    "date": "2026-12-23",
+    "title": "Produkty, ktoré Google nezobrazuje, a Novinky",
+    "items": [
+      "Na karte Reklama: produkty, ktoré sa v Google nezobrazujú, a prečo (malé obrázky, chýbajúca cena, nápis na obrázku, nie je skladom…).",
+      "Toto okno: po každej zmene v appke sa tu ukáže, čo je nové. Celá história je v Nastaveniach → Čo je nové."
+    ]
+  },
+  {
+    "id": 5,
+    "date": "2026-12-23",
+    "title": "Opýtajte sa",
+    "items": [
+      "Na Prehľade môžete napísať otázku po slovensky, napríklad „Koľko sme predali stojanov v Maďarsku v novembri?“, a AI odpovie z vašich dát.",
+      "Týždenné zhrnutie v pondelok teraz píše AI."
+    ]
+  },
+  {
+    "id": 4,
+    "date": "2026-12-23",
+    "title": "Karty dole: Prehľad, Predaj, Sklad, Reklama, Náklady",
+    "items": [
+      "Sklad: čo dochádza a koľko doobjednať, čo je vypredané a predáva sa, čo leží pol roka.",
+      "Predaj: tržby oproti vlaňajšku, kategórie, najpredávanejšie produkty, objednávky, ktoré visia, storná po krajinách, zákazníci.",
+      "Cieľ mesiaca na Prehľade: nastavte, koľko chcete predať a zarobiť, a appka ukáže, či to stíhate.",
+      "Nové upozornenia na mobil: keď dochádza dobre predávaný tovar alebo visí veľa objednávok."
+    ]
+  },
+  {
+    "id": 3,
+    "date": "2026-12-23",
+    "title": "Náklady firmy a čistý zisk",
+    "items": [
+      "Karta Náklady: zapíšte mzdy, nájom, dopravu, balenie, poplatky a ďalšie náklady.",
+      "Na Prehľade sa z nich počíta skutočný čistý zisk."
+    ]
+  },
+  {
+    "id": 2,
+    "date": "2026-12-23",
+    "title": "Zisk po produktoch a kam presunúť peniaze",
+    "items": [
+      "Ktoré produkty v reklame zarábajú a ktoré prerábajú.",
+      "Návrh, z ktorých krajín presunúť rozpočet do tých, kde reklama zarába najviac.",
+      "Koľko tržieb si pripisuje Google oproti skutočnosti.",
+      "Mesačný report v PDF (Nastavenia)."
+    ]
+  },
+  {
+    "id": 1,
+    "date": "2026-12-18",
+    "title": "Skutočné tržby z e-shopu",
+    "items": [
+      "Appka je napojená na e-shop (Upgates): skutočné tržby, marža z nákupných cien a koľko zostane po reklame."
+    ]
+  }
+]

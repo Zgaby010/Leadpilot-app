@@ -148,6 +148,11 @@ table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:r
 table.t .pill,table.months .pill{padding:3px 7px}
 .set{display:grid;gap:14px}
 .ph{font-family:var(--serif);font-size:24px;margin:22px 0 2px}
+.iss{border-top:1px solid var(--line);padding:4px 0}.iss summary{display:flex;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;list-style:none}.iss summary::-webkit-details-marker{display:none}.iss summary span::before{content:"▸ ";color:var(--gold)}.iss[open] summary span::before{content:"▾ "}
+.iss ul{margin:0 0 10px;padding-left:1.1em;font-size:14.5px}.iss li{margin:4px 0}.iss .s{display:block;color:var(--muted);font-size:12.5px}
+.news{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}.news:last-child{border-bottom:0}
+.news h3{font-family:var(--serif);font-size:22px;margin:0 0 2px}.news .d{color:var(--muted);font-size:13.5px;margin:0 0 8px}.news ul{margin:0;padding-left:1.2em}.news li{margin:5px 0;line-height:1.5}
+.news.fresh h3::after{content:"Nové";font-family:var(--sans,inherit);font-size:12px;font-weight:600;color:#fff;background:var(--gold);border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 .askf{display:grid;gap:10px}.askf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;resize:vertical;background:#fff;color:var(--ink)}
 .qa{border-top:1px solid var(--line);padding:14px 0}.qa .q{font-weight:600;margin:0 0 6px}.qa .a{white-space:pre-wrap;margin:0;line-height:1.55}.qa .s{color:var(--muted);font-size:12.5px;margin-top:4px}
 .t td:first-child{overflow-wrap:anywhere}
@@ -282,6 +287,10 @@ table.t td .s{white-space:normal}
 </div>
 
 <div id="report" hidden></div>
+<dialog class="sheet" id="newsd" aria-labelledby="newst">
+  <div class="hd"><h2 id="newst">Čo je nové</h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bd" id="newsbd"></div>
+</dialog>
 <dialog class="sheet" id="acc" aria-labelledby="acct">
   <div class="hd"><h2 id="acct"></h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bd" id="accbd"></div>
@@ -299,6 +308,8 @@ table.t td .s{white-space:normal}
         <p id="mgnote" style="font-size:15px;margin:8px 0 0"></p>
       </div>
       <button class="btn gold" id="mgsave">Uložiť maržu</button>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
+      <button class="btn line" type="button" id="newsopen" style="width:100%">Čo je nové v appke</button>
       <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:10px 0">
       <div>
         <div style="font-weight:600">Náklady firmy</div>
@@ -466,6 +477,7 @@ async function load(manual) {
   for (const k in cache) delete cache[k];
   try { const c = await sb.rpc('ads_costs_list'); st.costs = c.error ? [] : (c.data || []); } catch (e) { st.costs = []; }
   render();
+  if (!st.newsChecked) { st.newsChecked = true; setTimeout(checkNews, 800); }
   if (manual) toast('Obnovené');
 }
 
@@ -533,6 +545,7 @@ function render() {
     prod: `<section class="blk" id="prodblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Zisk po produktoch v reklame</h2><p class="sub">Reklama na jednotlivé produkty v nákupných kampaniach, po odpočítaní nákupnej ceny</p><div id="prod"><div class="loading">Načítavam produkty…</div></div></section>`,
     alerts: `<section class="blk"><h2>Na čo si dať pozor</h2><p class="sub">Za posledných 14 dní, bez ohľadu na zvolené obdobie</p><div class="alerts" id="alerts"></div></section>`,
     fc: `<section class="blk"><h2>Odhad do konca mesiaca</h2><p class="sub">Reklama podľa tempa posledných 7 dní</p><div class="fc" id="fc"></div></section>`,
+    merch: `<section class="blk" id="merchblk"><h2>Produkty v Google Nákupoch</h2><p class="sub">Čo Google zobrazuje, čo nie a prečo. Z Merchant Center, aktualizuje sa každé ráno.</p><div id="merch"><div class="loading">Načítavam…</div></div></section>`,
     agency: `<section class="blk agency"><h2>Ako sa agentúra stará o kampane</h2><p class="sub">Zmeny v účtoch za posledných 30 dní</p><div id="agency"><div class="loading">Načítavam…</div></div></section>`,
     chart: `<div class="twocol">
       <section class="blk"><h2>Vývoj reklamy</h2><p class="sub">${len <= 45 ? 'Po dňoch' : len <= 200 ? 'Po týždňoch' : 'Po mesiacoch'}</p>
@@ -548,14 +561,14 @@ function render() {
     costs: `<section class="blk"><div id="costbd"></div></section>`,
     foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
   };
-  const order = { home: ['hero', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
+  const order = { home: ['hero', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
   $('#view').innerHTML = order.map(k => sec[k]).join('') + sec.foot;
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
   renderSync();
   if (T === 'home') { renderAsk(); renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
   if (T === 'sales') { renderShop(from, to); renderSales(from, to); renderOps(); renderCust(); }
   if (T === 'stock') renderStock();
-  if (T === 'ads') { renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
+  if (T === 'ads') { renderMerch(); renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
   if (T === 'costs') costList();
 }
 
@@ -1059,6 +1072,54 @@ async function renderAsk() {
     } catch (err) { item.a = 'Nepodarilo sa odpovedať, skúste to znova.'; }
     item.pending = false; item.at = new Date().toISOString(); $('#askb').disabled = false; paintQA();
   };
+}
+
+// ---------- čo je nové ----------
+async function loadNews() { try { const r = await fetch('novinky.json?' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : []; } catch (e) { return []; } }
+function showNews(list, seen) {
+  $('#newsbd').innerHTML = list.length ? list.map(n => `<div class="news ${n.id > seen ? 'fresh' : ''}"><h3>${esc(n.title)}</h3><p class="d">${dLong(n.date)}</p><ul>${n.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('') : '<p class="muted">Zatiaľ nič.</p>';
+  if (!$('#newsd').open) $('#newsd').showModal();
+}
+async function checkNews() {
+  const list = await loadNews(); if (!list.length) return;
+  const top = Math.max(...list.map(n => n.id));
+  let seen = 0; try { seen = +localStorage.getItem('leonarto-news') || 0; } catch (e) {}
+  if (!seen) seen = Math.max(0, top - 3); // prvé otvorenie: ukáž 3 najnovšie
+  if (top > seen) { showNews(list.filter(n => n.id > seen), seen); try { localStorage.setItem('leonarto-news', String(top)); } catch (e) {} }
+}
+$('#newsopen').addEventListener('click', async () => { $('#setd').close(); let seen = 0; try { seen = +localStorage.getItem('leonarto-news') || 0; } catch (e) {} showNews(await loadNews(), seen); });
+
+// ---------- Merchant Center ----------
+const ISSUE_SK = {
+  image_too_small: 'Príliš malý obrázok (Google chce aspoň 100 × 100 px, odporúča 800 × 800)',
+  image_unwanted_overlays: 'Na obrázku je reklamný nápis, logo alebo rámik',
+  not_eligible_out_of_stock: 'Nie je skladom',
+  item_missing_required_attribute: 'Chýba povinný údaj (najčastejšie cena)',
+  landing_page_pending_crawl: 'Google ešte nepreveril stránku produktu',
+  prohibited_adult_policy_violation: 'Google ho považuje za obsah pre dospelých (napr. akty)',
+  tobacco_policy_violation: 'Google ho považuje za tabakový výrobok',
+  pending_processing_dropped_item: 'Google produkt vyradil pri spracovaní',
+  landing_page_error: 'Stránka produktu nefunguje',
+  price_mismatch: 'Cena vo feede nesedí s cenou na webe',
+  availability_mismatch: 'Dostupnosť vo feede nesedí s webom',
+  illegal_drugs_policy_violation: 'Google ho považuje za drogy (napríklad kvôli slovu konope)',
+  dangerous_knives_policy_violation: 'Google ho považuje za nôž (napríklad maliarske nože)',
+  image_decoding_error: 'Obrázok sa nedá načítať',
+};
+async function renderMerch() {
+  const el = $('#merch'); if (!el) return;
+  const d = await once('merch', () => sb.rpc('ads_merchant'));
+  if ($('#merch') !== el) return;
+  if (!d || !(d.accounts || []).length) { el.innerHTML = '<div class="muted">Údaje z Merchant Center zatiaľ nie sú.</div>'; return; }
+  const acc = (d.accounts || []).filter(a => { const x = st.acc.find(y => y.id === a.cu); return st.brand === 'all' || (x && x.brand === st.brand); });
+  const nm = a => { const x = st.acc.find(y => y.id === a.cu); return x ? `${x.flag} ${esc(x.title)}` : esc(a.name); };
+  const bad = acc.reduce((s, a) => s + a.bad, 0);
+  const issues = (d.issues || []).filter(i => st.brand === 'all' || (i.accounts || []).some(n => { const x = st.acc.find(y => y.domain === n || y.name === n); return !x || x.brand === st.brand; }));
+  el.innerHTML = `
+    <div class="fc">${bad ? `<b class="down">${num(bad)} produktov má chybu</b>, kvôli ktorej ich Google v reklame nezobrazuje. Väčšinu opraví ten, kto spravuje e-shop alebo feed.` : 'Žiadny produkt nemá chybu.'} Pri väčšine krajín je v kampaniach zaradená len časť produktov. To môže byť zámer agentúry, ale aj premárnená príležitosť.</div>
+    ${tbl8('<th>Účet</th><th>V reklame</th><th>Mimo kampaní</th><th>S chybou</th>', acc.map(a => `<tr><td>${nm(a)}<span class="s">${num(a.total)} produktov a variantov</span></td><td>${num(a.ok)}<span class="s">${a.total ? pct(a.ok / a.total) : ''}</span></td><td>${num(a.no_campaign)}</td><td class="${a.bad ? 'down' : ''}">${num(a.bad)}</td></tr>`))}
+    ${issues.length ? `<h3 class="ph">Prečo sa nezobrazujú</h3>${issues.map((i, k) => `<details class="iss"><summary><span>${esc(ISSUE_SK[i.code] || i.d || i.code)}</span><b>${num(i.n)}</b></summary><ul>${(i.examples || []).map(x => `<li>${esc(x.t || '')}<span class="s">${esc(x.a || '')}</span></li>`).join('')}</ul>${i.n > 12 ? `<p class="muted" style="font-size:13px;margin:4px 0 0">…a ďalšie. Celý zoznam je v Merchant Center → Produkty → Diagnostika.</p>` : ''}</details>`).join('')}` : ''}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Aktualizované ${d.updated ? new Date(d.updated).toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–'}. Údaje sa len čítajú cez Google Ads, v Merchant Center po nich nezostáva žiadna stopa.</p>`;
 }
 
 // ---------- kam presunúť peniaze ----------
