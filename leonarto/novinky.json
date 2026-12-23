@@ -1,5 +1,13 @@
 [
   {
+    "id": 7,
+    "date": "2026-12-23",
+    "title": "Oprava: počet produktov s chybou",
+    "items": [
+      "Produkty s chybou v Google sa teraz počítajú raz, aj keď sú vo viacerých krajinách. Predtým sa ten istý produkt rátal v každej krajine zvlášť, preto bolo číslo vyššie (3 742 namiesto skutočných asi 1 600)."
+    ]
+  },
+  {
     "id": 6,
     "date": "2026-12-23",
     "title": "Produkty, ktoré Google nezobrazuje, a Novinky",
