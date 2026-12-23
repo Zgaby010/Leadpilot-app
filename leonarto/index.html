@@ -1589,6 +1589,8 @@ async function paintMorning(state) {
 const AI_KIND = { campaign_up: ['Rast', 'kampaň'], product_add: ['Rast', 'produkt'], season_up: ['Rast', 'sezóna'], campaign_move: ['Presuny', 'kampaň'], product_down: ['Presuny', 'produkt'], product_off: ['Presuny', 'produkt'], negative: ['Presuny', 'vyhľadávanie'], campaign_check: ['Preveriť', 'kampaň'], product_check: ['Preveriť', 'produkt'], campaign_down: ['Presuny', 'kampaň'] };
 async function renderAI(force) {
   const el = $('#ai'); if (!el) return;
+  if (st.admin === undefined) { const r = await sb.rpc('lp_is_admin'); st.admin = !r.error && r.data === true; }
+  if (st.admin && $('#aiblk')) $('#aiblk').classList.remove('locked');
   if (force) delete cache.actions;
   const d = await once('actions', () => sb.rpc('ads_actions_list'));
   if ($('#ai') !== el) return;
