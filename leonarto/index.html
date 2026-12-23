@@ -1492,7 +1492,7 @@ async function renderBasket() {
   const P = d.pairs || [], C = d.cats || [];
   const pairTxt = (a, b, pa, pb) => pa >= pb ? `Kto kúpi <b>${esc(a)}</b>, v ${pa} % prípadov berie aj <b>${esc(b)}</b>.` : `Kto kúpi <b>${esc(b)}</b>, v ${pb} % prípadov berie aj <b>${esc(a)}</b>.`;
   el.innerHTML = `<div class="fc">Z ${num(d.orders)} objednávok má <b>${num(d.multi)}</b> (${dec(d.multi / d.orders * 100, 0)} %) viac ako jeden druh tovaru.${P[0] ? ` Najsilnejšia dvojica: ${pairTxt(P[0].a, P[0].b, P[0].pa, P[0].pb)}` : ''}</div>
-    <h3 class="ph">Produkty, ktoré idú spolu</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Dobré na balíček so zľavou alebo „k tomu sa hodí“ pri produkte.</p>
+    <h3 class="ph">Produkty, ktoré idú spolu</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Dobré na balíček so zľavou alebo „k tomu sa hodí“ pri produkte. Napínacie lišty, kliny a plátna medzi sebou sa nerátajú, to patrí k sebe samo.</p>
     ${tbl8('<th>Dvojica</th><th>Spolu</th>', P.map(p => `<tr><td>${esc(p.a)} + ${esc(p.b)}<span class="s">${p.pa >= p.pb ? `${p.pa} % kupujúcich prvého berie aj druhý` : `${p.pb} % kupujúcich druhého berie aj prvý`}</span></td><td>${num(p.n)}×</td></tr>`))}
     ${C.length ? `<h3 class="ph">Kategórie, ktoré idú spolu</h3>${tbl8('<th>Kategórie</th><th>Spolu</th>', C.map(c => `<tr><td>${esc(c.a)} + ${esc(c.b)}<span class="s">${Math.max(c.pa, c.pb)} % objednávok z ${esc(c.pa >= c.pb ? c.a : c.b)} má aj ${esc(c.pa >= c.pb ? c.b : c.a)}</span></td><td>${num(c.n)}×</td></tr>`))}` : ''}`;
 }

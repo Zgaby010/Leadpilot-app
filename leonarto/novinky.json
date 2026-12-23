@@ -1,5 +1,15 @@
 [
   {
+    "id": 12,
+    "date": "2026-12-23",
+    "title": "Oprava: názvy produktov po slovensky",
+    "items": [
+      "Niektoré produkty (hlavne plátna na ráme) mali názov po bulharsky. Teraz sú všade po slovensky.",
+      "Čo sa kupuje spolu: už neukazuje napínacie lišty a kliny, ktoré sa kupujú spolu samozrejme. Vidno skutočné tipy, napríklad ktoré farby idú k plátnam.",
+      "Plátna na ráme (najpredávanejšie produkty) sa doteraz nenačítavali zo skladu Upgates. Už sa načítavajú."
+    ]
+  },
+  {
     "id": 11,
     "date": "2026-12-23",
     "title": "Sezóna, balíčky, ceny, storná a ranná správa",
