@@ -1582,7 +1582,7 @@ async function paintMorning(state) {
 }
 
 // ---------- AI riadenie reklamy ----------
-const AI_KIND = { campaign_up: ['Kampane', 'Zisk navyše asi'], campaign_down: ['Kampane', 'Ušetrí asi'], product_off: ['Produkty', 'Ušetrí asi'], negative: ['Vyhľadávania', 'Ušetrí asi'] };
+const AI_KIND = { campaign_up: ['Rast', 'kampaň'], product_add: ['Rast', 'produkt'], season_up: ['Rast', 'sezóna'], campaign_move: ['Presuny', 'kampaň'], product_down: ['Presuny', 'produkt'], product_off: ['Presuny', 'produkt'], negative: ['Presuny', 'vyhľadávanie'], campaign_check: ['Preveriť', 'kampaň'], product_check: ['Preveriť', 'produkt'], campaign_down: ['Presuny', 'kampaň'] };
 async function renderAI(force) {
   const el = $('#ai'); if (!el) return;
   if (force) delete cache.actions;
@@ -1592,21 +1592,33 @@ async function renderAI(force) {
   const all = (d.items || []).filter(a => a.status !== 'resolved');
   const f = st.aiF || 'all';
   const open = all.filter(a => a.status === 'suggested'), appr = all.filter(a => a.status === 'approved');
-  const month = open.concat(appr).reduce((x, a) => x + (+a.impact || 0), 0);
-  const list = all.filter(a => f === 'all' ? a.status !== 'rejected' : f === 'approved' ? a.status === 'approved' : f === 'rejected' ? a.status === 'rejected' : AI_KIND[a.kind] && AI_KIND[a.kind][0] === f && a.status !== 'rejected');
+  const month = open.concat(appr).reduce((x, a) => x + (+a.impact || 0), 0), sales = open.concat(appr).reduce((x, a) => x + (+(a.payload || {}).sales_gain || 0), 0);
+  const ord = { Rast: 0, Preveriť: 1, Presuny: 2 };
+  const list = all.filter(a => f === 'all' ? a.status !== 'rejected' : f === 'approved' ? a.status === 'approved' : f === 'rejected' ? a.status === 'rejected' : AI_KIND[a.kind] && AI_KIND[a.kind][0] === f && a.status !== 'rejected')
+    .sort((x, y) => (ord[(AI_KIND[x.kind] || [])[0]] ?? 3) - (ord[(AI_KIND[y.kind] || [])[0]] ?? 3) || (+y.impact || 0) - (+x.impact || 0));
   const acc = id => st.acc.find(a => a.id === id);
-  const card = a => { const k = AI_KIND[a.kind] || ['', 'Odhad']; const ac = acc(a.customer_id);
-    return `<div class="act ${a.status}"><div class="aacc">${ac ? ac.flag + ' ' + esc(ac.title) : ''}${a.kind === 'product_off' ? ', produkt' : a.kind === 'negative' ? ', vyhľadávanie' : ', kampaň'}</div>
-      <h4>${esc(a.title)}</h4><p>${esc(a.detail || '')}</p>${+a.impact > 0 ? `<div class="imp">${k[1]} ${eur(+a.impact)} za mesiac</div>` : ''}
+  const card = a => { const k = AI_KIND[a.kind] || ['', '']; const ac = acc(a.customer_id), pl = a.payload || {};
+    const gain = [pl.sales_gain ? `predaj +${eur(+pl.sales_gain)}` : '', +a.impact > 0 ? `zisk +${eur(+a.impact)}` : ''].filter(Boolean).join(', ');
+    const mv = pl.move_amount && !gain ? `${eur(+pl.move_amount)} mesačne ostane v reklame, len pôjde tam, kde predáva` : '';
+    return `<div class="act ${a.status}"><div class="aacc">${ac ? ac.flag + ' ' + esc(ac.title) + ', ' : a.kind === 'season_up' ? 'Všetky krajiny Leonarta, ' : ''}${k[1]}</div>
+      <h4>${esc(a.title)}</h4><p>${esc(a.detail || '')}</p>${gain ? `<div class="imp">Odhad za mesiac: ${gain}</div>` : mv ? `<div class="imp" style="color:var(--muted);font-weight:600">${mv}</div>` : ''}
       <div class="row">${a.status === 'suggested' ? `<button class="btn gold" data-act="${a.id}" data-s="approved" type="button">Schváliť</button><button class="btn line" data-act="${a.id}" data-s="rejected" type="button">Nie</button>`
         : `<span class="stt">${a.status === 'approved' ? '✓ Schválené, čaká na spustenie' : a.status === 'applied' ? '✓ Spustené' : 'Odmietnuté'}</span>${a.status !== 'applied' ? `<button class="morebtn" data-act="${a.id}" data-s="suggested" type="button">Vrátiť</button>` : ''}`}</div></div>`; };
-  const chips = [['all', 'Všetko', open.length + appr.length], ['Kampane', 'Kampane'], ['Produkty', 'Produkty'], ['Vyhľadávania', 'Vyhľadávania'], ['approved', 'Schválené', appr.length], ['rejected', 'Odmietnuté']];
+  const cnt = g => open.filter(a => (AI_KIND[a.kind] || [])[0] === g).length;
+  const chips = [['all', 'Všetko', open.length + appr.length], ['Rast', 'Rast', cnt('Rast')], ['Presuny', 'Presuny', cnt('Presuny')], ['Preveriť', 'Preveriť', cnt('Preveriť')], ['approved', 'Schválené', appr.length], ['rejected', 'Odmietnuté']];
   el.innerHTML = `<div class="fc"><b>Zatiaľ len príprava.</b> Appka v Google Ads nič nemení, kampane ďalej spravuje agentúra a nič z toho nevidí. AI každé ráno prejde čísla a navrhne zmeny. Schválené návrhy sa spustia, až keď sa rozhodne o agentúre a Google povolí zápis.</div>
     <div class="steps3"><div class="now"><b>1. Návrhy</b>teraz: AI navrhne, vy schválite</div><div><b>2. Spustenie</b>neskôr: schválené sa zapnú jedným ťuknutím</div><div><b>3. Autopilot</b>neskôr: drobné zmeny sám, v nastavených medziach</div></div>
-    <p style="margin:14px 0 10px;font-size:16px"><b>${num(open.length)}</b> nových návrhov${appr.length ? `, ${num(appr.length)} schválených` : ''}. Spolu odhadom <b class="up">${eur(month)}</b> mesačne.</p>
+    <details class="how" style="margin:12px 0 0"><summary style="cursor:pointer;font-weight:600">Ako AI rozmýšľa</summary><ul style="margin:8px 0 0;padding-left:1.1em;font-size:14.5px;line-height:1.5">
+      <li>Cieľ je <b>viac predaja a viac zarobených peňazí</b>, nie šetrenie. Rozpočet nie je strop.</li>
+      <li>Kde z 1 € prichádza výrazne viac, než je hranica (${dec(be())} €), pridá peniaze: +15 až +40 %.</li>
+      <li>Kde reklama prerába, peniaze nezoberie, ale presunie do kampane, ktorá v tej krajine zarába.</li>
+      <li>Pridá do reklamy produkty, ktoré sa predávajú a v reklame nie sú, a 1–4 týždne pred sezónou navrhne posilnenie.</li>
+      <li>Nové kampane nechá 2 týždne učiť sa. Keď Google nevidí predaj, najprv preverí meranie, až potom mení peniaze.</li>
+      <li>Reklama predá aj to, čo Google nevidí, preto pri e-shope Leonarto počíta so skutočným predajom o 20 % vyšším.</li></ul></details>
+    <p style="margin:14px 0 10px;font-size:16px"><b>${num(open.length)}</b> nových návrhov${appr.length ? `, ${num(appr.length)} schválených` : ''}. Spolu odhadom <b class="up">+${eur(sales)}</b> predaja a <b class="up">+${eur(month)}</b> zisku mesačne.</p>
     <div class="seg" id="aif" style="margin-bottom:12px">${chips.map(c => `<button type="button" data-f="${c[0]}" aria-pressed="${f === c[0]}">${c[1]}${c[2] ? ` (${c[2]})` : ''}</button>`).join('')}</div>
     <div id="ailist">${list.length ? list.slice(0, st.aiAll ? 999 : 15).map(card).join('') + (list.length > 15 && !st.aiAll ? `<button class="morebtn" id="aimore" type="button">Ukázať všetky (${list.length})</button>` : '') : '<p class="muted">Nič tu nie je.</p>'}</div>
-    <p class="muted" style="font-size:13px;margin:8px 0 0">Odhady sú za mesiac a vychádzajú z posledných 30 dní a marže ${pct(+d.margin || 0.45)}. Kampaň „posilniť“ = z 1 € prichádza aspoň o 60 % viac, než je hranica, kedy sa reklama oplatí.</p>`;
+    <p class="muted" style="font-size:13px;margin:8px 0 0">Odhady sú za mesiac, z posledných 30 dní a marže ${pct(+d.margin || 0.45)}. Počítajú s tým, že ďalšie peniaze v reklame prinesú menej ako doterajšie.</p>`;
   $('#aif').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.aiF = b.dataset.f; st.aiAll = false; renderAI(); };
   if ($('#aimore')) $('#aimore').onclick = () => { st.aiAll = true; renderAI(); };
   el.onclick = async e => { const b = e.target.closest('[data-act]'); if (!b) return; b.disabled = true;
