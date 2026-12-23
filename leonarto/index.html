@@ -148,6 +148,18 @@ table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:r
 table.t .pill,table.months .pill{padding:3px 7px}
 .set{display:grid;gap:14px}
 .ph{font-family:var(--serif);font-size:24px;margin:22px 0 2px}
+.t td:first-child{overflow-wrap:anywhere}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11.5px;color:var(--muted);padding:6px 0;cursor:pointer}
+.tabs svg{width:24px;height:24px}.tabs button[aria-current="true"]{color:var(--gold-ink);font-weight:600}
+#app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+@media (min-width:900px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -12px rgba(40,30,10,.25)}}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 16px}@media (min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tiles span{display:block;color:var(--muted);font-size:13.5px}.tiles b{font-size:22px}.tiles small{display:block;color:var(--muted);font-size:13px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;margin:14px 0 4px}.bars i{flex:1;background:#e5dcc5;border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars i.cur{background:var(--gold)}
+.barsx{display:flex;gap:3px;font-size:10.5px;color:var(--muted)}.barsx span{flex:1;text-align:center;overflow:hidden}
+.prog{height:12px;background:#eee7d6;border-radius:99px;overflow:hidden;margin:8px 0 4px;position:relative}.prog i{display:block;height:100%;background:var(--gold)}.prog b{position:absolute;top:0;bottom:0;width:2px;background:#6b5a2e}
+@media print{.tabs{display:none!important}}
 .wf{width:100%;border-collapse:collapse;font-size:16px}.wf td{padding:9px 0;border-bottom:1px solid var(--line)}.wf td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wf tr.tot td{border-bottom:0;border-top:2px solid var(--gold);font-weight:700;font-size:19px;padding-top:12px}.wf .s{display:block;color:var(--muted);font-size:13px}
 .cgrp h3{font-family:var(--serif);font-size:22px;margin:22px 0 4px}
@@ -246,7 +258,6 @@ table.t td .s{white-space:normal}
     <div class="brand">Leonarto</div>
     <div class="r">
       <button class="iconbtn" id="refresh" aria-label="Obnoviť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-      <button class="iconbtn" data-costs aria-label="Náklady firmy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/><path d="M7 6V4.5h10V6"/></svg></button>
       <button class="iconbtn" id="opset" aria-label="Nastavenia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </div>
   </div></header>
@@ -259,13 +270,16 @@ table.t td .s{white-space:normal}
     </div>
     <div id="view"><div class="empty">Načítavam…</div></div>
   </main>
+  <nav class="tabs" id="tabs" aria-label="Sekcie">
+    <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Prehľad</button>
+    <button data-tab="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Predaj</button>
+    <button data-tab="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Sklad</button>
+    <button data-tab="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>Reklama</button>
+    <button data-tab="costs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Náklady</button>
+  </nav>
 </div>
 
 <div id="report" hidden></div>
-<dialog class="sheet" id="costd" aria-labelledby="costt">
-  <div class="hd"><h2 id="costt">Náklady firmy</h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="bd" id="costbd"></div>
-</dialog>
 <dialog class="sheet" id="acc" aria-labelledby="acct">
   <div class="hd"><h2 id="acct"></h2><button class="iconbtn" data-close aria-label="Zavrieť"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bd" id="accbd"></div>
@@ -372,9 +386,9 @@ function meta(a) {
 }
 
 // ---------- state ----------
-const st = { raw: null, acc: [], idx: {}, period: '30', brand: 'all', margin: 0.45 };
-try { const s = JSON.parse(localStorage.getItem('leonarto-view') || '{}'); if (s.period) st.period = s.period; if (s.brand) st.brand = s.brand; } catch (e) {}
-const saveView = () => { try { localStorage.setItem('leonarto-view', JSON.stringify({ period: st.period, brand: st.brand })); } catch (e) {} };
+const st = { raw: null, acc: [], idx: {}, period: '30', brand: 'all', margin: 0.45, tab: 'home' };
+try { const s = JSON.parse(localStorage.getItem('leonarto-view') || '{}'); if (s.period) st.period = s.period; if (s.brand) st.brand = s.brand; if (s.tab) st.tab = s.tab; } catch (e) {}
+const saveView = () => { try { localStorage.setItem('leonarto-view', JSON.stringify({ period: st.period, brand: st.brand, tab: st.tab })); } catch (e) {} };
 const be = () => 1 / st.margin; // break-even ROAS
 
 function index(data) {
@@ -447,6 +461,7 @@ async function load(manual) {
   st.raw = data; index(data);
   try { const ag = await sb.rpc('ads_agency'); st.agency = ag.error ? null : ag.data; } catch (e) { st.agency = null; }
   st.details = {}; st.shop = {}; st.reports = null; st.prod = {};
+  for (const k in cache) delete cache[k];
   try { const c = await sb.rpc('ads_costs_list'); st.costs = c.error ? [] : (c.data || []); } catch (e) { st.costs = []; }
   render();
   if (manual) toast('Obnovené');
@@ -500,27 +515,42 @@ function render() {
     </button>`;
   }).join('') : '<div class="empty">V tomto období reklama nebežala.</div>';
 
-  $('#view').innerHTML = `
-    ${hero}
-    <section class="blk" id="tyzden" hidden><h2>Zhrnutie týždňa</h2><p class="sub" id="wksub"></p><div class="fc wk" id="wk"></div><div id="wkalerts"></div></section>
-    <section class="blk" id="shopblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Skutočné tržby z e-shopu</h2><p class="sub">Leonarto a Malirskeplatna.cz priamo z Upgates, bez DPH, bez storien. Maliarske-platno.sk beží inde, preto tu nie je.</p><div id="shop"><div class="loading">Načítavam e-shop…</div></div></section>
-    <section class="blk" id="netblk" ${st.brand === 'all' ? '' : 'hidden'}><h2>Čistý zisk</h2><p class="sub">Čo firme naozaj zostane ${PLABEL[st.period]} po tovare, reklame a všetkých nákladoch</p><div id="net"><div class="loading">Počítam…</div></div></section>
-    <section class="blk" id="budblk" ${st.brand === 'all' ? '' : 'hidden'}><h2>Kam presunúť peniaze</h2><p class="sub">Podľa posledných 30 celých dní. Koľko zisku prinesie 1 € v reklame v každej krajine.</p><div id="bud"><div class="loading">Počítam…</div></div></section>
-    <section class="blk" id="prodblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Zisk po produktoch</h2><p class="sub">Reklama na jednotlivé produkty v nákupných kampaniach, po odpočítaní nákupnej ceny</p><div id="prod"><div class="loading">Načítavam produkty…</div></div></section>
-    <section class="blk"><h2>Na čo si dať pozor</h2><p class="sub">Za posledných 14 dní, bez ohľadu na zvolené obdobie</p><div class="alerts" id="alerts"></div></section>
-    <section class="blk"><h2>Odhad do konca mesiaca</h2><p class="sub">Podľa tempa posledných 7 dní</p><div class="fc" id="fc"></div></section>
-    <section class="blk agency"><h2>Ako sa agentúra stará o kampane</h2><p class="sub">Zmeny v účtoch za posledných 30 dní</p><div id="agency"><div class="loading">Načítavam…</div></div></section>
-    <div class="twocol">
-      <section class="blk"><h2>Vývoj</h2><p class="sub">${len <= 45 ? 'Po dňoch' : len <= 200 ? 'Po týždňoch' : 'Po mesiacoch'}</p>
+  const T = st.tab;
+  $('.controls').hidden = T === 'stock' || T === 'costs';
+  const sec = {
+    hero,
+    week: `<section class="blk" id="tyzden" hidden><h2>Zhrnutie týždňa</h2><p class="sub" id="wksub"></p><div class="fc wk" id="wk"></div><div id="wkalerts"></div></section>`,
+    goal: `<section class="blk" id="goalblk"><h2>Cieľ na ${MONL[+todayYmd().slice(5, 7) - 1]}</h2><p class="sub">Tržby e-shopu bez DPH a čistý zisk za tento mesiac</p><div id="goal"><div class="loading">Načítavam…</div></div></section>`,
+    shop: `<section class="blk" id="shopblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Skutočné tržby z e-shopu</h2><p class="sub">Leonarto a Malirskeplatna.cz priamo z Upgates, bez DPH, bez storien. Maliarske-platno.sk beží inde, preto tu nie je.</p><div id="shop"><div class="loading">Načítavam e-shop…</div></div></section>`,
+    net: `<section class="blk" id="netblk" ${st.brand === 'all' ? '' : 'hidden'}><h2>Čistý zisk</h2><p class="sub">Čo firme naozaj zostane ${PLABEL[st.period]} po tovare, reklame a všetkých nákladoch</p><div id="net"><div class="loading">Počítam…</div></div></section>`,
+    bud: `<section class="blk" id="budblk" ${st.brand === 'all' ? '' : 'hidden'}><h2>Kam presunúť peniaze</h2><p class="sub">Podľa posledných 30 celých dní. Koľko zisku prinesie 1 € v reklame v každej krajine.</p><div id="bud"><div class="loading">Počítam…</div></div></section>`,
+    prod: `<section class="blk" id="prodblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Zisk po produktoch v reklame</h2><p class="sub">Reklama na jednotlivé produkty v nákupných kampaniach, po odpočítaní nákupnej ceny</p><div id="prod"><div class="loading">Načítavam produkty…</div></div></section>`,
+    alerts: `<section class="blk"><h2>Na čo si dať pozor</h2><p class="sub">Za posledných 14 dní, bez ohľadu na zvolené obdobie</p><div class="alerts" id="alerts"></div></section>`,
+    fc: `<section class="blk"><h2>Odhad do konca mesiaca</h2><p class="sub">Reklama podľa tempa posledných 7 dní</p><div class="fc" id="fc"></div></section>`,
+    agency: `<section class="blk agency"><h2>Ako sa agentúra stará o kampane</h2><p class="sub">Zmeny v účtoch za posledných 30 dní</p><div id="agency"><div class="loading">Načítavam…</div></div></section>`,
+    chart: `<div class="twocol">
+      <section class="blk"><h2>Vývoj reklamy</h2><p class="sub">${len <= 45 ? 'Po dňoch' : len <= 200 ? 'Po týždňoch' : 'Po mesiacoch'}</p>
         <div class="chartbox" id="chartbox"><div class="legend"><span><i style="background:var(--gold)"></i>Tržby z reklamy</span><span><i style="background:var(--cost)"></i>Do reklamy</span></div><svg class="chart" id="chart" role="img" aria-label="Graf tržieb a nákladov na reklamu"></svg><div class="tip" id="tip" hidden></div></div>
       </section>
       <section class="blk"><h2>Postrehy</h2><p class="sub">${PSUB[st.period]}</p><ul class="insights" id="ins"></ul></section>
-    </div>
-    <section class="blk"><h2>Krajiny a e-shopy</h2><p class="sub">Zoradené podľa toho, koľko do nich ide. Ťuknite pre detail.</p><div class="list" id="acclist">${list}</div></section>
-    <footer class="foot"><span id="sync"></span><span>Hodnoty z Google Ads. Tržby sú tak, ako ich nameria Google.</span></footer>`;
-
-  renderAlerts(); renderInsights(rows, cur); renderSync(); renderForecast(); renderAgency(); renderShop(from, to); renderShopList(from, to); renderWeekly(); renderNet(from, to); renderBudget(); renderProducts(from, to);
-  drawChart($('#chart'), $('#tip'), ids, from, to);
+    </div>`,
+    list: `<section class="blk"><h2>Krajiny a e-shopy</h2><p class="sub">Zoradené podľa toho, koľko do nich ide. Ťuknite pre detail.</p><div class="list" id="acclist">${list}</div></section>`,
+    sales: `<section class="blk" id="salesblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Čo sa predáva</h2><p class="sub">Z e-shopu, bez DPH, ${PLABEL[st.period]}</p><div id="sales"><div class="loading">Načítavam…</div></div></section>`,
+    ops: `<section class="blk" id="opsblk"><h2>Objednávky</h2><p class="sub">Čo visí, storná a rýchlosť doručenia</p><div id="ops"><div class="loading">Načítavam…</div></div></section>`,
+    cust: `<section class="blk" id="custblk"><h2>Zákazníci</h2><p class="sub">Koľkí sa vracajú. Mená ani e-maily sa neukladajú, len anonymný kód.</p><div id="cust"><div class="loading">Načítavam…</div></div></section>`,
+    stock: `<section class="blk" id="stockblk"><h2>Sklad</h2><p class="sub">Leonarto a Malirskeplatna.cz zo spoločného skladu v Upgates</p><div id="stock"><div class="loading">Načítavam sklad…</div></div></section>`,
+    costs: `<section class="blk"><div id="costbd"></div></section>`,
+    foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
+  };
+  const order = { home: ['hero', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
+  $('#view').innerHTML = order.map(k => sec[k]).join('') + sec.foot;
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
+  renderSync();
+  if (T === 'home') { renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
+  if (T === 'sales') { renderShop(from, to); renderSales(from, to); renderOps(); renderCust(); }
+  if (T === 'stock') renderStock();
+  if (T === 'ads') { renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
+  if (T === 'costs') costList();
 }
 
 function renderSync() {
@@ -849,11 +879,155 @@ function costForm(c) {
   };
 }
 let delArm = 0; const confirmDel = () => { if (Date.now() - delArm < 4000) return true; delArm = Date.now(); toast('Ťuknite ešte raz na zmazanie'); return false; };
-async function reloadCosts() { const r = await sb.rpc('ads_costs_list'); st.costs = r.error ? st.costs : (r.data || []); costList(); render(); }
+async function reloadCosts() { const r = await sb.rpc('ads_costs_list'); st.costs = r.error ? st.costs : (r.data || []); render(); }
+function goTab(t) { if (st.tab === t) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } st.tab = t; saveView(); render(); window.scrollTo(0, 0); }
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-costs]')) { if ($('#setd').open) $('#setd').close(); costList(); if (!$('#costd').open) $('#costd').showModal(); return; }
+  if (e.target.closest('[data-costs]')) { if ($('#setd').open) $('#setd').close(); goTab('costs'); return; }
+  const tb = e.target.closest('#tabs [data-tab]'); if (tb) { goTab(tb.dataset.tab); return; }
   const ed = e.target.closest('[data-cedit]'); if (ed) costForm((st.costs || []).find(c => String(c.id) === ed.dataset.cedit));
 });
+
+// ---------- spoločné ----------
+const LEO_LANGS = ['sk', 'hu', 'hr', 'it', 'ro', 'sl', 'bg', 'pl', 'om'];
+const brandLangs = () => st.brand === 'leonarto' ? LEO_LANGS : st.brand === 'platna' ? ['cs'] : null;
+const langName = l => { const a = st.acc.find(x => x.id === LANG_ACC[l]); return a ? `${a.flag} ${a.title}` : l === 'om' || !l ? 'Ostatné' : l.toUpperCase(); };
+const cache = {};
+function once(key, fn) { if (!cache[key]) cache[key] = fn().then(r => { if (r.error) { delete cache[key]; return null; } return r.data; }); return cache[key]; }
+const tbl8 = (head, rows) => rows.length ? `<table class="t"><thead><tr>${head}</tr></thead><tbody>${rows.slice(0, 8).join('')}</tbody>${rows.length > 8 ? `<tbody class="more">${rows.slice(8).join('')}</tbody>` : ''}</table>${rows.length > 8 ? `<button class="morebtn" data-more>Ukázať všetky (${rows.length})</button>` : ''}` : '';
+const chg = (a, b) => b ? `<span class="${a >= b ? 'up' : 'down'}">${a >= b ? '+' : ''}${dec((a / b - 1) * 100, 0)} %</span>` : '';
+// výpočet čistého zisku (rovnaký ako v sekcii Čistý zisk)
+function netCalc(d, from, to) {
+  const L = d.langs || [];
+  const rev = L.reduce((x, l) => x + +l.net, 0), goods = L.reduce((x, l) => x + (+l.goods) * (1 - shopMargin(l)), 0);
+  const ads = st.acc.reduce((x, a) => x + sum([a.id], from, to).c, 0);
+  const vc = L.reduce((x, l) => x + varCost(l.lang, l.n, +l.net, from, to), 0), fx = fixedCost(from, to);
+  return { rev, profit: rev - goods - ads - vc - fx };
+}
+
+// ---------- cieľ mesiaca ----------
+async function renderGoal() {
+  const el = $('#goal'); if (!el) return;
+  const t = todayYmd(), first = t.slice(0, 8) + '01', y = +t.slice(0, 4), m = +t.slice(5, 7), last = Y(new Date(Date.UTC(y, m, 0)));
+  const [goals, d] = await Promise.all([once('goals', () => sb.rpc('ads_goals_list')), getShop(first, t)]);
+  if ($('#goal') !== el) return;
+  const g = k => ((goals || []).find(x => x.month === first && x.metric === k) || {}).amount;
+  const gr = +g('revenue') || 0, gp = +g('profit') || 0;
+  const elapsed = days(first, add(t, -1)), total = days(first, last);
+  const nc = shopReady(d) ? netCalc(d, first, add(t, -1)) : null;
+  const row = (label, goal, actual) => {
+    if (!goal) return '';
+    const fc = elapsed > 0 ? actual / elapsed * total : 0, p = Math.max(0, Math.min(1, actual / goal)), mark = elapsed / total;
+    return `<div style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;gap:10px;font-size:15px"><span>${label}</span><span><b>${eur(actual)}</b> z ${eur(goal)}</span></div>
+      <div class="prog"><i style="width:${(p * 100).toFixed(1)}%"></i><b style="left:${(mark * 100).toFixed(1)}%"></b></div>
+      <div class="muted" style="font-size:13.5px">${fc >= goal ? `<span class="up">Pri tomto tempe sa cieľ splní</span>, mesiac skončí okolo ${eur(fc)}.` : `<span class="down">Pri tomto tempe chýba asi ${eur(goal - fc)}</span>, mesiac skončí okolo ${eur(fc)}.`} Čiarka = koľko mesiaca ubehlo.</div></div>`;
+  };
+  el.innerHTML = `<div class="fc">
+    ${gr || gp ? row('Tržby bez DPH', gr, nc ? nc.rev : 0) + row('Čistý zisk', gp, nc ? nc.profit : 0) : '<p style="margin:0 0 10px">Zatiaľ nie je nastavený cieľ. Zadajte, koľko chcete tento mesiac predať a zarobiť, a appka bude ukazovať, či to stíhate.</p>'}
+    <form id="goalf" class="cform" style="margin-top:6px" ${gr || gp ? 'hidden' : ''}>
+      <div class="two"><div><label for="ggr">Tržby (€)</label><input id="ggr" type="number" inputmode="decimal" min="0" step="100" value="${gr || ''}"></div><div><label for="ggp">Čistý zisk (€)</label><input id="ggp" type="number" inputmode="decimal" min="0" step="100" value="${gp || ''}"></div></div>
+      <button class="btn gold" type="submit">Uložiť cieľ</button>
+    </form>
+    ${gr || gp ? '<button class="morebtn" id="goaled" style="margin:0">Zmeniť cieľ</button>' : ''}
+  </div>`;
+  if ($('#goaled')) $('#goaled').onclick = () => { $('#goalf').hidden = false; $('#goaled').hidden = true; };
+  $('#goalf').onsubmit = async e => {
+    e.preventDefault();
+    const r1 = await sb.rpc('ads_goal_save', { p_month: first, p_metric: 'revenue', p_amount: parseFloat($('#ggr').value) || 0 });
+    const r2 = await sb.rpc('ads_goal_save', { p_month: first, p_metric: 'profit', p_amount: parseFloat($('#ggp').value) || 0 });
+    if (r1.error || r2.error) { toast('Nepodarilo sa uložiť'); return; }
+    delete cache.goals; toast('Cieľ uložený'); renderGoal();
+  };
+}
+
+// ---------- predaj ----------
+async function renderSales(from, to) {
+  const el = $('#sales'); if (!el || $('#salesblk').hidden) return;
+  const lg = brandLangs();
+  const d = await once(`sales|${from}|${to}|${st.brand}`, () => sb.rpc('ads_sales', { p_from: from, p_to: to, p_langs: lg }));
+  if ($('#sales') !== el) return;
+  if (!d) { el.innerHTML = '<div class="muted">Nepodarilo sa načítať.</div>'; return; }
+  const T = d.total || {}, L = d.ly || {}, ly = d.ly_has && L.n;
+  const months = d.months || [], mx = Math.max(1, ...months.map(x => +x.net)), cm = todayYmd().slice(0, 7);
+  el.innerHTML = `
+    <div class="fc tiles">
+      <div><span>Tržby</span><b>${eur(T.net)}</b>${ly ? `<small>${chg(+T.net, +L.net)} oproti vlani</small>` : ''}</div>
+      <div><span>Objednávky</span><b>${num(T.n)}</b>${ly ? `<small>${chg(+T.n, +L.n)} oproti vlani</small>` : ''}</div>
+      <div><span>Priemerná objednávka</span><b>${eur2(T.aov)}</b>${ly ? `<small>vlani ${eur2(L.aov)}</small>` : ''}</div>
+    </div>
+    ${months.length > 2 ? `<h3 class="ph">Po mesiacoch</h3><p class="muted" style="font-size:14px;margin:0">Tržby e-shopu, zlatou tento rok. Údaje sú od novembra 2025.</p>
+      <div class="bars" role="img" aria-label="Tržby po mesiacoch">${months.map(x => `<i class="${x.m.slice(0, 4) === cm.slice(0, 4) ? 'cur' : ''}" style="height:${(+x.net / mx * 100).toFixed(1)}%" title="${x.m}: ${eur(x.net)}"></i>`).join('')}</div>
+      <div class="barsx">${months.map(x => `<span>${MON[+x.m.slice(5, 7) - 1]}</span>`).join('')}</div>` : ''}
+    <h3 class="ph">Kategórie</h3>
+    ${tbl8('<th>Kategória</th><th>Tržby</th><th>Kusy</th><th>Vlani</th>', (d.cats || []).map(c => `<tr><td>${esc(c.cat)}</td><td>${eur(c.net)}</td><td>${num(c.qty)}</td><td>${d.ly_has && c.ly ? chg(+c.net, +c.ly) : '–'}</td></tr>`)) || '<p class="muted">Žiadne predaje.</p>'}
+    <h3 class="ph">Najpredávanejšie produkty</h3>
+    ${tbl8('<th>Produkt</th><th>Kusy</th><th>Tržby</th><th>Hrubý zisk</th>', (d.products || []).map(x => `<tr><td>${esc(x.title || x.id)}<span class="s">${esc(x.cat || '')}</span></td><td>${num(x.qty)}</td><td>${eur(x.net)}</td><td>${x.gm == null ? '–' : eur(x.gm)}</td></tr>`)) || ''}`;
+}
+
+// ---------- objednávky ----------
+async function renderOps() {
+  const el = $('#ops'); if (!el) return;
+  const d = await once('ops', () => sb.rpc('ads_ops'));
+  if ($('#ops') !== el) return;
+  if (!d) { el.innerHTML = '<div class="muted">Nepodarilo sa načítať.</div>'; return; }
+  const open = d.open || [], stuck = d.stuck || [], canc = d.cancel || [], ship = d.ship || [];
+  const allN = open.reduce((x, o) => x + o.n, 0);
+  el.innerHTML = `
+    <div class="fc">${stuck.length ? `<b class="down">${num(stuck.length)} objednávok visí dlhšie</b>, než by mali (nevybavené viac ako 3 dni, bankový prevod viac ako 7 dní). Spolu je otvorených ${num(allN)} objednávok.` : `Nič nevisí. Otvorených je ${num(allN)} objednávok a všetky sú čerstvé.`}</div>
+    ${open.length ? tbl8('<th>Stav</th><th>Spolu</th><th>Nad 3 dni</th><th>Najstaršia</th>', open.map(o => `<tr><td>${esc(o.status)}</td><td>${num(o.n)}</td><td class="${o.old ? 'down' : ''}">${num(o.old)}</td><td>${o.oldest} d</td></tr>`)) : ''}
+    ${stuck.length ? `<h3 class="ph">Ktoré visia</h3>${tbl8('<th>Objednávka</th><th>Stav</th><th>Dní</th><th>Suma</th>', stuck.map(o => `<tr><td>${esc(o.num)}<span class="s">${langName(o.lang)}</span></td><td>${esc(o.status || '')}</td><td>${o.age}</td><td>${eur(o.total)}</td></tr>`))}` : ''}
+    <h3 class="ph">Storná po krajinách</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Posledných 90 dní: storno, zrušená alebo neúspešná platba. Nad 10 % sa oplatí zistiť prečo.</p>
+    ${tbl8('<th>Krajina</th><th>Objednávky</th><th>Zrušené</th><th>Podiel</th>', canc.map(c => `<tr><td>${langName(c.lang)}</td><td>${num(c.n)}</td><td>${num(c.c)}</td><td><b class="${c.pct > 10 ? 'down' : c.pct > 6 ? '' : 'up'}">${dec(+c.pct, 1)} %</b></td></tr>`))}
+    ${ship.length ? `<h3 class="ph">Ako rýchlo sa doručuje</h3>${tbl8('<th>Krajina</th><th>Priemer</th><th>Objednávok</th>', ship.map(x => `<tr><td>${langName(x.lang)}</td><td>${dec(+x.days, 1)} dňa</td><td>${num(x.n)}</td></tr>`))}` : ''}`;
+}
+
+// ---------- zákazníci ----------
+async function renderCust() {
+  const el = $('#cust'); if (!el) return;
+  const d = await once('cust', () => sb.rpc('ads_customers'));
+  if ($('#cust') !== el) return;
+  if (!d) { el.innerHTML = '<div class="muted">Nepodarilo sa načítať.</div>'; return; }
+  if ((+d.coverage || 0) < 90) { const pg = d.refill && d.refill.page || 1; el.innerHTML = `<div class="fc">Zbieram údaje o zákazníkoch z celej histórie (anonymne), zatiaľ ${num(Math.min(100, Math.round(pg / 181 * 100)))} %. Upgates dovolí len 100 dotazov za hodinu, preto to potrvá pár hodín. Potom sa tu ukáže, koľkí zákazníci nakupujú opakovane.</div>`; return; }
+  const R = d.repeat || {}, B = d.b2b || {}, M = d.months || [];
+  el.innerHTML = `
+    <div class="fc tiles">
+      <div><span>Zákazníkov spolu</span><b>${num(d.customers)}</b></div>
+      <div><span>Nakúpili znova</span><b>${R.pct != null ? dec(+R.pct, 1) + ' %' : '–'}</b><small>z tých, čo prvýkrát nakúpili pred 6+ mesiacmi</small></div>
+      <div><span>Objednávok na zákazníka</span><b>${dec(+d.per_cust, 2)}</b></div>
+      <div><span>Najlepších 10 % zákazníkov</span><b>${d.top10 != null ? dec(+d.top10, 0) + ' %' : '–'}</b><small>tržieb</small></div>
+      <div><span>Firmy (veľkoobchod)</span><b>${B.pct != null ? dec(+B.pct, 1) + ' %' : '–'}</b><small>${num(B.n)} firiem, ${eur(B.net)}</small></div>
+    </div>
+    ${M.length ? `<h3 class="ph">Noví a vracajúci sa po mesiacoch</h3>${tbl8('<th>Mesiac</th><th>Noví</th><th>Vrátili sa</th><th>Tržby od vracajúcich</th>', M.slice().reverse().map(x => `<tr><td>${MONL[+x.m.slice(5, 7) - 1]} ${x.m.slice(0, 4)}</td><td>${num(x.new_n)}</td><td>${num(x.ret_n)}</td><td>${x.net ? dec(+x.ret_net / +x.net * 100, 0) + ' %' : '–'}</td></tr>`))}
+      <p class="muted" style="font-size:13px;margin:8px 0 0">História začína novembrom 2025, takže prví „noví“ zákazníci môžu byť v skutočnosti starší.</p>` : ''}`;
+}
+
+// ---------- sklad ----------
+async function renderStock() {
+  const el = $('#stock'); if (!el) return;
+  const d = await once('stock', () => sb.rpc('ads_stock'));
+  if ($('#stock') !== el) return;
+  if (!d) { el.innerHTML = '<div class="muted">Sklad sa nepodarilo načítať.</div>'; return; }
+  const T = d.total || {};
+  const partial = (+d.products || 0) < 3000 ? `<p class="muted" style="font-size:13.5px;margin:10px 0 0">Stav skladu sa práve načítava z Upgates (zatiaľ ${num(d.products)} produktov), čísla ešte nie sú úplné.</p>` : '';
+  const when = d.stock_at ? new Date(d.stock_at).toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
+  el.innerHTML = `
+    <div class="fc tiles">
+      <div><span>Hodnota skladu</span><b>${eur(T.value)}</b><small>v nákupných cenách</small></div>
+      <div><span>Produktov skladom</span><b>${num(T.items)}</b></div>
+      <div><span>Dochádza</span><b class="${T.low ? 'down' : ''}">${num(T.low)}</b><small>vydrží menej ako 3 týždne</small></div>
+      <div><span>Vypredané, no predávajú sa</span><b class="${T.out ? 'down' : ''}">${num(T.out)}</b></div>
+      <div><span>Leží 6+ mesiacov</span><b>${num(T.dead)}</b><small>viaže ${eur(T.dead_value)}</small></div>
+      <div><span>Stav skladu z</span><b style="font-size:18px">${when}</b></div>
+    </div>${partial}
+    <h3 class="ph">Dochádza</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Podľa predaja za posledných 30 dní, alebo za rovnaké obdobie vlani, ak bolo vyššie (sezóna). „Doobjednať“ = koľko treba, aby tovar vydržal 45 dní.</p>
+    ${tbl8('<th>Produkt</th><th>Sklad</th><th>Vydrží</th><th>Objednať</th>', (d.low || []).map(x => `<tr><td>${esc(x.title || x.id)}<span class="s">${num(x.q30)} ks za 30 dní${x.qly > x.q30 ? `, vlani ${num(x.qly)}` : ''}${x.supplier ? ', ' + esc(x.supplier) : ''}</span></td><td>${num(x.stock)}</td><td class="${x.days < 7 ? 'down' : ''}">${dec(+x.days, 0)} d</td><td><b>${num(x.reorder)}</b></td></tr>`)) || '<p class="muted">Nič nedochádza.</p>'}
+    <h3 class="ph">Vypredané, ale ľudia ich kupujú</h3>
+    ${tbl8('<th>Produkt</th><th>Za 30 d</th><th>Tržby 90 d</th><th>Objednať</th>', (d.out || []).map(x => `<tr><td>${esc(x.title || x.id)}<span class="s">${esc(x.supplier || x.category || '')}</span></td><td>${num(x.q30)}</td><td>${eur(x.net90)}</td><td><b>${num(x.reorder)}</b></td></tr>`)) || '<p class="muted">Žiadne.</p>'}
+    <h3 class="ph">Leží a viaže peniaze</h3><p class="muted" style="font-size:14px;margin:0 0 6px">Skladom, ale za 6 mesiacov sa nepredal ani kus. Kandidáti na výpredaj.</p>
+    ${tbl8('<th>Produkt</th><th>Kusy</th><th>Hodnota</th><th>Naposledy</th>', (d.dead || []).map(x => `<tr><td>${esc(x.title || x.id)}<span class="s">${esc(x.category || '')}</span></td><td>${num(x.stock)}</td><td>${eur(x.value)}</td><td>${x.last_sold ? MON[+x.last_sold.slice(5, 7) - 1] + ' ' + x.last_sold.slice(2, 4) : 'nikdy'}</td></tr>`)) || '<p class="muted">Žiadne.</p>'}
+    <h3 class="ph">Sklad po kategóriách</h3>
+    ${tbl8('<th>Kategória</th><th>Hodnota</th><th>Produktov</th><th>Tržby 90 d</th>', (d.cats || []).map(c => `<tr><td>${esc(c.cat)}</td><td>${eur(c.value)}</td><td>${num(c.items)}</td><td>${eur(c.net90)}</td></tr>`))}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">Produkty od novembra 2025 nemajú celoročnú históriu, sezónny odhad je preto len orientačný. „Naposledy“ vychádza z objednávok od 28. 10. 2025.</p>`;
+}
 
 // ---------- kam presunúť peniaze ----------
 async function renderBudget() {
