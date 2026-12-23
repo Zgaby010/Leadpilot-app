@@ -740,7 +740,7 @@ async function renderBudget() {
     const l = d && ACC_LANG[a.id] ? shopLang(d, ACC_LANG[a.id]) : null;
     const m = l && l.net_known > 0 ? (l.net_known - l.buy_known) / l.net_known : st.margin;
     const rate = (s.v * m - s.n * oc) / s.c - 1; // zisk z 1 € v reklame
-    return { a, s, m, rate };
+    return { a, s, m, rate, est: !(l && l.net_known > 0) };
   }).filter(Boolean).sort((x, y) => y.rate - x.rate);
   if (!rows.length) { el.innerHTML = '<div class="muted">Málo dát.</div>'; return; }
   const top = rows[0].rate, bottom = rows[rows.length - 1].rate;
@@ -755,7 +755,7 @@ async function renderBudget() {
   el.innerHTML = `
     ${donors.length && recv.length ? `<div class="fc">Presunom asi <b>${eur(moved)}</b> mesačne z krajín, kde reklama takmer nezarába, do krajín, kde zarába najviac, by firma mohla zarobiť zhruba <b class="up">o ${eur(gain)} mesačne viac</b>. Počítam opatrne: keď sa do krajiny pridajú peniaze, výnosnosť zvyčajne trochu klesne.</div>` : '<div class="fc">Rozpočet je rozložený rozumne, žiadna krajina výrazne nezaostáva.</div>'}
     <table class="t" style="margin-top:14px"><thead><tr><th>Krajina</th><th>Za 30 dní</th><th>Zisk z 1 €</th><th>Návrh / mes.</th></tr></thead><tbody>
-      ${rows.map(r => `<tr><td>${r.a.flag} ${esc(r.a.title)}<span class="s">marža ${pct(r.m)}</span></td><td>${eur(r.s.c)}</td><td class="${r.rate >= 0.3 ? 'up' : r.rate < 0 ? 'down' : ''}">${r.rate >= 0 ? '+' : ''}${dec(r.rate)} €</td><td>${act(r)}</td></tr>`).join('')}
+      ${rows.map(r => `<tr><td>${r.a.flag} ${esc(r.a.title)}<span class="s">marža ${pct(r.m)}${r.est ? ' (odhad)' : ''}</span></td><td>${eur(r.s.c)}</td><td class="${r.rate >= 0.3 ? 'up' : r.rate < 0 ? 'down' : ''}">${r.rate >= 0 ? '+' : ''}${dec(r.rate)} €</td><td>${act(r)}</td></tr>`).join('')}
     </tbody></table>
     <p class="muted" style="font-size:13px;margin:8px 0 0">„Zisk z 1 €“ = koľko z každého eura v reklame ostane po zaplatení tovaru${oc ? ', dopravy a balenia' : ''} a samotnej reklamy. Návrh je orientačný, zmeny rozpočtov robí ten, kto spravuje kampane.</p>`;
 }
