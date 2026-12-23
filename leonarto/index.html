@@ -148,6 +148,8 @@ table.months td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:r
 table.t .pill,table.months .pill{padding:3px 7px}
 .set{display:grid;gap:14px}
 .ph{font-family:var(--serif);font-size:24px;margin:22px 0 2px}
+.askf{display:grid;gap:10px}.askf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;resize:vertical;background:#fff;color:var(--ink)}
+.qa{border-top:1px solid var(--line);padding:14px 0}.qa .q{font-weight:600;margin:0 0 6px}.qa .a{white-space:pre-wrap;margin:0;line-height:1.55}.qa .s{color:var(--muted);font-size:12.5px;margin-top:4px}
 .t td:first-child{overflow-wrap:anywhere}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11.5px;color:var(--muted);padding:6px 0;cursor:pointer}
@@ -519,6 +521,10 @@ function render() {
   $('.controls').hidden = T === 'stock' || T === 'costs';
   const sec = {
     hero,
+    ask: `<section class="blk" id="askblk"><h2>Opýtajte sa</h2><p class="sub">Na čokoľvek o predaji, reklame, sklade či nákladoch. Odpovedá AI z vašich dát.</p>
+      <form id="askf" class="askf"><textarea id="askq" rows="2" maxlength="500" placeholder="Napríklad: Koľko sme predali stojanov v Maďarsku v novembri?"></textarea><button class="btn gold" type="submit" id="askb">Opýtať sa</button></form>
+      <div class="seg" id="askx" style="margin-top:10px">${['Ktorá krajina zarába najviac po reklame?', 'Čo by som mal tento týždeň doobjednať?', 'Ktoré produkty v reklame prerábajú?', 'Ako sa nám darí oproti vlaňajšku?'].map(x => `<button type="button">${x}</button>`).join('')}</div>
+      <div id="aska"></div></section>`,
     week: `<section class="blk" id="tyzden" hidden><h2>Zhrnutie týždňa</h2><p class="sub" id="wksub"></p><div class="fc wk" id="wk"></div><div id="wkalerts"></div></section>`,
     goal: `<section class="blk" id="goalblk"><h2>Cieľ na ${MONL[+todayYmd().slice(5, 7) - 1]}</h2><p class="sub">Tržby e-shopu bez DPH a čistý zisk za tento mesiac</p><div id="goal"><div class="loading">Načítavam…</div></div></section>`,
     shop: `<section class="blk" id="shopblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Skutočné tržby z e-shopu</h2><p class="sub">Leonarto a Malirskeplatna.cz priamo z Upgates, bez DPH, bez storien. Maliarske-platno.sk beží inde, preto tu nie je.</p><div id="shop"><div class="loading">Načítavam e-shop…</div></div></section>`,
@@ -542,11 +548,11 @@ function render() {
     costs: `<section class="blk"><div id="costbd"></div></section>`,
     foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
   };
-  const order = { home: ['hero', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
+  const order = { home: ['hero', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'ops', 'cust'], stock: ['stock'], ads: ['bud', 'prod', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
   $('#view').innerHTML = order.map(k => sec[k]).join('') + sec.foot;
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
   renderSync();
-  if (T === 'home') { renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
+  if (T === 'home') { renderAsk(); renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
   if (T === 'sales') { renderShop(from, to); renderSales(from, to); renderOps(); renderCust(); }
   if (T === 'stock') renderStock();
   if (T === 'ads') { renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
@@ -1027,6 +1033,32 @@ async function renderStock() {
     <h3 class="ph">Sklad po kategóriách</h3>
     ${tbl8('<th>Kategória</th><th>Hodnota</th><th>Produktov</th><th>Tržby 90 d</th>', (d.cats || []).map(c => `<tr><td>${esc(c.cat)}</td><td>${eur(c.value)}</td><td>${num(c.items)}</td><td>${eur(c.net90)}</td></tr>`))}
     <p class="muted" style="font-size:13px;margin:10px 0 0">Produkty od novembra 2025 nemajú celoročnú históriu, sezónny odhad je preto len orientačný. „Naposledy“ vychádza z objednávok od 28. 10. 2025.</p>`;
+}
+
+// ---------- opýtajte sa ----------
+st.qa = null;
+function paintQA() {
+  const el = $('#aska'); if (!el) return;
+  el.innerHTML = (st.qa || []).map(x => `<div class="qa"><p class="q">${esc(x.q)}</p>${x.pending ? '<p class="a muted">Hľadám v dátach…</p>' : `<p class="a">${esc(x.a)}</p>`}${x.at ? `<p class="s">${new Date(x.at).toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>` : ''}</div>`).join('');
+}
+async function renderAsk() {
+  if (!$('#askf')) return;
+  if (!st.qa) { const r = await sb.rpc('ads_questions_list'); st.qa = r.error ? [] : (r.data || []).slice(0, 3); }
+  paintQA();
+  $('#askx').onclick = e => { const b = e.target.closest('button'); if (b) { $('#askq').value = b.textContent; $('#askf').requestSubmit(); } };
+  $('#askq').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#askf').requestSubmit(); } };
+  $('#askf').onsubmit = async e => {
+    e.preventDefault();
+    const q = $('#askq').value.trim(); if (!q || $('#askb').disabled) return;
+    const item = { q, pending: true }; st.qa = [item, ...(st.qa || [])].slice(0, 5); paintQA();
+    $('#askb').disabled = true; $('#askq').value = '';
+    try {
+      const hist = (st.qa || []).filter(x => !x.pending && x.a).slice(0, 3).reverse().map(x => ({ q: x.q, a: x.a }));
+      const { data, error } = await sb.functions.invoke('ads-ask', { body: { q, history: hist } });
+      item.a = error ? 'Nepodarilo sa odpovedať, skúste to znova.' : (data.answer || 'Bez odpovede.');
+    } catch (err) { item.a = 'Nepodarilo sa odpovedať, skúste to znova.'; }
+    item.pending = false; item.at = new Date().toISOString(); $('#askb').disabled = false; paintQA();
+  };
 }
 
 // ---------- kam presunúť peniaze ----------
