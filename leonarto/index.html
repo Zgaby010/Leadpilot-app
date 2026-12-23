@@ -168,6 +168,10 @@ table.t .pill,table.months .pill{padding:3px 7px}
 .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px;line-height:1.4}.chk input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--gold)}
 .sea{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}.sea h3{margin:0;font-family:var(--serif);font-size:21px}.sea .when{font-size:13.5px;color:var(--muted)}.sea .soon{color:#a8432a;font-weight:600}
 .sea ul{margin:8px 0 0;padding-left:1.1em;font-size:14.5px}.sea li{margin:3px 0}.callout{background:#fff8f5;border:1px solid #e8b9a8;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px;line-height:1.45}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.steps3 div{border:1px solid var(--line);border-radius:12px;padding:9px 10px;font-size:13px;line-height:1.35;color:var(--muted)}.steps3 b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}.steps3 .now{border-color:var(--gold);background:#fffaf0}.steps3 .now b{color:#8a6a1f}
+.act{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}.act h4{margin:0 0 4px;font-size:16px;line-height:1.35}.act .aacc{font-size:13px;color:var(--muted)}.act p{margin:6px 0 0;font-size:14.5px;line-height:1.45}
+.act .imp{font-weight:700;color:#2c7a4b;margin-top:6px;font-size:14.5px}.act .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}.act .row .btn{padding:8px 14px;font-size:14.5px}
+.act.approved{border-color:#9cc9a9;background:#f5fbf6}.act.rejected{opacity:.6}.act .stt{font-size:13.5px;font-weight:600}.act.approved .stt{color:#2c7a4b}
 .today{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.today{grid-template-columns:repeat(3,1fr)}}
 .tile{display:block;text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer;min-height:86px;position:relative;transition:transform .12s,box-shadow .12s}
 .tile:active{transform:scale(.98)}.tile:hover{box-shadow:0 6px 18px -10px rgba(80,60,20,.35)}
@@ -200,8 +204,8 @@ body[data-season="xmas"] .hero{border-color:#a8322c}body[data-season="xmas"] .he
 .askf{display:grid;gap:10px}.askf textarea{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:12px;border:1px solid var(--line);border-radius:12px;resize:vertical;background:#fff;color:var(--ink)}
 .qa{border-top:1px solid var(--line);padding:14px 0}.qa .q{font-weight:600;margin:0 0 6px}.qa .a{white-space:pre-wrap;margin:0;line-height:1.55}.qa .s{color:var(--muted);font-size:12.5px;margin-top:4px}
 .t td:first-child{overflow-wrap:anywhere}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11.5px;color:var(--muted);padding:6px 0;cursor:pointer}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(7,1fr);background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11px;min-width:0;color:var(--muted);padding:6px 0;cursor:pointer}
 .tabs svg{width:24px;height:24px}.tabs button[aria-current="true"]{color:var(--gold-ink);font-weight:600}
 #app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 @media (min-width:900px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:640px;bottom:14px;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px -12px rgba(40,30,10,.25)}}
@@ -326,6 +330,7 @@ table.t td .s{white-space:normal}
     <button data-tab="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg>Predaj</button>
     <button data-tab="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v10l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v10"/></svg>Sklad</button>
     <button data-tab="ads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg>Reklama</button>
+    <button data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/></svg>Riadenie</button>
     <button data-tab="market"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Trh</button>
     <button data-tab="costs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Náklady</button>
   </nav>
@@ -610,6 +615,7 @@ function render() {
     </div>`,
     list: `<section class="blk"><h2>Krajiny a e-shopy</h2><p class="sub">Zoradené podľa toho, koľko do nich ide. Ťuknite pre detail.</p><div class="list" id="acclist">${list}</div></section>`,
     sales: `<section class="blk" id="salesblk" ${st.brand === 'bestposters' ? 'hidden' : ''}><h2>Čo sa predáva</h2><p class="sub">Z e-shopu, bez DPH, ${PLABEL[st.period]}</p><div id="sales"><div class="loading">Načítavam…</div></div></section>`,
+    ai: `<section class="blk" id="aiblk"><h2>AI riadenie reklamy</h2><p class="sub">Návrhy zmien v Google Ads podľa skutočného zisku. Aktualizuje sa každé ráno.</p><div id="ai"><div class="loading">Načítavam…</div></div></section>`,
     season: `<section class="blk" id="seasonblk"><h2>Sezóna</h2><p class="sub">Najbližšie silné obdobia a čo sa v nich predávalo vlani. Tri týždne vopred príde upozornenie na mobil.</p><div id="season"><div class="loading">Načítavam…</div></div></section>`,
     basket: `<section class="blk" id="basketblk"><h2>Čo sa kupuje spolu</h2><p class="sub">Z objednávok za posledný rok. Tipy na balíčky a na „k tomu sa hodí“ v e-shope.</p><div id="basket"><div class="loading">Načítavam…</div></div></section>`,
     price: `<section class="blk" id="priceblk"><h2>Kde sa dá skúsiť vyššia cena</h2><p class="sub">Posledných 90 dní oproti 90 dňom predtým</p><div id="price"><div class="loading">Načítavam…</div></div></section>`,
@@ -621,12 +627,13 @@ function render() {
     market: `<section class="blk"><h2>Trh</h2><p class="sub">Čo sa deje na trhu, čo ľudia hľadajú, konkurencia a influenceri</p><div id="mkt"><div class="loading">Načítavam…</div></div></section>`,
     foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
   };
-  const order = { home: ['today', 'hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'season', 'basket', 'price', 'ops', 'returns', 'cust'], stock: ['stock'], market: ['market'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
+  const order = { home: ['today', 'hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'sales', 'season', 'basket', 'price', 'ops', 'returns', 'cust'], stock: ['stock'], market: ['market'], ai: ['ai'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['costs'] }[T] || [];
   $('#view').innerHTML = '<div id="sban"></div>' + order.map(k => sec[k]).join('') + sec.foot;
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
   renderSync();
   renderSeasonBanner();
   if (T === 'home') { renderToday(); renderTasks(); renderAsk(); renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
+  if (T === 'ai') renderAI();
   if (T === 'sales') { renderShop(from, to); renderSales(from, to); renderSeason(); renderBasket(); renderPrice(); renderOps(); renderReturns(); renderCust(); }
   if (T === 'stock') renderStock();
   if (T === 'ads') { renderMerch(); renderBudget(); renderProducts(from, to); renderAgency(); renderInsights(rows, cur); renderShopList(from, to); drawChart($('#chart'), $('#tip'), ids, from, to); }
@@ -1572,6 +1579,40 @@ async function paintMorning(state) {
   const { data } = await sb.rpc('ads_push_get', { p_endpoint: sub.endpoint });
   $('#morning').checked = !data || data.morning !== false; row.hidden = false;
   $('#morning').onchange = async () => { const { error } = await sb.rpc('ads_push_pref', { p_endpoint: sub.endpoint, p_morning: $('#morning').checked }); toast(error ? 'Nepodarilo sa uložiť' : $('#morning').checked ? 'Ranná správa zapnutá' : 'Ranná správa vypnutá'); };
+}
+
+// ---------- AI riadenie reklamy ----------
+const AI_KIND = { campaign_up: ['Kampane', 'Zisk navyše asi'], campaign_down: ['Kampane', 'Ušetrí asi'], product_off: ['Produkty', 'Ušetrí asi'], negative: ['Vyhľadávania', 'Ušetrí asi'] };
+async function renderAI(force) {
+  const el = $('#ai'); if (!el) return;
+  if (force) delete cache.actions;
+  const d = await once('actions', () => sb.rpc('ads_actions_list'));
+  if ($('#ai') !== el) return;
+  if (!d) { el.innerHTML = '<div class="muted">Nepodarilo sa načítať.</div>'; return; }
+  const all = (d.items || []).filter(a => a.status !== 'resolved');
+  const f = st.aiF || 'all';
+  const open = all.filter(a => a.status === 'suggested'), appr = all.filter(a => a.status === 'approved');
+  const month = open.concat(appr).reduce((x, a) => x + (+a.impact || 0), 0);
+  const list = all.filter(a => f === 'all' ? a.status !== 'rejected' : f === 'approved' ? a.status === 'approved' : f === 'rejected' ? a.status === 'rejected' : AI_KIND[a.kind] && AI_KIND[a.kind][0] === f && a.status !== 'rejected');
+  const acc = id => st.acc.find(a => a.id === id);
+  const card = a => { const k = AI_KIND[a.kind] || ['', 'Odhad']; const ac = acc(a.customer_id);
+    return `<div class="act ${a.status}"><div class="aacc">${ac ? ac.flag + ' ' + esc(ac.title) : ''}${a.kind === 'product_off' ? ', produkt' : a.kind === 'negative' ? ', vyhľadávanie' : ', kampaň'}</div>
+      <h4>${esc(a.title)}</h4><p>${esc(a.detail || '')}</p>${+a.impact > 0 ? `<div class="imp">${k[1]} ${eur(+a.impact)} za mesiac</div>` : ''}
+      <div class="row">${a.status === 'suggested' ? `<button class="btn gold" data-act="${a.id}" data-s="approved" type="button">Schváliť</button><button class="btn line" data-act="${a.id}" data-s="rejected" type="button">Nie</button>`
+        : `<span class="stt">${a.status === 'approved' ? '✓ Schválené, čaká na spustenie' : a.status === 'applied' ? '✓ Spustené' : 'Odmietnuté'}</span>${a.status !== 'applied' ? `<button class="morebtn" data-act="${a.id}" data-s="suggested" type="button">Vrátiť</button>` : ''}`}</div></div>`; };
+  const chips = [['all', 'Všetko', open.length + appr.length], ['Kampane', 'Kampane'], ['Produkty', 'Produkty'], ['Vyhľadávania', 'Vyhľadávania'], ['approved', 'Schválené', appr.length], ['rejected', 'Odmietnuté']];
+  el.innerHTML = `<div class="fc"><b>Zatiaľ len príprava.</b> Appka v Google Ads nič nemení, kampane ďalej spravuje agentúra a nič z toho nevidí. AI každé ráno prejde čísla a navrhne zmeny. Schválené návrhy sa spustia, až keď sa rozhodne o agentúre a Google povolí zápis.</div>
+    <div class="steps3"><div class="now"><b>1. Návrhy</b>teraz: AI navrhne, vy schválite</div><div><b>2. Spustenie</b>neskôr: schválené sa zapnú jedným ťuknutím</div><div><b>3. Autopilot</b>neskôr: drobné zmeny sám, v nastavených medziach</div></div>
+    <p style="margin:14px 0 10px;font-size:16px"><b>${num(open.length)}</b> nových návrhov${appr.length ? `, ${num(appr.length)} schválených` : ''}. Spolu odhadom <b class="up">${eur(month)}</b> mesačne.</p>
+    <div class="seg" id="aif" style="margin-bottom:12px">${chips.map(c => `<button type="button" data-f="${c[0]}" aria-pressed="${f === c[0]}">${c[1]}${c[2] ? ` (${c[2]})` : ''}</button>`).join('')}</div>
+    <div id="ailist">${list.length ? list.slice(0, st.aiAll ? 999 : 15).map(card).join('') + (list.length > 15 && !st.aiAll ? `<button class="morebtn" id="aimore" type="button">Ukázať všetky (${list.length})</button>` : '') : '<p class="muted">Nič tu nie je.</p>'}</div>
+    <p class="muted" style="font-size:13px;margin:8px 0 0">Odhady sú za mesiac a vychádzajú z posledných 30 dní a marže ${pct(+d.margin || 0.45)}. Kampaň „posilniť“ = z 1 € prichádza aspoň o 60 % viac, než je hranica, kedy sa reklama oplatí.</p>`;
+  $('#aif').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.aiF = b.dataset.f; st.aiAll = false; renderAI(); };
+  if ($('#aimore')) $('#aimore').onclick = () => { st.aiAll = true; renderAI(); };
+  el.onclick = async e => { const b = e.target.closest('[data-act]'); if (!b) return; b.disabled = true;
+    const { error } = await sb.rpc('ads_action_decide', { p_id: +b.dataset.act, p_status: b.dataset.s });
+    if (error) { toast('Nepodarilo sa uložiť'); b.disabled = false; return; }
+    toast(b.dataset.s === 'approved' ? 'Schválené' : b.dataset.s === 'rejected' ? 'Odmietnuté' : 'Vrátené medzi návrhy'); renderAI(true); };
 }
 
 // ---------- kam presunúť peniaze ----------
