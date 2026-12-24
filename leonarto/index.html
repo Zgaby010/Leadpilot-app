@@ -869,25 +869,49 @@ async function paintPush() {
   b.className = 'btn ' + (s === 'on' ? 'line' : 'gold'); b.style.width = '100%';
   paintMorning(s).catch(() => {});
 }
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(what)), ms))]);
+async function getSwReg() {
+  if (swReg && swReg.active) return swReg;
+  try { swReg = await withTimeout(navigator.serviceWorker.register('sw.js', { scope: './' }), 8000, 'sw-register'); } catch (e) { throw new Error('sw-register'); }
+  if (swReg.active) return swReg;
+  return await withTimeout(navigator.serviceWorker.ready, 10000, 'sw-ready');
+}
+const PUSH_ERR = {
+  'sw-register': 'Telefón nespustil časť appky pre upozornenia. Zatvorte Leonarto úplne (aj zo zoznamu otvorených appiek), otvorte ho znova a skúste to ešte raz.',
+  'sw-ready': 'Appka sa ešte pripravuje. Počkajte pár sekúnd a ťuknite znova.',
+  'perm': 'Telefón sa nespýtal na povolenie. V nastaveniach telefónu → Aplikácie → Leonarto → Oznámenia ich povoľte a skúste znova.',
+  'subscribe': 'Prehliadač nepovolil prihlásiť sa na upozornenia. Skúste Leonarto otvoriť a nainštalovať cez Chrome.',
+  'server': 'Telefón je pripravený, ale server ho neuložil. Skúste znova o chvíľu.' };
 $('#pushbtn').addEventListener('click', async () => {
-  const b = $('#pushbtn'); b.disabled = true;
+  const b = $('#pushbtn'), t = $('#pushst'); b.disabled = true; b.textContent = 'Zapínam…'; t.textContent = '';
+  let step = 'sw-register';
   try {
-    const reg = swReg || await navigator.serviceWorker.ready;
+    const reg = await getSwReg();
     if (b.dataset.state === 'on') {
       const sub = await reg.pushManager.getSubscription();
       if (sub) { await sb.rpc('ads_push_unsubscribe', { p_endpoint: sub.endpoint }); await sub.unsubscribe(); }
       toast('Upozornenia vypnuté');
     } else {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { await paintPush(); return; }
-      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) });
+      step = 'perm';
+      let perm = Notification.permission;
+      if (perm !== 'granted') perm = await withTimeout(new Promise(ok => { const r = Notification.requestPermission(ok); if (r && r.then) r.then(ok); }), 30000, 'perm');
+      if (perm !== 'granted') { await paintPush(); t.textContent = PUSH_ERR.perm; return; }
+      step = 'subscribe';
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) sub = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }), 20000, 'subscribe');
       const j = sub.toJSON();
+      step = 'server';
       const { error } = await sb.rpc('ads_push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent });
-      if (error) { await sub.unsubscribe(); throw error; }
-      reg.showNotification('Leonarto', { body: 'Upozornenia sú zapnuté. Ozveme sa, keď sa bude niečo diať.', icon: 'icon-192.png', tag: 'test' });
+      if (error) throw error;
+      try { await reg.showNotification('Leonarto', { body: 'Upozornenia sú zapnuté. Ozveme sa, keď sa bude niečo diať.', icon: 'icon-192.png', tag: 'test' }); } catch (e) {}
       toast('Upozornenia zapnuté');
     }
-  } catch (e) { toast('Nepodarilo sa, skúste znova'); }
+  } catch (e) {
+    const k = PUSH_ERR[e && e.message] ? e.message : step;
+    await paintPush().catch(() => {}); b.disabled = false;
+    t.textContent = (PUSH_ERR[k] || 'Nepodarilo sa, skúste znova.') + ' (' + k + (e && e.message && e.message !== k ? ': ' + String(e.message).slice(0, 60) : '') + ')';
+    return;
+  }
   await paintPush();
 });
 
