@@ -902,7 +902,7 @@ $('#pushbtn').addEventListener('click', async () => {
       step = 'perm';
       let perm = Notification.permission;
       if (perm !== 'granted') perm = await withTimeout(permP || Promise.resolve(Notification.permission), 60000, 'perm');
-      if (perm !== 'granted') { await paintPush(); t.textContent = PUSH_ERR.perm; return; }
+      if (perm !== 'granted') { await paintPush(); t.textContent = PUSH_ERR.perm + ' (perm: ' + perm + ', v2)'; return; }
       step = 'subscribe';
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }), 20000, 'subscribe');
