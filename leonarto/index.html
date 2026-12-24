@@ -855,7 +855,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { sc
 async function pushState() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return isIOS() && !isStandalone() ? 'ios-browser' : 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
-  const reg = swReg || await navigator.serviceWorker.ready;
+  let reg = swReg;
+  if (!reg) { try { reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(0), 4000))]); } catch (e) { return 'off'; } }
   const sub = await reg.pushManager.getSubscription();
   return sub ? 'on' : 'off';
 }
@@ -908,7 +909,7 @@ $('#pushbtn').addEventListener('click', async () => {
     }
   } catch (e) {
     const k = PUSH_ERR[e && e.message] ? e.message : step;
-    await paintPush().catch(() => {}); b.disabled = false;
+    try { await withTimeout(paintPush(), 6000, 'paint'); } catch (er) {} b.disabled = false; b.textContent = 'Zapnúť upozornenia';
     t.textContent = (PUSH_ERR[k] || 'Nepodarilo sa, skúste znova.') + ' (' + k + (e && e.message && e.message !== k ? ': ' + String(e.message).slice(0, 60) : '') + ')';
     return;
   }
