@@ -884,7 +884,13 @@ const PUSH_ERR = {
   'subscribe': 'Prehliadač nepovolil prihlásiť sa na upozornenia. Skúste Leonarto otvoriť a nainštalovať cez Chrome.',
   'server': 'Telefón je pripravený, ale server ho neuložil. Skúste znova o chvíľu.' };
 $('#pushbtn').addEventListener('click', async () => {
-  const b = $('#pushbtn'), t = $('#pushst'); b.disabled = true; b.textContent = 'Zapínam…'; t.textContent = '';
+  const b = $('#pushbtn'), t = $('#pushst');
+  // povolenie treba pýtať HNEĎ v ťuknutí (pred akýmkoľvek čakaním) – Samsung Internet inak okno neukáže
+  let permP = null;
+  if (b.dataset.state !== 'on' && 'Notification' in window && Notification.permission !== 'granted') {
+    try { permP = new Promise(ok => { const r = Notification.requestPermission(ok); if (r && r.then) r.then(ok, () => ok('default')); }); } catch (e) { permP = Promise.resolve('default'); }
+  }
+  b.disabled = true; b.textContent = 'Zapínam…'; t.textContent = '';
   let step = 'sw-register';
   try {
     const reg = await getSwReg();
@@ -895,7 +901,7 @@ $('#pushbtn').addEventListener('click', async () => {
     } else {
       step = 'perm';
       let perm = Notification.permission;
-      if (perm !== 'granted') perm = await withTimeout(new Promise(ok => { const r = Notification.requestPermission(ok); if (r && r.then) r.then(ok); }), 30000, 'perm');
+      if (perm !== 'granted') perm = await withTimeout(permP || Promise.resolve(Notification.permission), 60000, 'perm');
       if (perm !== 'granted') { await paintPush(); t.textContent = PUSH_ERR.perm; return; }
       step = 'subscribe';
       let sub = await reg.pushManager.getSubscription();
