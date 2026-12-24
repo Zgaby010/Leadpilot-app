@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Momentálne nedostupné</title>
+<title>Leonarto</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
@@ -519,7 +519,7 @@ function delta(a, b, invert) {
 function clearAuth() { for (const s of [localStorage, sessionStorage]) { try { Object.keys(s).filter(k => k.startsWith(KEY)).forEach(k => s.removeItem(k)); } catch (e) {} } }
 async function hardLogout() { try { await sb.auth.signOut({ scope: 'local' }); } catch (e) {} clearAuth(); }
 // Bez prihlásenia appka nič neukazuje – len „Momentálne nedostupné“. Prihlásenie: adresa s ?vstup
-const ENTRY = new URLSearchParams(location.search).has('vstup');
+const ENTRY = true; // zatvorenie zrušené 24. 12.; na opätovné zatvorenie: new URLSearchParams(location.search).has('vstup')
 function showClosed() { $('#app').hidden = true; $('#login').hidden = true; $('#closed').hidden = false; document.title = 'Momentálne nedostupné'; }
 function showLogin(msg) { if (!ENTRY) return showClosed(); document.title = 'Leonarto'; $('#closed').hidden = true; $('#app').hidden = true; $('#login').hidden = false; $('#lerr').textContent = msg || ''; }
 async function start() {
