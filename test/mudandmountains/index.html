@@ -168,8 +168,8 @@ nav .navcta.ghost{background:transparent;color:var(--ink);border-color:rgba(243,
 
 /* pripnuté sekcie: výšku dostanú len pri zapnutom pohybe (trieda fx) */
 [data-pin]{position:relative}
-.fx [data-pin="intro"]{height:300vh}
-.fx [data-pin="route"]{height:320vh}
+.fx [data-pin="intro"]{height:175vh}
+.fx [data-pin="route"]{height:190vh}
 .fx [data-pin] > .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 
 /* --- úvod: priblíženie cez slovo MUD --- */
@@ -632,7 +632,7 @@ section > .wrap{position:relative;z-index:1}
     if (!FX || !reel) return;
     strip.style.transform = 'none';
     reelDist = Math.max(0, strip.scrollWidth - innerWidth);
-    reel.style.height = (innerHeight + reelDist) + 'px';
+    reel.style.height = (innerHeight + reelDist * .55) + 'px';
   }
 
   const nav = $('nav'), ranks = $$('.cartel .ranks span');
