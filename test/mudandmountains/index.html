@@ -156,7 +156,125 @@ footer{padding:36px 0 50px;color:var(--mut);font-size:14px;border-top:1px solid 
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 @media (prefers-reduced-motion:no-preference){.rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}.rv.on{opacity:1;transform:none}}
+
+/* ===== Filmová verzia (posúvanie riadi pohyb) ===== */
+html{scroll-behavior:auto}
+nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,backdrop-filter .3s,padding .3s}
+nav.solid{background:rgba(22,18,13,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+nav.solid .wrap{padding-top:12px;padding-bottom:12px}
+nav .navcta{background:var(--clay);color:#1a120a;border-color:var(--clay)}
+nav .navcta.ghost{background:transparent;color:var(--ink);border-color:rgba(243,235,221,.35)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* pripnuté sekcie: výšku dostanú len pri zapnutom pohybe (trieda fx) */
+[data-pin]{position:relative}
+.fx [data-pin="intro"]{height:300vh}
+.fx [data-pin="route"]{height:320vh}
+.fx [data-pin] > .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+/* --- úvod: priblíženie cez slovo MUD --- */
+.intro{background:var(--bg);overflow:clip}
+.intro .pin{position:relative;min-height:100svh;display:flex;align-items:flex-end}
+.topo{position:absolute;inset:-10%;width:120%;height:120%;pointer-events:none}
+.topo path,.topo-in path{fill:none;stroke:rgba(243,235,221,.075);stroke-width:1.2}
+.topo path.hi,.topo-in path.hi{stroke:rgba(192,122,62,.22)}
+.intro .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 62%}
+.intro .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,18,13,.45),rgba(22,18,13,.05) 30%,rgba(22,18,13,.6) 66%,var(--bg) 100%),linear-gradient(90deg,rgba(22,18,13,.6),transparent 70%)}
+.intro .copy{position:relative;z-index:3;padding-bottom:84px;padding-top:140px;width:100%}
+.intro h1{font-size:clamp(46px,9.6vw,112px);text-transform:uppercase;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.intro h1 .amp{color:var(--clay);font-stretch:62%}
+.intro .lead{color:#e4d8c4;margin:18px 0 28px}
+.mask,.amp2,.hint{display:none}
+.fx .intro .ph{opacity:0;transform:scale(1.18);will-change:opacity,transform}
+.fx .intro .veil{opacity:0}
+.fx .intro .copy{opacity:0;transform:translateY(40px)}
+.fx .mask{display:block;position:absolute;left:50%;top:46%;z-index:2;transform:translate(-50%,-50%);will-change:transform,opacity;pointer-events:none}
+.mask span{display:block;font-weight:900;font-stretch:62%;line-height:.8;letter-spacing:-.02em;font-size:min(46vw,58vh);
+  background:url(img/zapad.jpg) 55% 60%/cover;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 20px 60px rgba(0,0,0,.45))}
+.fx .amp2{display:block;position:absolute;left:0;right:0;top:calc(46% + min(19vw,24vh));z-index:2;text-align:center;font-weight:900;font-stretch:125%;text-transform:uppercase;letter-spacing:.32em;font-size:clamp(15px,2.2vw,24px);color:var(--ink)}
+.amp2 span{color:var(--clay);font-stretch:62%;letter-spacing:0;font-size:1.4em}
+.fx .hint{display:flex;flex-direction:column;align-items:center;gap:10px;position:absolute;left:0;right:0;bottom:26px;z-index:2;font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--mut)}
+.hint i{width:2px;height:42px;background:linear-gradient(var(--clay),transparent);animation:drip 1.6s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+
+/* --- víkend ako trasa --- */
+.route{background:var(--bg2);border-top:1px solid var(--line)}
+.route .pin{display:flex;align-items:center;padding:96px 0 40px}
+.rgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center;width:100%}
+.days{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:4px;counter-reset:d}
+.days li{display:grid;grid-template-columns:44px 1fr;column-gap:12px;padding:12px 0;border-top:1px solid var(--line);transition:opacity .4s,color .4s}
+.days li::before{counter-increment:d;content:counter(d,decimal-leading-zero);grid-row:span 2;font-weight:900;font-stretch:125%;font-size:22px;color:var(--clay);line-height:1.1}
+.days b{font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:18px}
+.days span{color:var(--mut);font-size:15px}
+.fx .days li{opacity:.28}
+.fx .days li.on{opacity:1}
+.map{position:relative;height:min(70vh,640px)}
+.map svg{width:100%;height:100%;overflow:visible}
+.trail-bg{fill:none;stroke:rgba(243,235,221,.14);stroke-width:3;stroke-dasharray:2 10;stroke-linecap:round}
+.trail{fill:none;stroke:var(--clay);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 10px rgba(192,122,62,.45))}
+.stops circle{fill:var(--bg2);stroke:rgba(243,235,221,.35);stroke-width:2;transition:fill .3s,stroke .3s}
+.stops text{fill:var(--mut);font:800 15px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.stops g.on circle{fill:var(--clay);stroke:var(--ink)}
+.stops g.on text{fill:var(--ink)}
+.rider circle{fill:rgba(192,122,62,.25)}
+.rider .core{fill:var(--ink)}
+.no-fx .rider{display:none}
+.daybig{position:absolute;right:0;bottom:-6px;font-weight:900;font-stretch:62%;text-transform:uppercase;font-size:clamp(56px,9vw,120px);line-height:.85;color:rgba(243,235,221,.07);pointer-events:none}
+.pilot2{background:var(--bg2);padding-top:40px;border-bottom:1px solid var(--line)}
+@media(max-width:820px){
+  .rgrid{grid-template-columns:1fr;gap:6px}
+  .route .pin{padding:76px 0 16px;align-items:flex-start}
+  .route h2{font-size:30px}
+  .route .lead{display:none}
+  .days{margin-top:12px}
+  .days li{padding:7px 0}
+  .days span{font-size:13.5px}
+  .map{height:38vh}
+}
+
+/* --- fotky ako pás, ktorý sa posúva do boku --- */
+.reel{background:var(--bg);padding:0}
+.reel .pin{display:flex;flex-direction:column;justify-content:center;gap:28px;padding:96px 0 40px}
+.reelhead h2{margin:0}
+.strip{display:flex;gap:18px;padding:0 max(22px,calc((100vw - 1100px)/2 + 22px));overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.fx .strip{overflow:visible;will-change:transform}
+.strip figure{flex:none;width:min(34vw,420px);height:min(62vh,560px);margin:0;position:relative;border-radius:22px;overflow:hidden;background:var(--card);scroll-snap-align:start;transform-origin:50% 60%}
+.strip figure.wide{width:min(70vw,900px)}
+.strip img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12);will-change:transform}
+.strip figcaption{position:absolute;left:16px;bottom:14px;display:flex;align-items:baseline;gap:10px;font-weight:900;font-stretch:125%;text-transform:uppercase;font-size:17px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.strip figcaption span{color:var(--clay);font-size:13px;letter-spacing:.1em}
+.endcard{flex:none;width:min(80vw,380px);display:flex;flex-direction:column;justify-content:center;gap:24px;padding:0 10px}
+.bar{height:3px;background:var(--line);margin:0 max(22px,calc((100vw - 1100px)/2 + 22px));border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--clay);transform:scaleX(0);transform-origin:left}
+.no-fx .bar{display:none}
+@media(max-width:700px){.strip figure{width:72vw;height:56vh}.strip figure.wide{width:86vw}}
+
+/* --- MudCartel: hodnosti sa rozsvecujú --- */
+.fx .ranks span{transition:color .4s,border-color .4s,background .4s}
+.fx .ranks span:not(.lit){color:#5b5044;border-color:var(--line)}
+.ranks span.lit{color:var(--ink);border-color:var(--clay)}
+.ranks span.lit:last-of-type{background:var(--clay);color:#1a120a}
+
+/* --- blato: fŕkance pri vstupe sekcie --- */
+.splat{position:absolute;pointer-events:none;z-index:0;fill:var(--mud);opacity:.4}
+@media (prefers-reduced-motion:no-preference){.splat{transform:scale(.2);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .3s}.splat.on{transform:none;opacity:.4}}
+section{position:relative}
+section > .wrap{position:relative;z-index:1}
+
+@media(max-width:600px){
+  .mask span{font-size:min(36vw,50vh)}
+  .fx .amp2{top:calc(46% + 15vw)}
+  .logo{font-size:14px}
+  .logo svg{width:28px;height:28px}
+  nav .navcta{padding:8px 12px;font-size:13px}
+  .splat{transform-origin:center;max-width:90px;max-height:90px}
+}
+.mask span{white-space:nowrap}
+
 </style>
+<script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'no-fx' : 'fx')</script>
 </head>
 <body>
 
@@ -166,22 +284,29 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#c07a3e"/><path d="M5 29 L15 15 L20 22 L25 14 L35 29 Z" fill="#16120d"/><path d="M23 17 L25 14 L27 17 Z" fill="#f3ebdd"/></svg>
       Mud &amp; Mountains
     </a>
-    <span style="display:flex;gap:8px"><a class="navcta" href="blog/">Z cesty</a><a class="navcta" href="#prihlaska">Chcem ísť</a></span>
+    <span style="display:flex;gap:8px"><a class="navcta ghost" href="blog/">Z cesty</a><a class="navcta" href="#prihlaska">Chcem ísť</a></span>
   </div>
 </nav>
 
-<header class="hero">
-  <img class="heroimg" src="img/zapad-s.jpg" srcset="img/zapad-s.jpg 900w, img/zapad.jpg 1800w" sizes="100vw" alt="Bugina na kopci nad Sninou pri západe slnka" fetchpriority="high">
-  <div class="wrap">
-    <span class="badge">🏔️ Pilotný víkend v Karpatoch · 2027</span>
-    <h1>Mud <span class="amp">&amp;</span><br>Mountains</h1>
-    <p class="lead">Sprevádzané off-road výjazdy na štvorkolkách. Lesné cesty, blato, hrebene, oheň a partia ľudí, ktorí to cítia rovnako. Ty len prídeš a jazdíš – trasu, sprievodcu, jedlo aj tábor vybavíme my.</p>
-    <div class="ctas">
-      <a class="btn" href="#prihlaska">Zapíš sa medzi prvých →</a>
-      <a class="btn ghost" href="#pilot">Čo zažiješ</a>
+<section class="intro" id="uvod" data-pin="intro" aria-labelledby="h1">
+  <div class="pin">
+    <svg class="topo" aria-hidden="true"></svg>
+    <img class="ph" src="img/zapad-s.jpg" srcset="img/zapad-s.jpg 900w, img/zapad.jpg 1800w" sizes="100vw" alt="Bugina na kopci nad Sninou pri západe slnka" fetchpriority="high">
+    <div class="veil" aria-hidden="true"></div>
+    <div class="mask" aria-hidden="true"><span>MUD</span></div>
+    <div class="amp2" aria-hidden="true"><span>&amp;</span> Mountains</div>
+    <div class="hint" aria-hidden="true"><i></i>Posúvaj</div>
+    <div class="copy wrap">
+      <span class="badge">Pilotný víkend v Karpatoch · 2027</span>
+      <h1 id="h1">Mud <span class="amp">&amp;</span> Mountains</h1>
+      <p class="lead">Sprevádzané off-road výjazdy na štvorkolkách. Lesné cesty, blato, hrebene, oheň a partia ľudí, ktorí to cítia rovnako. Ty len prídeš a jazdíš – trasu, sprievodcu, jedlo aj tábor vybavíme my.</p>
+      <div class="ctas">
+        <a class="btn" href="#prihlaska">Zapíš sa medzi prvých →</a>
+        <a class="btn ghost" href="#pilot">Čo zažiješ</a>
+      </div>
     </div>
   </div>
-</header>
+</section>
 
 <section id="pre-koho">
   <div class="wrap">
@@ -199,14 +324,39 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<div class="track" aria-hidden="true"></div>
 
-<section id="pilot" class="pilot">
+<section id="pilot" class="route" data-pin="route" aria-labelledby="pilot-h">
+  <div class="pin">
+    <div class="wrap rgrid">
+      <div class="rtext">
+        <span class="kick">Štart · jar 2027</span>
+        <h2 id="pilot-h">Víkend<br>v Karpatoch.</h2>
+        <p class="lead">Prvý výjazd ide do divokých lesov a hrebeňov Karpát na východe Slovenska – na náš domáci terén.</p>
+        <ol class="days">
+          <li data-at=".04"><b>Piatok večer</b><span>Zraz, stroje, prvé pivo pri ohni.</span></li>
+          <li data-at=".34"><b>Sobota</b><span>Celý deň v teréne – lesné cesty, blato, hrebene.</span></li>
+          <li data-at=".64"><b>Sobota v noci</b><span>Stany v lese, oheň a program.</span></li>
+          <li data-at=".9"><b>Nedeľa</b><span>Ešte jedna jazda a obed.</span></li>
+        </ol>
+      </div>
+      <div class="map" aria-hidden="true">
+        <svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMid meet">
+          <g class="topo-in"></g>
+          <path class="trail-bg" d="M86 640 C 140 590, 70 520, 150 470 S 300 470, 290 390 S 170 300, 250 240 S 430 250, 440 170 S 380 80, 500 60"/>
+          <path class="trail" d="M86 640 C 140 590, 70 520, 150 470 S 300 470, 290 390 S 170 300, 250 240 S 430 250, 440 170 S 380 80, 500 60"/>
+          <g class="stops"></g>
+          <g class="rider"><circle r="13"/><circle r="5" class="core"/></g>
+        </svg>
+        <div class="daybig"><span>Piatok</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="pilot2">
   <div class="wrap split">
     <div class="rv">
-      <span class="kick">Štart · jar 2027</span>
-      <h2>Víkend<br>v Karpatoch.</h2>
-      <p class="lead">Prvý výjazd ide do divokých lesov a hrebeňov Karpát na východe Slovenska – na náš domáci terén. Piatok večer zraz, sobota celý deň v teréne, noc pri ohni pod stanom, nedeľa ešte jedna jazda.</p>
+      <span class="kick">Čo je v cene</span>
+      <h2>Ty len prídeš<br>a jazdíš.</h2>
       <div class="facts">
         <div class="fact"><b>Máj / jún</b><span>termín 2027 upresníme</span></div>
         <div class="fact"><b>2 noci</b><span>piatok – nedeľa, stanovanie</span></div>
@@ -227,26 +377,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<div class="band" role="img" aria-label="Rad štvorkoliek na lúke nad údolím s jazerom">
-  <img src="img/partia-s.jpg" srcset="img/partia-s.jpg 900w, img/partia.jpg 1800w" sizes="100vw" alt="" loading="lazy">
-  <div class="cap"><span>Takto vyzerá jazda v partii 🏔️</span></div>
-</div>
-
-<section id="fotky">
-  <div class="wrap">
-    <div class="rv">
+<section id="fotky" class="reel" data-pin="reel" aria-labelledby="fotky-h">
+  <div class="pin">
+    <div class="wrap reelhead">
       <span class="kick">Z našich jázd</span>
-      <h2>Východ, ako ho<br>nepoznáš.</h2>
-      <p class="lead">Výhľady na karpatské hrebene, lesné cesty, tyrkysové jazero v lome a západy slnka na kopcoch. A na konci dňa poriadne umývanie.</p>
+      <h2 id="fotky-h">Východ, ako ho nepoznáš.</h2>
     </div>
-    <div class="gal">
-      <figure class="rv tall"><img src="img/snina-s.jpg" alt="Bugina na lúke nad Sninou s výhľadom na hory" loading="lazy"><figcaption>Nad Sninou</figcaption></figure>
-      <figure class="rv "><img src="img/jazero-s.jpg" alt="Tyrkysové jazero v starom lome medzi kopcami" loading="lazy"><figcaption>Jazero v lome</figcaption></figure>
-      <figure class="rv "><img src="img/vyhlad-s.jpg" alt="Bugina na kraji lesa s výhľadom do údolia" loading="lazy"><figcaption>Na hrebeni</figcaption></figure>
-      <figure class="rv tall"><img src="img/stroje-s.jpg" alt="Zablatená štvorkolka Can-Am a bugina po jazde" loading="lazy"><figcaption>Po jazde</figcaption></figure>
-      <figure class="rv tall"><img src="img/navijak-s.jpg" alt="Bugina s navijakom na ceste medzi poliami" loading="lazy"><figcaption>Pripravená na terén</figcaption></figure>
-      <figure class="rv wide-m"><img src="img/umyvanie-s.jpg" alt="Umývanie buginy v noci za dažďa" loading="lazy"><figcaption>Večer v umyvárke</figcaption></figure>
+    <div class="strip">
+      <figure class="wide"><img src="img/partia-s.jpg" srcset="img/partia-s.jpg 900w, img/partia.jpg 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="Rad štvoriek a bugín na lúke nad údolím s jazerom" loading="lazy"><figcaption><span>01</span>V partii</figcaption></figure>
+      <figure class=""><img src="img/snina-s.jpg" srcset="img/snina-s.jpg 900w, img/snina.jpg 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="Bugina na lúke nad Sninou s výhľadom na hory" loading="lazy"><figcaption><span>02</span>Nad Sninou</figcaption></figure>
+      <figure class=""><img src="img/jazero-s.jpg" srcset="img/jazero-s.jpg 900w, img/jazero.jpg 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="Tyrkysové jazero v starom lome medzi kopcami" loading="lazy"><figcaption><span>03</span>Jazero v lome</figcaption></figure>
+      <figure class=""><img src="img/vyhlad-s.jpg" srcset="img/vyhlad-s.jpg 900w, img/vyhlad.jpg 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="Bugina na kraji lesa s výhľadom do údolia" loading="lazy"><figcaption><span>04</span>Na hrebeni</figcaption></figure>
+      <figure class=""><img src="img/stroje-s.jpg" srcset="img/stroje-s.jpg 900w, img/stroje.jpg 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="Zablatená štvorkolka Can-Am a bugina po jazde" loading="lazy"><figcaption><span>05</span>Po jazde</figcaption></figure>
+      <figure class=""><img src="img/navijak-s.jpg" srcset="img/navijak-s.jpg 900w, img/navijak.jpg 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="Bugina s navijakom na ceste medzi poliami" loading="lazy"><figcaption><span>06</span>Pripravená na terén</figcaption></figure>
+      <figure class=""><img src="img/umyvanie-s.jpg" srcset="img/umyvanie-s.jpg 900w, img/umyvanie.jpg 1800w" sizes="(max-width:700px) 80vw, 40vw" alt="Umývanie buginy v noci za dažďa" loading="lazy"><figcaption><span>07</span>Večer v umyvárke</figcaption></figure>
+      <div class="endcard"><p class="lead">Výhľady na karpatské hrebene, lesné cesty, tyrkysové jazero v lome a západy slnka na kopcoch. A na konci dňa poriadne umývanie.</p><a class="btn" href="#prihlaska">Chcem to zažiť →</a></div>
     </div>
+    <div class="bar" aria-hidden="true"><i></i></div>
   </div>
 </section>
 
@@ -271,7 +418,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </div>
 </section>
 
-<section class="cartel">
+<section class="cartel" data-prog="cartel">
   <div class="wrap rv">
     <span class="kick">Len pre pozvaných</span>
     <h2>MudCartel</h2>
@@ -406,6 +553,150 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('on'); io.unobserve(x.target); } }), { threshold: .12 }) : null;
   document.querySelectorAll('.rv').forEach(el => io ? io.observe(el) : el.classList.add('on'));
 })();
+</script>
+<script>
+(() => {
+  // Filmová verzia webu: pohyb riadi posúvanie. Pri „menej pohybu“ ostáva pokojná verzia (trieda no-fx).
+  const root = document.documentElement;
+  const FX = root.classList.contains('fx');
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // vrstevnice (ako na turistickej mape) – nakreslia sa raz
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  function contours(g, cx, cy, n, step, w, hiEvery) {
+    for (let k = 1; k <= n; k++) {
+      const r = k * step, p1 = rnd() * 6, p2 = rnd() * 6, a = .1 + rnd() * .08, b = .05 + rnd() * .05;
+      let d = '';
+      for (let i = 0; i <= 72; i++) {
+        const t = i / 72 * Math.PI * 2;
+        const rr = r * (1 + a * Math.sin(3 * t + p1) + b * Math.sin(5 * t + p2 + k * .3));
+        d += (i ? 'L' : 'M') + (cx + Math.cos(t) * rr * w).toFixed(1) + ' ' + (cy + Math.sin(t) * rr).toFixed(1);
+      }
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d + 'Z');
+      if (k % hiEvery === 0) p.setAttribute('class', 'hi');
+      g.appendChild(p);
+    }
+  }
+  const topo = $('.topo');
+  if (topo) { topo.setAttribute('viewBox', '0 0 1000 1000'); topo.setAttribute('preserveAspectRatio', 'xMidYMid slice'); contours(topo, 300, 380, 16, 34, 1.3, 5); contours(topo, 760, 700, 12, 30, 1.1, 4); }
+  const tin = $('.topo-in');
+  if (tin) { contours(tin, 260, 300, 11, 30, 1.2, 4); contours(tin, 470, 560, 8, 26, 1, 4); }
+
+  // zastávky na trase
+  const trail = $('.trail'), stopsG = $('.stops'), days = $$('.days li');
+  const L = trail ? trail.getTotalLength() : 0;
+  const LABELS = ['Zraz', 'Terén', 'Tábor', 'Cieľ'];
+  const stops = days.map((li, i) => {
+    const at = +li.dataset.at, pt = trail.getPointAtLength(L * at);
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = `<circle cx="${pt.x}" cy="${pt.y}" r="10"/><text x="${pt.x + (i % 2 ? -20 : 20)}" y="${pt.y + 5}" text-anchor="${i % 2 ? 'end' : 'start'}">${LABELS[i] || ''}</text>`;
+    stopsG.appendChild(g);
+    return { at, g, li };
+  });
+  if (trail) { trail.style.strokeDasharray = L; trail.style.strokeDashoffset = FX ? L : 0; }
+  const rider = $('.rider'), daybig = $('.daybig span');
+  const DAYS = ['Piatok', 'Sobota', 'Noc', 'Nedeľa'];
+  if (!FX) stops.forEach(s => { s.g.classList.add('on'); s.li.classList.add('on'); });
+
+  // blatové fŕkance pri vstupe sekcie
+  function splat(sec, side) {
+    const sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('viewBox', '-60 -60 120 120'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('class', 'splat');
+    let d = '', n = 16;
+    for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, r = 30 + rnd() * 16 + (i % 3 ? 0 : rnd() * 18); d += (i ? 'L' : 'M') + (Math.cos(t) * r).toFixed(1) + ' ' + (Math.sin(t) * r).toFixed(1); }
+    let drops = '';
+    for (let i = 0; i < 6; i++) { const t = rnd() * Math.PI * 2, r = 46 + rnd() * 12; drops += `<circle cx="${(Math.cos(t) * r).toFixed(1)}" cy="${(Math.sin(t) * r).toFixed(1)}" r="${(2 + rnd() * 4).toFixed(1)}"/>`; }
+    sv.innerHTML = `<path d="${d}Z"/>${drops}`;
+    const size = 90 + rnd() * 70;
+    Object.assign(sv.style, { width: size + 'px', height: size + 'px', top: '-' + size / 2.4 + 'px', [side]: (4 + rnd() * 10) + '%' });
+    sec.prepend(sv);
+    return sv;
+  }
+  const splats = [['#pre-koho', 'right'], ['#dalej', 'left'], ['#blog', 'right'], ['#prihlaska', 'left']]
+    .map(([q, side]) => $(q) && splat($(q), side)).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    const so = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('on'); so.unobserve(x.target); } }), { threshold: .4 });
+    splats.forEach(s => so.observe(s));
+  } else splats.forEach(s => s.classList.add('on'));
+
+  // pás fotiek: výška sekcie = dĺžka pásu, aby posúvanie dole posúvalo pás do boku
+  const reel = $('.reel'), strip = $('.strip'), bar = $('.bar i');
+  let reelDist = 0;
+  function sizeReel() {
+    if (!FX || !reel) return;
+    strip.style.transform = 'none';
+    reelDist = Math.max(0, strip.scrollWidth - innerWidth);
+    reel.style.height = (innerHeight + reelDist) + 'px';
+  }
+
+  const nav = $('nav'), ranks = $$('.cartel .ranks span');
+  const H = {
+    intro(p, sec) {
+      const z = clamp(p / .62), zz = Math.pow(z, 3);
+      $('.mask', sec).style.transform = `translate(-50%,-50%) scale(${1 + zz * 64})`;
+      $('.mask', sec).style.opacity = 1 - clamp((p - .5) / .12);
+      $('.amp2', sec).style.opacity = 1 - clamp(p / .12);
+      $('.amp2', sec).style.transform = `translateY(${p * 160}px)`;
+      $('.hint', sec).style.opacity = 1 - clamp(p / .08);
+      const ph = clamp((p - .3) / .3);
+      $('.ph', sec).style.opacity = ph;
+      $('.ph', sec).style.transform = `scale(${1.18 - .18 * ease(clamp((p - .3) / .7))})`;
+      $('.veil', sec).style.opacity = clamp((p - .45) / .25);
+      const c = ease(clamp((p - .62) / .2));
+      $('.copy', sec).style.opacity = c;
+      $('.copy', sec).style.transform = `translateY(${(1 - c) * 40}px)`;
+    },
+    route(p) {
+      const q = clamp((p - .05) / .8);
+      trail.style.strokeDashoffset = L * (1 - q);
+      const pt = trail.getPointAtLength(L * q);
+      rider.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+      let cur = 0;
+      stops.forEach((s, i) => { const on = q >= s.at - .01; s.g.classList.toggle('on', on); s.li.classList.toggle('on', on); if (on) cur = i; });
+      if (daybig.textContent !== DAYS[cur]) daybig.textContent = DAYS[cur];
+    },
+    reel(p) {
+      strip.style.transform = `translate3d(${-reelDist * p}px,0,0)`;
+      bar.style.transform = `scaleX(${p})`;
+      const cx = innerWidth / 2;
+      $$('figure', strip).forEach(f => {
+        const r = f.getBoundingClientRect(), k = clamp(1 - Math.abs(r.left + r.width / 2 - cx) / (innerWidth * .9));
+        f.style.transform = `scale(${.9 + .1 * k})`;
+        f.firstElementChild.style.transform = `scale(${1.12 - .08 * k}) translateX(${((r.left + r.width / 2 - cx) / innerWidth) * -24}px)`;
+      });
+    },
+  };
+
+  const pins = $$('[data-pin]'), cartel = $('[data-prog="cartel"]');
+  let ticking = false;
+  function frame() {
+    ticking = false;
+    nav.classList.toggle('solid', scrollY > innerHeight * .6);
+    if (FX) pins.forEach(sec => {
+      const r = sec.getBoundingClientRect(), span = r.height - innerHeight;
+      if (r.bottom < -50 || r.top > innerHeight + 50 || span <= 0) return;
+      H[sec.dataset.pin] && H[sec.dataset.pin](clamp(-r.top / span), sec);
+    });
+    if (cartel && ranks.length) {
+      const r = cartel.getBoundingClientRect();
+      const k = clamp((innerHeight * .9 - r.top) / (innerHeight * .7));
+      const n = FX ? Math.round(k * ranks.length) : ranks.length;
+      ranks.forEach((s, i) => s.classList.toggle('lit', i < n));
+    }
+  }
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', req, { passive: true });
+  addEventListener('resize', () => { sizeReel(); req(); });
+  addEventListener('load', () => { sizeReel(); req(); });
+  sizeReel(); frame();
+})();
+
 </script>
 <div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
 </html>
