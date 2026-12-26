@@ -1,5 +1,15 @@
 [
   {
+    "id": 16,
+    "date": "2026-12-26",
+    "title": "Ospravedlnenie za chybné hlásenie",
+    "items": [
+      "Dnes ráno appka chybne napísala, že z Bulharska 3 dni neprišla objednávka. Objednávky prišli, chyba bola v appke, ktorá sa pozerala len na čísla z Google. Za mätúcu informáciu sa ospravedlňujeme.",
+      "Appka už berie objednávky vždy z e-shopu (Upgates), to je pravda. Keď Google nevidí objednávky z reklamy, napíše to presne tak.",
+      "Ranné hlásenie o 40 visiacich objednávkach bolo tiež nadsadené, lebo sa rátali aj sviatky. Správne ich je 12."
+    ]
+  },
+  {
     "id": 15,
     "date": "2026-12-26",
     "title": "Spoľahlivejšie upozornenia",
