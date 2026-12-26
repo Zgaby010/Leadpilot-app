@@ -1,5 +1,17 @@
 [
   {
+    "id": 15,
+    "date": "2026-12-26",
+    "title": "Spoľahlivejšie upozornenia",
+    "items": [
+      "Oprava: hlásenie o Bulharsku tvrdilo, že 3 dni neprišla objednávka. V skutočnosti objednávky prišli, len ich nevidí Google. Appka teraz každé hlásenie overí aj podľa skutočných objednávok v e-shope.",
+      "Zistenie: Google od približne 21. 12. nevidí objednávky z bulharskej reklamy. Meranie treba dať skontrolovať agentúre.",
+      "Visiace a nezaplatené objednávky sa rátajú len v pracovných dňoch, bez víkendov a sviatkov.",
+      "Keď sa dáta z e-shopu alebo z Google neaktualizujú, appka radšej nič nehlási.",
+      "Upozornenia o sklade sa budú posielať až po inventúre, dovtedy nie sú čísla skladu presné."
+    ]
+  },
+  {
     "id": 14,
     "date": "2026-12-23",
     "title": "Mzdy z dochádzky",

@@ -1161,9 +1161,11 @@ async function renderStock() {
   if ($('#stock') !== el) return;
   if (!d) { el.innerHTML = '<div class="muted">Sklad sa nepodarilo načítať.</div>'; return; }
   const T = d.total || {};
+  const cfg = (await once('cfg', () => sb.rpc('ads_cfg'))) || {};
+  const untrusted = cfg.stock_trusted ? '' : '<div class="warnb" style="margin-bottom:12px"><b>Stav skladu ešte nie je presný.</b> Počty kusov a nákupné ceny v Upgates sa doladia pri inventúre. Dovtedy berte čísla nižšie len orientačne, upozornenia o dochádzajúcom tovare sa zatiaľ neposielajú.</div>';
   const partial = (+d.products || 0) < 3000 ? `<p class="muted" style="font-size:13.5px;margin:10px 0 0">Stav skladu sa práve načítava z Upgates (zatiaľ ${num(d.products)} produktov), čísla ešte nie sú úplné.</p>` : '';
   const when = d.stock_at ? new Date(d.stock_at).toLocaleString('sk-SK', { timeZone: 'Europe/Prague', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '–';
-  el.innerHTML = `
+  el.innerHTML = untrusted + `
     <div class="fc tiles">
       <div><span>Hodnota skladu</span><b>${eur(T.value)}</b><small>v nákupných cenách</small></div>
       <div><span>Produktov skladom</span><b>${num(T.items)}</b></div>
@@ -1388,6 +1390,7 @@ function info(title, html) { $('#infot').textContent = title; $('#infobd').inner
 async function renderToday() {
   const el = $('#today'); if (!el) return;
   const t = todayYmd(), y = add(t, -1), first = t.slice(0, 8) + '01';
+  const cfg = (await once('cfg', () => sb.rpc('ads_cfg'))) || {};
   const [dy, dm, stock, ops, tasks] = await Promise.all([getShop(y, y), getShop(first, t), once('stock', () => sb.rpc('ads_stock')), once('ops', () => sb.rpc('ads_ops')), once('tasksl', () => sb.rpc('ads_tasks_list'))]);
   if ($('#today') !== el) return;
   const ad = sum(st.acc.map(a => a.id), y, y);
@@ -1402,11 +1405,12 @@ async function renderToday() {
     tile('sales#shopblk', 'Včera v e-shope', eur(yNet), `${num(yN)} objednávok`),
     tile('home#goalblk', `${MONL[+t.slice(5, 7) - 1][0].toUpperCase() + MONL[+t.slice(5, 7) - 1].slice(1)} zatiaľ`, eur(mNet), `${num(mN)} objednávok`),
     tile('ads#budblk', 'Reklama včera', eur(ad.c), ad.c ? `z 1 € prišlo ${dec(r)} €` : 'bez nákladov', ad.c && r < be() ? 'warn' : ''),
-    tile('stock#stockblk', 'Dochádza na sklade', low == null ? '–' : num(low), 'produktov na menej ako 3 týždne', low ? 'warn' : 'good'),
+    cfg.stock_trusted ? tile('stock#stockblk', 'Dochádza na sklade', low == null ? '–' : num(low), 'produktov na menej ako 3 týždne', low ? 'warn' : 'good')
+      : tile('stock#stockblk', 'Sklad', 'po inventúre', 'čísla skladu ešte nie sú presné', ''),
     tile('sales#opsblk', 'Objednávky, ktoré visia', stuck == null ? '–' : num(stuck), stuck ? 'treba vybaviť' : 'všetko beží', stuck ? 'warn' : 'good'),
     tile('home#ulohy', 'Čo urobiť', num(sug), done ? `návrhov, ${num(done)} hotových` : 'návrhov od appky'),
   ].join('');
-  setBadges(low, stuck);
+  setBadges(cfg.stock_trusted ? low : 0, stuck);
 }
 function setBadges(low, stuck) {
   const put = (tab, n) => { const b = document.querySelector(`#tabs [data-tab="${tab}"]`); if (!b) return; let x = b.querySelector('.bdg'); if (!n) { if (x) x.remove(); return; } if (!x) { x = document.createElement('b'); x.className = 'bdg'; b.appendChild(x); } x.textContent = n > 99 ? '99+' : n; };
