@@ -533,6 +533,50 @@ body.dawn .scene{background:#ffe3c4}
   .fxc{transform:none!important}
 }
 
+/* ===== Appka na mieru ===== */
+.custom{background:var(--ink);color:#fff;padding:120px 0 130px;overflow:hidden}
+.custom-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.custom h2{max-width:none;font-size:clamp(34px,3.9vw,56px);line-height:1.02}
+.custom h2 span{display:block}
+.custom .cl1{color:rgba(255,255,255,.55)}
+.custom .cl2{color:#fff;margin-top:.12em}
+.strike{text-decoration:none;position:relative;white-space:nowrap}
+.strike::after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.09em;border-radius:.05em;background:#ff5a5f;transform:scaleX(0);transform-origin:0 50%;transition:transform .7s .25s cubic-bezier(.7,0,.2,1)}
+.custom.in .strike::after{transform:scaleX(1)}
+.custom .cl2{opacity:0;transform:translateY(.4em);transition:opacity .6s .75s,transform .8s .75s cubic-bezier(.2,.8,.2,1)}
+.custom.in .cl2{opacity:1;transform:none}
+.custom .sub{color:rgba(232,235,255,.75);max-width:52ch}
+.custom-points{list-style:none;padding:0;margin:26px 0 30px;display:grid;gap:14px;max-width:54ch}
+.custom-points li{position:relative;padding-left:30px;color:rgba(232,235,255,.75);font-size:17px;line-height:1.5}
+.custom-points li b{color:#fff}
+.custom-points li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:4px;background:linear-gradient(135deg,var(--cobalt),#8f9bff)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;perspective:1200px}
+.mod{position:relative;background:#1d2030;border:1px solid #2c3044;border-radius:18px;padding:16px 14px;min-height:132px;display:flex;flex-direction:column;gap:6px;color:#fff;
+  opacity:0;transform:translate(var(--fx,0),var(--fy,0)) rotate(var(--fr,0deg)) scale(.9);transition:opacity .5s calc(var(--i) * 70ms),transform .9s calc(var(--i) * 70ms) cubic-bezier(.2,.9,.25,1.05),border-color .3s,background .3s}
+.custom.in .mod{opacity:1;transform:none}
+.mod svg{width:26px;height:26px;color:#8f9bff;margin-bottom:4px}
+.mod b{font-size:15.5px;line-height:1.2}
+.mod small{font-size:13px;color:rgba(232,235,255,.6);line-height:1.35}
+.mod:hover{border-color:#4b55ff;background:#22264a}
+.mod.idea{background:transparent;border:1.5px dashed #4a4f66}
+.mod.idea svg{color:#ffb48a}
+.mod.core{opacity:1;transform:none;background:linear-gradient(140deg,var(--cobalt),#5b6bff);border:0;display:grid;place-items:center;text-align:center;box-shadow:0 0 0 0 rgba(91,107,255,.6),0 30px 60px -20px rgba(43,60,255,.7)}
+.custom.in .mod.core{animation:corepulse 2.8s 1.1s ease-out infinite}
+@keyframes corepulse{0%{box-shadow:0 0 0 0 rgba(143,155,255,.55),0 30px 60px -20px rgba(43,60,255,.7)}70%{box-shadow:0 0 0 18px rgba(143,155,255,0),0 30px 60px -20px rgba(43,60,255,.7)}100%{box-shadow:0 0 0 0 rgba(143,155,255,0),0 30px 60px -20px rgba(43,60,255,.7)}}
+.core-in{display:flex;flex-direction:column;align-items:center;gap:6px}
+.core-logo{width:44px;height:44px;border-radius:13px;background:#fff;color:var(--cobalt);display:grid;place-items:center;font-weight:800;font-size:16px}
+.mod.core b{font-size:18px}.mod.core small{color:rgba(255,255,255,.85)}
+@media(max-width:900px){
+  .custom{padding:84px 0 90px}
+  .custom-grid{grid-template-columns:1fr;gap:40px}
+  .board{gap:8px}
+  .mod{min-height:112px;padding:12px 10px;border-radius:14px}
+  .mod svg{width:22px;height:22px}
+  .mod b{font-size:13.5px}.mod small{font-size:11.5px}
+  .core-logo{width:36px;height:36px;font-size:14px}.mod.core b{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.mod,.custom .cl2,.strike::after{transition:none!important}.custom .mod,.custom .cl2{opacity:1;transform:none}.strike::after{transform:scaleX(1)}.custom.in .mod.core{animation:none}}
+
 </style>
 </head>
 <body>
@@ -666,6 +710,24 @@ body.dawn .scene{background:#ffe3c4}
     <span aria-hidden="true">Barbershopy</span><i>✦</i><span aria-hidden="true">Reštaurácie</span><i>✦</i><span aria-hidden="true">Detailing</span><i>✦</i><span aria-hidden="true">Autoservisy</span><i>✦</i><span aria-hidden="true">Kozmetika</span><i>✦</i><span aria-hidden="true">Chaty a chalupy</span><i>✦</i><span aria-hidden="true">Salóny</span><i>✦</i><span aria-hidden="true">Fitness a fyzio</span><i>✦</i>
   </div>
 </div>
+
+<section class="custom" id="namieru" aria-labelledby="namieru-h">
+  <div class="wrap custom-grid">
+    <div class="custom-copy">
+      <h2 id="namieru-h" class="no-rv"><span class="cl1">Nepredávame vám <s class="strike">rezervačný systém</s>.</span><span class="cl2">Postavíme appku presne pre vašu firmu.</span></h2>
+      <p class="sub">Rezervačný kalendár má dnes každý. Vy dostanete vlastnú appku, v ktorej máte celú prevádzku na jednom mieste: objednávky, AI recepciu, tím, zákazníkov aj peniaze. S vaším menom, vo vašich farbách a s funkciami, ktoré potrebujete práve vy.</p>
+      <ul class="custom-points">
+        <li><b>Postavené podľa toho, ako pracujete vy.</b> Nie vy podľa systému.</li>
+        <li><b>Čo vám chýba, dorobíme.</b> Reštaurácia dostala plánik stolov, detailing kalkulačku podľa auta, chaty zálohy a jeden kalendár s Bookingom.</li>
+        <li><b>Riešite to s človekom, ktorý appku postavil.</b> Žiadna linka podpory.</li>
+      </ul>
+      <a class="btn primary" href="#kontakt">Povedzte nám, čo potrebujete</a>
+    </div>
+    <div class="board" aria-label="Čo všetko môže byť vo vašej appke">
+      <div class="mod" style="--i:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>Rezervácie 24/7</b><small>zákazník si termín naklikne sám</small></div><div class="mod" style="--i:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg><b>AI recepcia</b><small>odpisuje za vás aj o polnoci</small></div><div class="mod" style="--i:2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c2.8.2 5 2.4 5 5.5"/></svg><b>Appka pre tím</b><small>každý vidí svoj kalendár a tržbu</small></div><div class="mod" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><b>Zákazníci</b><small>história, poznámky, fotky</small></div><div class="mod core"><div class="core-in"><span class="core-logo">VF</span><b>Vaša firma</b><small>vaše meno, logo a farby</small></div></div><div class="mod" style="--i:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg><b>Tržby a čísla</b><small>koľko ste zarobili a na čom</small></div><div class="mod" style="--i:6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><b>Vernostný program</b><small>body, odmeny, kupóny</small></div><div class="mod" style="--i:7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M16.5 13v7M13 16.5h7"/></svg><b>Funkcie pre váš obor</b><small>plánik stolov, kalkulačka auta, zálohy</small></div><div class="mod idea" style="--i:8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg><b>Váš nápad</b><small>čo vám chýba, dorobíme</small></div>
+    </div>
+  </div>
+</section>
 
 
 <section id="sluzby" style="padding-top:20px">
@@ -1103,7 +1165,7 @@ body.dawn .scene{background:#ffe3c4}
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // stránky: menu otvorí samostatnú stránku (#/cennik …) namiesto posúvania; úvod ukazuje všetko
-  const PAGES = { sluzby: ['sluzby', 'straty'], obory: ['obory'], appky: ['appky', 'farby'], funkcie: ['funkcie', 'porovnanie'], cennik: ['cennik'], postup: ['postup', 'napad'] };
+  const PAGES = { sluzby: ['namieru', 'sluzby', 'straty'], obory: ['obory'], appky: ['appky', 'farby'], funkcie: ['funkcie', 'porovnanie'], cennik: ['cennik'], postup: ['postup', 'napad'] };
   const TITLES = { sluzby: 'Služby', obory: 'Pre koho', appky: 'Appky', funkcie: 'Funkcie', cennik: 'Cenník', postup: 'Ako to prebieha' };
   const OWNER = { doplnky: 'cennik' };
   Object.entries(PAGES).forEach(([p, ids]) => ids.forEach(id => { OWNER[id] = p; }));
@@ -1335,6 +1397,7 @@ body.dawn .scene{background:#ffe3c4}
   function onScroll() {
     const max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+    const mq = $('.marquee'); if (mq && scene) mq.hidden = scene.hidden;
     if (!scene || scene.hidden) { body.classList.remove('in-night', 'dawn'); return; }
     const r = scene.getBoundingClientRect(), total = scene.offsetHeight - innerHeight;
     const p = reduce ? 0 : Math.max(0, Math.min(1, -r.top / Math.max(1, total)));
@@ -1361,7 +1424,7 @@ body.dawn .scene{background:#ffe3c4}
 
   // ---------- nadpisy: slová sa vynoria ----------
   if (!reduce) {
-    const heads = $$('main section:not(#uvod) h2');
+    const heads = $$('main section:not(#uvod) h2:not(.no-rv)');
     heads.forEach(h => {
       const walk = n => { [...n.childNodes].forEach(c => {
         if (c.nodeType === 3 && c.textContent.trim()) {
@@ -1381,6 +1444,17 @@ body.dawn .scene{background:#ffe3c4}
     heads.forEach(h => io.observe(h));
     // keď sa stránka (menu) prepne, nadpisy na novej stránke sa ukážu hneď
     addEventListener('hashchange', () => setTimeout(() => heads.forEach(h => { const r = h.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) h.classList.add('in'); }), 60));
+  }
+
+  // ---------- appka na mieru: dlaždice sa poskladajú ----------
+  const cust = $('#namieru');
+  if (cust) {
+    $$('.mod:not(.core)', cust).forEach(m => {
+      const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * 140;
+      m.style.setProperty('--fx', Math.round(Math.cos(a) * d) + 'px'); m.style.setProperty('--fy', Math.round(Math.sin(a) * d) + 'px'); m.style.setProperty('--fr', Math.round(Math.random() * 30 - 15) + 'deg');
+    });
+    if (reduce) cust.classList.add('in');
+    else { const o = new IntersectionObserver(es => { if (es[0].isIntersecting) { cust.classList.add('in'); o.disconnect(); } }, { threshold: .3 }); o.observe(cust); }
   }
 
   // ---------- karty: svetlo a naklonenie ----------
