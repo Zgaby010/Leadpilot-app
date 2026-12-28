@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brain Snack – Vedúci</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vedúci">
+<link rel="manifest" href="veduci.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16181d;--muted:#5b6270;--line:#e3e6ec;--mist:#f3f5f8;--cobalt:#2b3cff;--cobalt-soft:#eceeff;--mint-soft:#e3f7ef;--gold-soft:#fff3d6;--red:#d6312f;--red-soft:#fdecec}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px;border-radius:8px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+h1,h2{margin:0;letter-spacing:-.02em;line-height:1.1}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:650;text-decoration:none;color:inherit}
+.btn.primary{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn.del{color:var(--red)}
+.btn:disabled{opacity:.55}
+.top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.top a{color:var(--cobalt);font-weight:650;text-decoration:none;padding:10px 0;white-space:nowrap}
+.top h1{font-size:20px;font-weight:750}
+.add{display:grid;gap:10px;margin-top:22px}
+textarea,input[type=text],input[type=url],input[type=datetime-local],select{width:100%;min-width:0;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:16px;-webkit-appearance:none;appearance:none}
+textarea{resize:vertical;min-height:52px}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--cobalt)}
+.sec{margin-top:34px}.sec h2{font-size:23px;margin-bottom:12px}.sec h2 span{color:var(--muted);font-weight:500;font-size:16px}
+.list{display:grid;gap:10px}
+details.it{border:1.5px solid var(--line);border-radius:16px;background:#fff}
+details.it[open]{border-color:var(--cobalt)}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;gap:4px}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:17px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.badge{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--mist);color:var(--muted)}
+.badge.voice{background:var(--gold-soft);color:#8a5a00}.badge.making{background:var(--cobalt-soft);color:var(--cobalt)}
+.badge.ready,.badge.scheduled,.badge.public{background:var(--mint-soft);color:#08744f}
+.body{padding:4px 16px 18px;display:grid;gap:16px}
+.f{display:grid;gap:6px}.f>label,.f>.lb{font-weight:600;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.copy{border:0;background:var(--cobalt-soft);color:var(--cobalt);border-radius:999px;padding:0 14px;min-height:36px;font-weight:650;font-size:14px;cursor:pointer}
+.files{display:grid;gap:10px}
+.file{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1.5px dashed var(--line);border-radius:14px;padding:10px 12px}
+.file>span{flex:1 1 120px;font-weight:600;font-size:15px}
+.file video,.file img{width:100%;max-height:420px;border-radius:10px;background:#000;object-fit:contain}
+.file audio{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.empty{padding:20px;border:1.5px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
+.err{background:var(--red-soft);border-radius:14px;padding:12px 14px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:50;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="./">← Vedúci</a><h1>Brain Snack</h1></div></header>
+<main class="wrap">
+  <div id="err" class="err" role="alert" hidden></div>
+  <form class="add" id="add" hidden>
+    <label for="idea" style="font-weight:650">Nový nápad na video</label>
+    <textarea id="idea" maxlength="500" rows="2" placeholder="napr. Keby zmizol Mesiac"></textarea>
+    <button class="btn primary" type="submit">Uložiť nápad</button>
+  </form>
+  <div id="out"><p class="muted" style="padding:40px 0;text-align:center">Načítavam…</p></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+let remember = true; try { remember = localStorage.getItem('lp-veduci-remember') !== '0'; } catch (e) {}
+const sb = createClient('https://dwthyhgwpcqrsyrshini.supabase.co', 'sb_publishable_t9AN0UpH2InYXzwVEu0jmw_9C14DZm4',
+  { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'lp-veduci-auth-test', storage: remember ? localStorage : sessionStorage } });
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ST = { idea: 'Nápad', voice: 'Čaká na hlas', making: 'Vyrába sa', ready: 'Hotové', scheduled: 'Naplánované', public: 'Vonku' };
+const GROUPS = [['Na čom sa robí', ['voice', 'making']], ['Hotové videá', ['ready', 'scheduled']], ['Nápady', ['idea']], ['Už vonku', ['public']]];
+const KIND = { video: ['Video', 'video/mp4,video/quicktime', 50], thumb: ['Miniatúra', 'image/jpeg,image/png', 10], voice: ['Hlas (MP3)', 'audio/*,.mp3,.m4a,.wav', 20] };
+const BUCKET = 'brain-snack';
+let items = []; const open = new Set(); const urls = {}; const blobs = {};
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
+function fail(t) { const e = $('#err'); e.innerHTML = t; e.hidden = false; }
+const when = d => new Date(d).toLocaleString('sk-SK', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+const localInput = d => { if (!d) return ''; const x = new Date(d); return new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+const find = id => items.find(i => String(i.id) === String(id));
+
+async function load() {
+  const { data, error } = await sb.from('lp_shorts').select('*').order('publish_at', { ascending: true, nullsFirst: false }).order('id');
+  if (error) { fail('Nepodarilo sa načítať videá. Skús stránku obnoviť.'); $('#out').innerHTML = ''; return; }
+  items = data; render();
+}
+function fileBox(i, k) {
+  const p = i[k + '_path'], [name] = KIND[k];
+  return `<div class="file" data-k="${k}"><span>${name}</span>
+    ${p ? `${k === 'video' ? `<button class="btn sm primary" type="button" data-a="save">Pripraviť na uloženie</button>` : ''}
+      <button class="btn sm" type="button" data-a="show">Ukázať</button><button class="btn sm del" type="button" data-a="rm">Zmazať súbor</button><div class="pv" style="flex:1 1 100%" hidden></div>`
+      : `<button class="btn sm" type="button" data-a="up">Nahrať</button>`}</div>`;
+}
+function item(i) {
+  return `<details class="it" data-id="${i.id}" ${open.has(String(i.id)) ? 'open' : ''}>
+    <summary><b>${esc(i.idea)}</b><div class="meta"><span class="badge ${i.status}">${ST[i.status]}</span>${i.publish_at ? `<span>${esc(when(i.publish_at))}</span>` : ''}${i.video_path ? '<span>video uložené</span>' : ''}</div></summary>
+    <form class="body" novalidate>
+      <div class="f"><label for="id${i.id}">Nápad</label><textarea id="id${i.id}" name="idea" maxlength="500">${esc(i.idea)}</textarea></div>
+      <div class="f"><label for="st${i.id}">Stav</label><select id="st${i.id}" name="status">${Object.entries(ST).map(([v, n]) => `<option value="${v}" ${v === i.status ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <div class="f"><label for="pu${i.id}">Kedy má ísť von</label><input id="pu${i.id}" type="datetime-local" name="publish_at" value="${localInput(i.publish_at)}"></div>
+      <div class="f"><div class="lb"><label for="sc${i.id}">Text na hlas</label><button class="copy" type="button" data-copy="script">Kopírovať</button></div><textarea id="sc${i.id}" name="script" rows="4">${esc(i.script)}</textarea></div>
+      <div class="f"><div class="lb"><label for="ti${i.id}">Názov na YouTube</label><button class="copy" type="button" data-copy="yt_title">Kopírovať</button></div><input id="ti${i.id}" type="text" name="yt_title" maxlength="100" value="${esc(i.yt_title)}"></div>
+      <div class="f"><div class="lb"><label for="de${i.id}">Popis na YouTube</label><button class="copy" type="button" data-copy="yt_desc">Kopírovať</button></div><textarea id="de${i.id}" name="yt_desc" rows="3">${esc(i.yt_desc)}</textarea></div>
+      <div class="files">${Object.keys(KIND).map(k => fileBox(i, k)).join('')}</div>
+      <div class="f"><label for="ur${i.id}">Odkaz na YouTube</label><input id="ur${i.id}" type="url" name="yt_url" inputmode="url" value="${esc(i.yt_url)}"></div>
+      <div class="f"><label for="no${i.id}">Poznámka</label><textarea id="no${i.id}" name="note">${esc(i.note)}</textarea></div>
+      <div class="row"><button class="btn primary" type="submit">Uložiť zmeny</button><button class="btn del" type="button" data-a="del">Zmazať nápad</button></div>
+    </form></details>`;
+}
+function render() {
+  $('#add').hidden = false;
+  $('#out').innerHTML = GROUPS.map(([n, s]) => { const l = items.filter(i => s.includes(i.status)); if (!l.length && n !== 'Nápady') return '';
+    return `<section class="sec"><h2>${n} <span>${l.length}</span></h2><div class="list">${l.length ? l.map(item).join('') : '<div class="empty">Zatiaľ žiadny nápad. Napíš prvý hore.</div>'}</div></section>`; }).join('');
+}
+$('#add').addEventListener('submit', async e => {
+  e.preventDefault(); const t = $('#idea').value.trim(); if (!t) { $('#idea').focus(); return; }
+  const b = e.submitter || $('#add button'); b.disabled = true;
+  const { error } = await sb.from('lp_shorts').insert({ idea: t }); b.disabled = false;
+  if (error) return toast('Nápad sa neuložil, skús znova'); $('#idea').value = ''; toast('Nápad uložený ✓'); load();
+});
+$('#out').addEventListener('toggle', e => { const d = e.target; if (d.dataset?.id) d.open ? open.add(d.dataset.id) : open.delete(d.dataset.id); }, true);
+function values(form) {
+  const v = Object.fromEntries(new FormData(form)); const o = {};
+  for (const k of ['idea', 'status', 'script', 'yt_title', 'yt_desc', 'yt_url', 'note']) o[k] = (v[k] || '').trim() || null;
+  o.publish_at = v.publish_at ? new Date(v.publish_at).toISOString() : null; return o;
+}
+async function saveForm(form, id) {
+  const o = values(form); if (!o.idea) { toast('Nápad nemôže byť prázdny'); return false; }
+  if (o.yt_url && !/^https:\/\//.test(o.yt_url)) { toast('Odkaz musí začínať https://'); return false; }
+  const { error } = await sb.from('lp_shorts').update(o).eq('id', id); if (error) { toast('Neuložilo sa, skús znova'); return false; } return true;
+}
+$('#out').addEventListener('submit', async e => { e.preventDefault(); const id = e.target.closest('details').dataset.id; if (await saveForm(e.target, id)) { toast('Uložené ✓'); load(); } });
+async function signed(p) { if (urls[p]?.t > Date.now()) return urls[p].u; const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(p, 3600); if (error) throw error; urls[p] = { u: data.signedUrl, t: Date.now() + 3e6 }; return data.signedUrl; }
+$('#out').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.type === 'submit') return;
+  const d = b.closest('details'), i = find(d.dataset.id), form = d.querySelector('form');
+  if (b.dataset.copy) { const t = form.elements[b.dataset.copy].value; if (!t) return toast('Zatiaľ tu nič nie je'); try { await navigator.clipboard.writeText(t); toast('Skopírované ✓'); } catch (x) { form.elements[b.dataset.copy].select(); toast('Podrž text a daj Kopírovať'); } return; }
+  const a = b.dataset.a, box = b.closest('.file'), k = box?.dataset.k, p = k && i[k + '_path'];
+  if (a === 'del') { if (!confirm('Zmazať tento nápad aj s jeho súbormi?')) return;
+    const f = [i.video_path, i.thumb_path, i.voice_path].filter(Boolean); if (f.length) { const r = await sb.storage.from(BUCKET).remove(f); if (r.error) return toast('Súbory sa nepodarilo zmazať'); }
+    const { error } = await sb.from('lp_shorts').delete().eq('id', i.id); toast(error ? 'Nepodarilo sa zmazať' : 'Zmazané'); return load(); }
+  if (a === 'up') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = KIND[k][1];
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return; const mb = f.size / 1e6; if (mb > KIND[k][2]) return toast(`Súbor má ${Math.round(mb)} MB, najviac môže ${KIND[k][2]} MB`);
+      if (!await saveForm(form, i.id)) return;
+      b.disabled = true; b.textContent = 'Nahráva sa…'; const ext = (f.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5), path = `${i.id}/${k}-${Date.now()}.${ext}`;
+      const type = f.type || ({ mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', mp4: 'video/mp4', mov: 'video/quicktime' })[ext];
+      const r = await sb.storage.from(BUCKET).upload(path, f, { contentType: type });
+      if (r.error) { b.disabled = false; b.textContent = 'Nahrať'; return toast('Nahranie zlyhalo, skús znova'); }
+      const { error } = await sb.from('lp_shorts').update({ [k + '_path']: path }).eq('id', i.id); if (error) { await sb.storage.from(BUCKET).remove([path]); toast('Nahranie sa neuložilo, skús znova'); } else toast('Nahrané ✓'); load(); };
+    inp.click(); return; }
+  if (a === 'rm') { if (!confirm('Zmazať súbor? Nápad a texty ostanú.')) return; const r = await sb.storage.from(BUCKET).remove([p]); if (r.error) return toast('Nepodarilo sa zmazať');
+    if (!await saveForm(form, i.id)) return; await sb.from('lp_shorts').update({ [k + '_path']: null }).eq('id', i.id); delete blobs[p]; toast('Súbor zmazaný'); return load(); }
+  try {
+    if (a === 'show') { const pv = box.querySelector('.pv'); if (!pv.hidden) { pv.hidden = true; pv.innerHTML = ''; b.textContent = 'Ukázať'; return; }
+      const u = esc(await signed(p)); pv.innerHTML = k === 'video' ? `<video src="${u}" controls playsinline></video>` : k === 'thumb' ? `<img src="${u}" alt="Miniatúra videa">` : `<audio src="${u}" controls></audio>`; pv.hidden = false; b.textContent = 'Skryť'; }
+    if (a === 'save') {
+      if (!blobs[p]) { b.disabled = true; b.textContent = 'Sťahuje sa…'; const r = await fetch(await signed(p)); if (!r.ok) throw 0; const bl = await r.blob(); blobs[p] = new File([bl], `brain-snack-${i.id}.${p.split('.').pop()}`, { type: bl.type || 'video/mp4' }); b.disabled = false; b.textContent = 'Uložiť do Fotiek'; return; }
+      const f = blobs[p]; if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (x) { if (x.name !== 'AbortError') toast('Uloženie zlyhalo, skús znova'); } }
+      else { const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; l.click(); } }
+  } catch (x) { b.disabled = false; if (a === 'save') b.textContent = 'Pripraviť na uloženie'; toast('Súbor sa nepodarilo načítať'); }
+});
+const { data: { session } } = await sb.auth.getSession();
+if (!session) { $('#out').innerHTML = ''; fail('Najprv sa prihlás vo <a href="./">Vedúcom</a>, potom sa sem vráť.'); } else {
+  const { data: ok } = await sb.rpc('lp_is_admin'); if (ok) load(); else { $('#out').innerHTML = ''; fail('Tento účet sem nemá prístup.'); } }
+</script>
+<div id="lp-test-badge" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(6px + env(safe-area-inset-bottom));z-index:2147483647;background:#e11d48;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:99px;pointer-events:none;opacity:.9">TEST · testovacia databáza</div></body>
+</html>
