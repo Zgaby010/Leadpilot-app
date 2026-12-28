@@ -497,6 +497,9 @@ function renderHome() {
       <div class="firms">${list.length ? list.map(firmRow).join('') : `<div class="empty">Zatiaľ nemáš žiadnu ostrú firmu. Prvá sa tu objaví sama, keď ju založíme.<br><br>Demo firmy uvidíš po zapnutí „Ukázať aj demo“.</div>`}</div>
       ${!st.showDemo && real.length ? '' : ''}
     </div>
+    <div class="sec">
+      <a class="firm" href="brain-snack.html" style="text-decoration:none;color:inherit"><span class="dot" style="background:#ff5c93"></span><span><span class="nm">Brain Snack</span><span class="meta" style="display:block">Nápady, texty a hotové videá na YouTube</span></span><span class="nums"><b>→</b></span></a>
+    </div>
     ${overdueHtml()}
     ${requestsHtml()}
     ${leadsHtml()}
