@@ -2,11 +2,11 @@
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rezervácia bowlingu</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a4b">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css?v=2">
 </head><body><div class="test">Skúšobná verzia. Zadávaj len vymyslené meno a telefón.</div><div id="net" class="net" role="status" hidden>Bez spojenia, skúšam znova…</div>
 <header><div class="in" style="padding-bottom:20px"><h1 id="bn">Bowling bar</h1></div></header><main><div id="app"><p>Načítavam voľné termíny…</p></div></main><div id="toast" role="status" hidden></div>
 <script type="module">
-import { $, esc, eur, hm, dkey, addD, dname, btn, opt, uid, say, rpc, typing, paint, actions, poll, map, pname } from './bowling-lib.js';
+import { $, esc, eur, hm, dkey, addD, dname, btn, opt, uid, say, rpc, typing, paint, actions, poll, map, pname } from './bowling-lib.js?v=2';
 const q = new URLSearchParams(location.search), B = +(q.get('b') || 111), today = dkey(Date.now() - 5 * 3600e3);
 let tok = q.get('r'), D = null, X = null, sig = '', okey = uid();
 const r = { day: addD(today, 1), hours: 1, people: 4, t: 1200, sel: [], pack: '', name: '', phone: '' };
