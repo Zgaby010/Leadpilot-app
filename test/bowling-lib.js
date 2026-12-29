@@ -8,7 +8,7 @@ export const dkey = d => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).form
 export const addD = (k, n) => { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 export const dname = (k, today) => (k === today ? 'Dnes, ' : k === addD(today, 1) ? 'Zajtra, ' : k === addD(today, -1) ? 'Včera, ' : '') + new Intl.DateTimeFormat('sk-SK', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'numeric' }).format(new Date(k + 'T12:00:00Z'));
 export const btn = (a, l, c = '', x = '') => `<button type="button" data-a="${a}" class="${c}" ${x}>${l}</button>`;
-export const opt = (a, v) => a.map(x => `<option value="${esc(x[0])}" ${x[0] == v ? 'selected' : ''}>${esc(x[1])}</option>`).join('');
+export const opt = (a, v) => a.map(x => `<option value="${esc(x[0])}" ${String(x[0]) === String(v) ? 'selected' : ''}>${esc(x[1])}</option>`).join('');
 export const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
 let tt; export const say = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 3800); };
 export const net = ok => { $('#net').hidden = ok; };

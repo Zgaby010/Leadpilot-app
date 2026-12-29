@@ -2,11 +2,11 @@
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rezervácia bowlingu</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a4b">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css?v=3">
 </head><body><div class="test">Skúšobná verzia. Zadávaj len vymyslené meno a telefón.</div><div id="net" class="net" role="status" hidden>Bez spojenia, skúšam znova…</div>
 <header><div class="in" style="padding-bottom:20px"><h1 id="bn">Bowling bar</h1></div></header><main><div id="app"><p>Načítavam voľné termíny…</p></div></main><div id="toast" role="status" hidden></div>
 <script type="module">
-import { $, esc, eur, hm, dkey, addD, dname, btn, opt, uid, say, rpc, typing, paint, actions, poll, map, pname } from './bowling-lib.js?v=2';
+import { $, esc, eur, hm, dkey, addD, dname, btn, opt, uid, say, rpc, typing, paint, actions, poll, map, pname } from './bowling-lib.js?v=3';
 const q = new URLSearchParams(location.search), B = +(q.get('b') || 111), today = dkey(Date.now() - 5 * 3600e3);
 let tok = q.get('r'), D = null, X = null, sig = '', okey = uid();
 const r = { day: addD(today, 1), hours: 1, people: 4, t: 1200, sel: [], pack: '', name: '', phone: '' };
@@ -30,7 +30,7 @@ function book() {
   return `${D.lm.map((o, i) => `<div class="al" style="margin-bottom:14px"><b>Voľné na poslednú chvíľu: dnes ${hm(o.start)}, ${esc(o.name)}, zľava ${c.lm} %</b>${btn('lm', 'Chcem ho', '', `data-i="${i}"`)}</div>`).join('')}<div class="own"><section class="st"><h2>Rezervuj si dráhu</h2><div class="f2"><label>Deň<select id="day" data-f="day">${opt(Array.from({ length: Math.min(31, c.ahead + 1) }, (_, i) => [addD(today, i), dname(addD(today, i), today)]), r.day)}</select></label><label>Začiatok<select id="t" data-f="t">${opt(D.slots?.length ? D.slots.map(s => [s.t, hm(s.start) + (s.free.some(i => P(i).kind === 'lane') ? '' : ' (obsadené)')]) : [['', 'Dnes už nie je voľno']], r.t)}</select></label><label>Ako dlho<select id="hours" data-f="hours">${opt([[1, '1 hodina'], [2, '2 hodiny'], [3, '3 hodiny']], r.hours)}</select></label><label>Počet ľudí<select id="people" data-f="people">${opt(Array.from({ length: 16 }, (_, i) => [i + 1, i + 1]), r.people)}</select></label></div>
   <label>Balík<select id="pack" data-f="pack">${opt([['', 'Len hra'], ...c.packs.map((p, i) => [i, p.n + ' (+' + eur(p.p) + ')'])], r.pack)}</select></label><div class="f2"><label>Meno<input id="name" data-f="name" maxlength="40" autocomplete="off" value="${esc(r.name)}"></label><label>Telefón<input id="phone" data-f="phone" type="tel" maxlength="20" autocomplete="off" value="${esc(r.phone)}"></label></div>
   <p>${r.sel.length ? `Vybraté: <b>${r.sel.map(i => pname(P(i))).join(' + ')}</b>` : 'Vyber si dráhu na pláne. Pre viac ako 8 ľudí obe. Stôl je dobrovoľný.'}</p><p class="big">${eur(price)}</p>${o ? `<p class="okk">Cena je so zľavou ${c.lm} % na poslednú chvíľu.</p>` : D.rate < c.hour ? `<p class="okk">V tento deň je hra o ${c.disc} % lacnejšia.</p>` : ''}${pk || r.people >= c.dep_from ? `<p class="mut">Pri oslave alebo skupine od ${c.dep_from} ľudí je záloha ${eur(c.dep)}. Z účtu sa odráta.</p>` : ''}${btn('book', 'Rezervovať', 'go')}<p class="mut">Meno a telefón slúžia len na túto rezerváciu.</p></section>
-  ${map(D.places, p => { const me = r.sel.includes(p.id), f = isFree(p), L = p.kind === 'lane'; return { a: 'pick', off: !f, c: me ? 'pick busy' : '', l: me ? (L ? 'Vybratá' : 'Vybratý') : f ? (L ? 'Voľná' : p.seats + ' miest') : slot()?.free.includes(p.id) ? 'Malý' : L ? 'Obsadená' : 'Obsad.' }; })}</div>`;
+  ${map(D.places, p => { const me = r.sel.includes(p.id), f = isFree(p), L = p.kind === 'lane'; return { a: 'pick', off: !f, c: me ? 'pick busy' : '', l: me ? (L ? 'Vybratá' : 'Vybratý') : f ? (L ? 'Voľná' : 'Pre ' + p.seats) : slot()?.free.includes(p.id) ? 'Malý' : L ? 'Obsadená' : 'Obsad.' }; })}</div>`;
 }
 const draw = () => paint(tok ? mine() : book());
 const A = {

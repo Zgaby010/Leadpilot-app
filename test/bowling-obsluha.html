@@ -2,13 +2,13 @@
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bowling – obsluha</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0c4a4b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bowling"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 </head><body><div class="test">Skúšobná verzia, údaje sú vymyslené</div><div id="net" class="net" role="status" hidden>Bez spojenia, skúšam znova…</div>
 <form id="login" class="narrow st" style="padding:32px 16px" hidden><h1>Bowling bar</h1><p>Prihlásenie pre obsluhu a majiteľa.</p><label>E-mail<input id="email" type="email" autocomplete="username" required></label><label>Heslo<input id="password" type="password" autocomplete="current-password" required></label><p class="flag" id="lerr"></p><button class="go" type="submit">Prihlásiť sa</button><p class="mut">Na vyskúšanie bez hesla:</p><div class="row"><button type="button" data-demo="obsluha">Skúsiť ako obsluha</button><button type="button" data-demo="sef">Skúsiť ako majiteľ</button></div></form>
 <div id="shell" hidden><header><div class="in"><div class="row sp"><h1 id="bn">Bowling bar</h1><button id="out" type="button" style="background:none;color:#fff;border-color:#ffffff66">Odhlásiť</button></div><nav id="nav" aria-label="Časti appky"></nav></div></header><main><div id="app"></div></main></div><div id="toast" role="status" hidden></div>
 <script type="module">
-import { URL_, KEY, $, esc, eur, hm, dkey, addD, dname, btn, opt, say, net, tfetch, typing, paint, actions, poll, map, pname, pdf, save } from './bowling-lib.js?v=2';
+import { URL_, KEY, $, esc, eur, hm, dkey, addD, dname, btn, opt, say, net, tfetch, typing, paint, actions, poll, map, pname, pdf, save } from './bowling-lib.js?v=3';
 let createClient; try { ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2')); } catch (e) { ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')); }
 const sb = createClient(URL_, KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'bw-test-auth' }, global: { fetch: tfetch } });
 const DEMO = { sef: ['sef@bowling.test', 'Barber2026!'], obsluha: ['obsluha@bowling.test', 'Barber2026!'] };

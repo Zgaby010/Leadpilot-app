@@ -2,11 +2,11 @@
 <html lang="sk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Účet stola</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a4b">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css?v=3">
 </head><body><div class="test">Skúšobná verzia</div><div id="net" class="net" role="status" hidden>Bez spojenia, skúšam znova…</div>
 <main class="narrow"><div id="app" class="st"><p>Načítavam účet…</p></div></main><div id="toast" role="status" hidden></div>
 <script type="module">
-import { $, esc, eur, hm, btn, uid, say, rpc, typing, paint, actions, poll } from './bowling-lib.js?v=2';
+import { $, esc, eur, hm, btn, uid, say, rpc, typing, paint, actions, poll } from './bowling-lib.js?v=3';
 const q = new URLSearchParams(location.search), place = q.get('m') || '', res = q.get('r') || '', KEY = 'bw-ucet-' + (res || place);
 let key = null, D = null, okey = uid(), sig = '', skew = 0;
 const U = { g: 'ucet', split: 'all', mine: [], cart: {} };
