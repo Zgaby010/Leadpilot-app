@@ -24,7 +24,8 @@ denied() { # názov, výstup rpc – musí byť odmietnuté
 
 echo "== Stránky (GitHub Pages)"
 for p in index.html app.html chat.html ucet.html prihlasenie.html veduci/ web/ demo.html sukromie.html version.json update.js net.js sw.js \
-         test/index.html test/stol.html test/restauracia.html test/planik.js test/prihlasenie.html test/registracia.html; do
+         test/index.html test/stol.html test/restauracia.html test/planik.js test/prihlasenie.html test/registracia.html \
+         test/bowling.html test/bowling-ucet.html test/bowling-obsluha.html test/bowling-skuska.html test/bowling-lib.js test/bowling.css; do
   c=$(curl -sS -o /dev/null -m 20 -w '%{http_code}' "$SITE/$p")
   [ "$c" = 200 ] && ok "stránka $p" || bad "stránka $p" "HTTP $c"
 done
@@ -71,6 +72,12 @@ if [ -n "$T" ]; then
 else
   bad "test: rezervácia stola" "žiadny voľný čas"
 fi
+
+echo "== Testovacia databáza – bowling"
+check "test: bowling – voľné termíny" "$(rpc $TEST_URL $TEST_KEY bw_public "{\"p_business\":111,\"p_day\":\"$(date -u -d '+2 day' +%F)\",\"p_hours\":1}")" '(.slots | length > 0) and (.places | length == 8)'
+check "test: bowling – cudzí kľúč účet neukáže" "$(rpc $TEST_URL $TEST_KEY bw_guest '{"p":{"key":"00000000000000000000000000000000"}}')" '.ok == false'
+denied "test: bowling – obsluha bez prihlásenia je zakázaná" "$(rpc $TEST_URL $TEST_KEY bw_state '{}')"
+denied "test: bowling – úkony bez prihlásenia sú zakázané" "$(rpc $TEST_URL $TEST_KEY bw_act '{"p_action":"reset","p":{}}')"
 
 echo
 echo "Výsledok: $((N-FAIL)) z $N testov v poriadku."

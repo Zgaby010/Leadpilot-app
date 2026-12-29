@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Účet stola</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0c4a4b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="bowling.css">
+</head><body><div class="test">Skúšobná verzia</div><div id="net" class="net" role="status" hidden>Bez spojenia, skúšam znova…</div>
+<main class="narrow"><div id="app" class="st"><p>Načítavam účet…</p></div></main><div id="toast" role="status" hidden></div>
+<script type="module">
+import { $, esc, eur, hm, btn, uid, say, rpc, typing, paint, actions, poll } from './bowling-lib.js';
+const q = new URLSearchParams(location.search), place = q.get('m') || '', res = q.get('r') || '', KEY = 'bw-ucet-' + (res || place);
+let key = null, D = null, okey = uid(), sig = '', skew = 0;
+const U = { g: 'ucet', split: 'all', mine: [], cart: {} };
+const store = v => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) { /* súkromný režim */ } };
+try { key = localStorage.getItem(KEY); } catch (e) { /* súkromný režim */ }
+const call = (x = {}, tries = 1) => rpc('bw_guest', { p: { ...(key ? { key } : { place, res }), ...x } }, tries);
+function take(r) {
+  if (!r.ok && r.reason === 'gone' && key) { key = null; store(null); return call({}, 2).then(take); }
+  if (r.key) { key = r.key; store(key); } if (r.now) skew = new Date(r.now) - Date.now();
+  const s = JSON.stringify({ ...r, now: 0 }) + Math.floor(Date.now() / 60000); D = r; if (s !== sig && !typing()) { sig = s; draw(); }
+}
+const load = async () => { await take(await call({}, 2)); };
+function view() {
+  if (!D) return '<p>Načítavam účet…</p>';
+  if (D.res) return `<div class="box st"><h2>Tvoja rezervácia</h2><p class="big">${hm(D.res.start)}</p><p>${esc(D.res.where)}</p><p>Účet sa tu objaví sám, keď ťa obsluha usadí.</p><a class="link go" href="bowling.html?r=${encodeURIComponent(res)}">Zobraziť rezerváciu</a></div>`;
+  if (!D.ok) {
+    if (D.reason === 'empty') return `<h1>${esc(D.place)}</h1><p>Tu ešte nie je otvorený účet. Povedz obsluhe, že ste prišli, a táto stránka sa sama obnoví.</p>`;
+    if (D.reason === 'code' || D.reason === 'badcode') return `<h1>${esc(D.place)}</h1><p>Zadaj 4-miestny kód od obsluhy a uvidíš svoj účet.</p><input id="code" data-keep inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Kód od obsluhy" class="w" style="font-size:32px;letter-spacing:10px;text-align:center">${btn('unlock', 'Zobraziť účet', 'go w')}${D.reason === 'badcode' ? '<p class="flag">Kód nesedí. Over si ho u obsluhy.</p>' : ''}`;
+    return '<h1>Účet už nie je dostupný</h1><p>Naskenuj znova QR kód na stole alebo sa opýtaj obsluhy.</p>';
+  }
+  const t = D.tab, s = t.total, head = `<div><h1>${esc(t.where)}</h1><p class="mut">${esc(D.business)}, partia ${esc(t.name)}</p></div>`;
+  const list = t.items.map((i, k) => `<div class="it"><span>${U.split === 'mine' && i.price > 0 && t.status === 'open' ? `<input type="checkbox" class="ck" data-m="${i.id}" ${U.mine.includes(i.id) ? 'checked' : ''} aria-label="${esc(i.name)}"> ` : ''}${i.qty}× ${esc(i.name)}</span><span>${eur(i.price * i.qty)}</span></div>`).join('');
+  if (t.status !== 'open') return head + `<p class="big">${t.status === 'paid' ? 'Zaplatené' : 'Účet je zatvorený'}</p>${t.status === 'paid' ? `<p>${eur(s)}, ${t.pay === 'cash' ? 'hotovosť' : 'QR platba'}. Ďakujeme!</p>` : ''}<div>${list}</div><p class="mut">Toto nie je pokladničný doklad.</p>`;
+  if (t.want) return head + `<div class="sum"><span>Spolu</span><span>${eur(s)}</span></div>${t.want === 'qr' ? (D.qr ? `<img class="qri" src="${esc(D.qr)}" alt="QR kód baru na platbu"><p>Zadaj sumu <b>${eur(s)}</b> a do poznámky <b>${esc(t.where)}</b>.</p>` : '<p>QR kód na platbu ti ukáže obsluha.</p>') : '<p>Priprav si hotovosť, obsluha príde k vám.</p>'}<p>Obsluha vie, že chcete platiť. Účet sa zavrie, keď platbu potvrdí.</p>${btn('unwant', 'Späť na účet', 'w')}`;
+  const seg = `<div class="seg">${[['ucet', 'Účet'], ['obj', 'Objednať']].map(x => btn('tab', x[1], U.g === x[0] ? 'on' : '', `data-g="${x[0]}"`)).join('')}</div>`, wait = t.orders[0];
+  if (U.g === 'obj') {
+    const M = D.menu || [], ks = Object.keys(U.cart), sum = M.reduce((a, m) => a + (U.cart[m.id] || 0) * m.price, 0);
+    return head + seg + (wait ? `<p class="okk">Odoslané: ${esc(wait.items.map(i => i.qty + '× ' + i.name).join(', '))}. Čaká na obsluhu.</p>` : t.last_order === 'no' ? '<p class="flag">Poslednú objednávku obsluha neprijala. Opýtaj sa jej prečo.</p>' : t.last_order === 'ok' ? '<p class="okk">Poslednú objednávku obsluha prijala, je na účte.</p>' : '')
+      + ['pitie', 'jedlo'].map(c => `<h2>${c === 'pitie' ? 'Pitie' : 'Jedlo'}</h2><div>${M.filter(m => m.cat === c).map(m => `<div class="it"><span>${esc(m.name)}<br><span class="mut">${eur(m.price)}</span></span><div class="row" style="flex-wrap:nowrap">${U.cart[m.id] ? btn('minus', '−', 'sq', `data-i="${m.id}" aria-label="Ubrať ${esc(m.name)}"`) + `<b>${U.cart[m.id]}</b>` : ''}${btn('plus', '+', 'sq', `data-i="${m.id}" aria-label="Pridať ${esc(m.name)}"`)}</div></div>`).join('')}</div>`).join('')
+      + btn('order', 'Objednať' + (sum ? ' za ' + eur(sum) : ''), 'go w', ks.length && !wait ? '' : 'disabled') + '<p class="mut">Pri alkohole obsluha overí vek.</p>';
+  }
+  const left = t.lane_end ? Math.ceil((new Date(t.lane_end) - Date.now() - skew) / 60000) : null, n = t.people, sh = Math.floor(s / n), ex = s - sh * n;
+  return head + seg + (left != null ? `<div class="time"><b>${left > 0 ? (left > 90 ? Math.floor(left / 60) + ' h ' + left % 60 + ' min' : left + ' min') : 'Čas vypršal'}</b>do konca hry (${hm(t.lane_end)})</div>` : '')
+    + `<div>${list || '<p>Na účte zatiaľ nič nie je.</p>'}<div class="sum"><span>Spolu</span><span>${eur(s)}</span></div></div><div class="seg">${[['all', 'Všetko naraz'], ['eq', 'Rovnako'], ['mine', 'Moje položky']].map(x => btn('split', x[1], U.split === x[0] ? 'on' : '', `data-s="${x[0]}"`)).join('')}</div>`
+    + (U.split === 'eq' && s > 0 ? `<p><b>${ex ? `${ex}× ${eur(sh + 1)} a ${n - ex}× ${eur(sh)}` : `${n}× ${eur(sh)}`}</b></p>` : U.split === 'mine' ? `<p>Tvoja časť: <b>${eur(t.items.reduce((a, i) => a + (U.mine.includes(i.id) ? i.price * i.qty : 0), 0))}</b></p>` : '')
+    + (wait ? '<p class="mut">Máš odoslanú objednávku, platiť sa dá po jej vybavení.</p>' : '') + btn('want', 'Zaplatiť hotovosťou', 'go w', 'data-m="cash"' + (s > 0 && !wait ? '' : ' disabled')) + btn('want', 'Zaplatiť cez QR', 'go w', 'data-m="qr"' + (s > 0 && !wait ? '' : ' disabled')) + btn('call', t.call ? 'Obsluha už vie' : 'Privolať obsluhu', 'w', t.call ? 'disabled' : '') + '<p class="mut">Toto nie je pokladničný doklad.</p>';
+}
+const draw = () => paint(view());
+const act = async x => { const r = await call(x); if (!r.ok) { say({ pending: 'Predchádzajúca objednávka ešte čaká', gone: 'Niektorá položka už nie je v ponuke', notopen: 'Účet je už zatvorený', zero: 'Vyber aspoň jednu položku' }[r.reason] || 'Nepodarilo sa, skús znova'); await load(); return false; } await take(r); return true; };
+const A = {
+  async unlock() { const c = $('#code').value.trim(); if (c.length !== 4) return say('Kód má 4 číslice'); document.activeElement.blur(); await take(await call({ code: c })); },
+  tab(d) { U.g = d.g; }, split(d) { U.split = d.s; U.mine = []; },
+  plus(d) { U.cart[d.i] = Math.min(20, (U.cart[d.i] || 0) + 1); }, minus(d) { if (!--U.cart[d.i]) delete U.cart[d.i]; },
+  async order() { if (await act({ a: 'order', okey, items: Object.entries(U.cart).map(([id, qty]) => ({ id: +id, qty })) })) { U.cart = {}; okey = uid(); say('Objednávka prišla obsluhe'); } },
+  async want(d) { await act({ a: 'want', pay: d.m, note: { eq: 'rovnakým dielom', mine: 'každý svoje položky' }[U.split] || '' }); }, async unwant() { await act({ a: 'unwant' }); },
+  async call() { if (await act({ a: 'call' })) say('Obsluha vie, že ju potrebuješ'); }
+};
+const run = actions(A, draw);
+$('#app').addEventListener('change', e => { const m = +e.target.dataset.m; if (m && e.target.type === 'checkbox') { U.mine = e.target.checked ? [...U.mine, m] : U.mine.filter(x => x !== m); draw(); } });
+$('#app').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'code') run(A.unlock); });
+poll(load, 3000);
+</script></body></html>
