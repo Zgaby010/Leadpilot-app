@@ -1,5 +1,15 @@
 [
   {
+    "id": 17,
+    "date": "2026-12-29",
+    "title": "Dnešok hneď na úvod",
+    "items": [
+      "Appka sa teraz vždy otvorí na Prehľade.",
+      "Úplne hore je nový tmavý pás Dnes: koľko objednávok dnes prišlo, aké sú dnešné tržby bez DPH a koľko z toho je zisk po tovare, reklame a nákladoch.",
+      "Čísla sa berú priamo z e-shopu a pri každom otvorení appky sa načítajú nanovo. Ťuknutím na dlaždicu sa dostanete k podrobnostiam."
+    ]
+  },
+  {
     "id": 16,
     "date": "2026-12-26",
     "title": "Ospravedlnenie za chybné hlásenie",

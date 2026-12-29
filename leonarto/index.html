@@ -183,6 +183,7 @@ table.t .pill,table.months .pill{padding:3px 7px}
 .act{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}.act h4{margin:0 0 4px;font-size:16px;line-height:1.35}.act .aacc{font-size:13px;color:var(--muted)}.act p{margin:6px 0 0;font-size:14.5px;line-height:1.45}
 .act .imp{font-weight:700;color:#2c7a4b;margin-top:6px;font-size:14.5px}.act .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}.act .row .btn{padding:8px 14px;font-size:14.5px}
 .act.approved{border-color:#9cc9a9;background:#f5fbf6}.act.rejected{opacity:.6}.act .stt{font-size:13.5px;font-weight:600}.act.approved .stt{color:#2c7a4b}
+.dnes{background:linear-gradient(135deg,#1e1b16,#3d3326);color:#fff;border-radius:20px;padding:14px 14px 16px}.dnes .dh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}.dnes .dh b{font-size:20px;font-family:var(--serif);color:#e8cf95}.dnes .dh .muted{color:rgba(255,255,255,.7);font-size:13px;text-align:right}.dnes .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dnes .tile{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;min-height:84px;padding:10px 11px}.dnes .tile .l,.dnes .tile .s{color:rgba(255,255,255,.72)}.dnes .tile .v{color:#fff}.dnes .tile.good .v{color:#8ee6a8}.dnes .tile.warn .v{color:#ffb4a8}@media(max-width:440px){.dnes .dg{gap:6px}.dnes .tile{padding:9px 9px;min-height:78px}.dnes .tile .v{font-size:20px}.dnes .tile .l{font-size:12px}.dnes .tile .s{font-size:11px;line-height:1.3}.dnes .tile::after{display:none}.dnes .dh .muted{font-size:12px}}
 .today{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.today{grid-template-columns:repeat(3,1fr)}}
 .tile{display:block;text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer;min-height:86px;position:relative;transition:transform .12s,box-shadow .12s}
 .tile:active{transform:scale(.98)}.tile:hover{box-shadow:0 6px 18px -10px rgba(80,60,20,.35)}
@@ -478,7 +479,7 @@ function meta(a) {
 
 // ---------- state ----------
 const st = { raw: null, acc: [], idx: {}, period: '30', brand: 'all', margin: 0.45, tab: 'home' };
-try { const s = JSON.parse(localStorage.getItem('leonarto-view') || '{}'); if (s.period) st.period = s.period; if (s.brand) st.brand = s.brand; if (s.tab) st.tab = s.tab; } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('leonarto-view') || '{}'); if (s.period) st.period = s.period; if (s.brand) st.brand = s.brand; } catch (e) {} // appka sa vždy otvorí na Prehľade
 const saveView = () => { try { localStorage.setItem('leonarto-view', JSON.stringify({ period: st.period, brand: st.brand, tab: st.tab })); } catch (e) {} };
 const be = () => 1 / st.margin; // break-even ROAS
 
@@ -616,6 +617,7 @@ function render() {
   $('.controls').hidden = T === 'stock' || T === 'costs' || T === 'market';
   const sec = {
     hero,
+    dnes: `<section class="blk dnesblk" id="dnesblk"><div id="dnes" class="dnes"><div class="dh"><b>Dnes</b><span class="muted">načítavam…</span></div><div class="dg"><div class="tile sk"></div><div class="tile sk"></div><div class="tile sk"></div></div></div></section>`,
     today: `<section class="blk" id="todayblk" style="margin-top:4px"><div class="today" id="today">${['', '', '', '', '', ''].map(() => '<div class="tile sk"></div>').join('')}</div></section>`,
     tasks: `<section class="blk" id="ulohy"><h2>Čo urobiť</h2><p class="sub">Appka sama navrhuje, čo sa oplatí spraviť. Ťuknite „Poslať Arturovi“ a príde mu to. Môžete napísať aj vlastnú úlohu.</p><div id="tasks"><div class="loading">Načítavam…</div></div></section>`,
     ask: `<section class="blk" id="askblk"><h2>Opýtajte sa</h2><p class="sub">Na čokoľvek o predaji, reklame, sklade či nákladoch. Odpovedá AI z vašich dát.</p>
@@ -657,12 +659,12 @@ function render() {
     market: `<section class="blk"><h2>Trh</h2><p class="sub">Čo sa deje na trhu, čo ľudia hľadajú, konkurencia a influenceri</p><div id="mkt"><div class="loading">Načítavam…</div></div></section>`,
     foot: `<footer class="foot"><span id="sync"></span><span>Reklama z Google Ads, predaj a sklad z Upgates.</span></footer>`,
   };
-  const order = { home: ['rec', 'today', 'hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'unpaid', 'sales', 'records', 'season', 'basket', 'price', 'ops', 'returns', 'cust'], stock: ['stock'], market: ['market'], ai: ['ai'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['pay', 'costs'] }[T] || [];
+  const order = { home: ['dnes', 'rec', 'today', 'hero', 'tasks', 'ask', 'week', 'goal', 'net', 'alerts', 'fc'], sales: ['shop', 'unpaid', 'sales', 'records', 'season', 'basket', 'price', 'ops', 'returns', 'cust'], stock: ['stock'], market: ['market'], ai: ['ai'], ads: ['bud', 'prod', 'merch', 'agency', 'chart', 'list'], costs: ['pay', 'costs'] }[T] || [];
   $('#view').innerHTML = '<div id="sban"></div>' + order.map(k => sec[k]).join('') + sec.foot;
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.setAttribute('aria-current', String(b.dataset.tab === T)));
   renderSync();
   renderSeasonBanner();
-  if (T === 'home') { renderRec(); renderToday(); renderTasks(); renderAsk(); renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
+  if (T === 'home') { renderDnes(); renderRec(); renderToday(); renderTasks(); renderAsk(); renderWeekly(); renderGoal(); renderNet(from, to); renderAlerts(); renderForecast(); }
   if (T === 'ai') renderAI();
   if (T === 'sales') { renderShop(from, to); renderSales(from, to); renderUnpaid(); renderRecords(); renderSeason(); renderBasket(); renderPrice(); renderOps(); renderReturns(); renderCust(); }
   if (T === 'stock') renderStock();
@@ -1385,6 +1387,31 @@ function goTo(tab, secId) {
 }
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (!g) return; const [t, sid] = g.dataset.go.split('#'); goTo(t, sid); });
 function info(title, html) { $('#infot').textContent = title; $('#infobd').innerHTML = html; if (!$('#infod').open) $('#infod').showModal(); }
+
+// ---------- dnes: objednávky, tržby, zisk ----------
+async function renderDnes() {
+  const el = $('#dnes'); if (!el) return;
+  const t = todayYmd();
+  st.shop[t + '|' + t] = null; delete st.shop[t + '|' + t]; // dnešok vždy čerstvý
+  const d = await getShop(t, t);
+  if ($('#dnes') !== el) return;
+  const L = (d && d.langs) || [];
+  const n = L.reduce((x, l) => x + l.n, 0), rev = L.reduce((x, l) => x + +l.net, 0);
+  const goods = L.reduce((x, l) => x + (+l.goods) * (1 - shopMargin(l)), 0);
+  const ads = st.acc.reduce((x, a) => x + sum([a.id], t, t).c, 0);
+  const vc = L.reduce((x, l) => x + varCost(l.lang, l.n, +l.net, t, t), 0);
+  const fx = fixedCost(t, t);
+  const profit = rev - goods - ads - vc - fx;
+  const now = new Date(), hm = now.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit' });
+  const day = now.toLocaleDateString('sk-SK', { weekday: 'long', day: 'numeric', month: 'long' });
+  const box = (go, l, v, s, cls = '') => `<button class="tile ${cls}" type="button" data-go="${go}"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></button>`;
+  el.innerHTML = `<div class="dh"><b>Dnes</b><span class="muted">${esc(day)}, stav o ${hm}</span></div>
+    <div class="dg">
+      ${box('sales#shopblk', 'Objednávky', num(n), n ? `priemer ${eur(rev / n)}` : 'zatiaľ žiadna')}
+      ${box('sales#shopblk', 'Tržby', eur(rev), 'bez DPH, všetky krajiny')}
+      ${box('home#netblk', 'Zisk', eur(profit), `po tovare, reklame ${eur(ads)} a nákladoch`, profit >= 0 ? 'good' : 'warn')}
+    </div>`;
+}
 
 // ---------- dnes v skratke ----------
 async function renderToday() {
